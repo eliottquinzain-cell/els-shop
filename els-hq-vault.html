@@ -724,7 +724,7 @@
         async function loadCatalog(forceRefresh = false) {
             const token = localStorage.getItem('els_admin_jwt');
             try {
-                const res = await fetch(`/api/products?t=${Date.now()}${forceRefresh ? '&refresh=1' : ''}`, {
+                const res = await fetch(`/api/products?includeUnpriced=1&t=${Date.now()}${forceRefresh ? '&refresh=1' : ''}`, {
                     headers: token ? { 'Authorization': `Bearer ${token}` } : {}
                 });
                 const data = await res.json();
