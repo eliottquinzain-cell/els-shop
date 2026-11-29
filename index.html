@@ -83,7 +83,7 @@
     <!-- 1. TOP ANNOUNCEMENT TICKER (DISCREET SSENSE EDITORIAL NOTICE)  -->
     <!-- ============================================================== -->
     <div class="bg-black border-b border-ssense-border py-1.5 px-4 text-center text-[10px] tracking-widest font-semibold uppercase text-zinc-400">
-        CERTIFIÉ QUALITÉ 1:1 MIROIR • SÉLECTION CURATÉE DE PIÈCES DE MARQUE • EXPÉDITION INTERNATIONALE SÉCURISÉE • PAYPAL
+        CERTIFIÉ QUALITÉ 1:1 MIROIR • SÉLECTION CURATÉE DE PIÈCES DE MARQUE • EXPÉDITION INTERNATIONALE SÉCURISÉE • PAIEMENT STRIPE (CB • APPLE PAY)
     </div>
 
     <!-- ============================================================== -->
@@ -399,7 +399,7 @@
                     <ul class="space-y-1.5 text-zinc-400">
                         <li>Expédition Colissimo Sécurisée (4,90 €)</li>
                         <li>N° de suivi envoyé par message (SMS/WhatsApp)</li>
-                        <li>Paiement sécurisé PayPal</li>
+                        <li>Paiement sécurisé Stripe (CB, Apple Pay, Google Pay)</li>
                         <li>Assistance : contact@els.shop</li>
                     </ul>
                 </div>
@@ -534,147 +534,47 @@
                             class="w-full bg-black border border-zinc-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white transition rounded-lg"
                         >
                     </div>
-                    <input type="hidden" id="cartCustEmail" value="">
+                    <input 
+                        type="email" 
+                        id="cartCustEmail" 
+                        placeholder="Email (optionnel — pour recevoir votre reçu)" 
+                        class="w-full bg-black border border-zinc-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white transition rounded-lg"
+                    >
                 </div>
 
-                <!-- GROS AVERTISSEMENT IMPOSSIBLE À RATER : POUR VOS PROCHES -->
+                <!-- Badge Sécurité Stripe -->
                 <div class="pt-1">
-                    <div class="p-3.5 rounded-xl bg-amber-500/15 border-2 border-amber-400 text-center space-y-1.5 shadow-lg">
-                        <div class="text-[10px] font-black uppercase tracking-widest text-amber-300">
-                            ⚠️ OBLIGATOIRE SUR PAYPAL :
+                    <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                <span>Paiement 100% Sécurisé via Stripe</span>
+                            </span>
+                            <span class="font-mono text-zinc-400">SSL 256-bit</span>
                         </div>
-                        <div class="bg-amber-400 text-black font-black text-lg sm:text-xl uppercase tracking-tight py-2 px-3 rounded-lg shadow-md">
-                            CHOISIR « POUR VOS PROCHES »
+                        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-zinc-300">
+                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">CB / Visa</span>
+                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Mastercard</span>
+                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Apple Pay</span>
+                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Google Pay</span>
                         </div>
-                        <p class="text-[11px] text-zinc-100 leading-snug pt-0.5">
-                            Payez impérativement en mode <strong>« Pour vos proches »</strong> vers <strong class="font-mono text-white">iliesimaj9@gmail.com</strong> pour que la livraison passe sans aucune perturbation aux frontières.
-                        </p>
                     </div>
                 </div>
             </div>
 
             <!-- Checkout Button -->
             <button 
-                onclick="openPaypalVerifyModal()" 
+                onclick="startStripeCheckout()" 
                 id="checkoutBtn"
-                class="w-full bg-[#0070ba] hover:bg-[#005ea6] text-white py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99] cursor-pointer"
+                class="w-full bg-white hover:bg-zinc-200 text-black py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-                <i data-lucide="external-link" class="w-4 h-4"></i>
-                <span id="checkoutBtnText">Payer sur PayPal</span>
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span id="checkoutBtnText">Payer par Carte / Apple Pay</span>
             </button>
 
         </div>
 
     </aside>
-
-    <!-- ============================================================== -->
-    <!-- 6b. MODAL DE PAIEMENT PAYPAL ALLÉGÉE & SIMPLE                  -->
-    <!-- ============================================================== -->
-    <div id="paypalVerifyBackdrop" onclick="closePaypalVerifyModal()" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] hidden transition-opacity"></div>
-    <div id="paypalVerifyModal" class="fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:w-[94%] max-w-lg bg-zinc-950 border-t sm:border-2 border-amber-400/70 rounded-t-3xl sm:rounded-2xl z-[65] hidden max-h-[94vh] overflow-y-auto shadow-2xl p-4 sm:p-6 space-y-4">
-        
-        <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#0070ba] text-white font-black text-lg flex items-center justify-center shrink-0">
-                    💳
-                </div>
-                <div>
-                    <span id="ppModalOrderRef" class="text-[10px] font-mono font-bold uppercase tracking-widest text-sky-400 block">ELS-CMD</span>
-                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Paiement Rapide PayPal</h3>
-                </div>
-            </div>
-            <button type="button" onclick="closePaypalVerifyModal()" class="p-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-400 hover:text-white">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-        </div>
-
-        <!-- BANNIÈRE GÉANTE : POUR VOS PROCHES -->
-        <div class="p-4 rounded-2xl bg-amber-500/15 border-2 border-amber-400 text-center space-y-2 shadow-xl">
-            <div class="text-xs font-black uppercase tracking-widest text-amber-300">
-                ⚠️ ATTENTION — SUR PAYPAL SÉLECTIONNEZ :
-            </div>
-            <div class="bg-amber-400 text-black font-black text-2xl sm:text-3xl uppercase tracking-tight py-3 px-4 rounded-xl shadow-lg">
-                « POUR VOS PROCHES »
-            </div>
-            <p class="text-xs text-white font-medium leading-relaxed">
-                Choisissez impérativement <strong>« Pour vos proches » (Amis et proches)</strong> afin que la livraison se passe au mieux sans aucune perturbation aux frontières.
-            </p>
-        </div>
-
-        <!-- Destinataire & Montant + Bouton Direct PayPal Pour vos proches -->
-        <div class="p-4 rounded-2xl bg-black border border-zinc-800 space-y-3">
-            <div class="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/50 text-center text-xs text-sky-200 font-bold">
-                📋 L'adresse <span class="text-white font-mono underline">iliesimaj9@gmail.com</span> est copiée automatiquement : faites simplement <strong>« Coller »</strong> sur PayPal !
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <span class="text-[10px] uppercase font-bold text-zinc-400 block">Destinataire (Copié ✓) :</span>
-                        <span class="font-mono font-black text-sky-300 text-xs sm:text-sm truncate block select-all">iliesimaj9@gmail.com</span>
-                    </div>
-                    <button type="button" onclick="copyTextWithToast('iliesimaj9@gmail.com', 'Email PayPal copié !')" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-black text-[10px] shrink-0 transition cursor-pointer">
-                        Copier
-                    </button>
-                </div>
-
-                <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-2">
-                    <div>
-                        <span class="text-[10px] uppercase font-bold text-zinc-400 block">Montant exact à envoyer :</span>
-                        <span id="ppModalTotalAmount" class="font-mono font-black text-emerald-400 text-base sm:text-lg">0,00 €</span>
-                    </div>
-                    <button type="button" onclick="copyPaypalExactAmount()" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-[10px] border border-zinc-700 shrink-0 transition cursor-pointer">
-                        Copier
-                    </button>
-                </div>
-            </div>
-
-            <a 
-                id="btnOpenPaypalDirect"
-                href="https://www.paypal.com/myaccount/transfer/homepage/pay" 
-                target="_blank" 
-                rel="noopener"
-                onclick="copyTextWithToast('iliesimaj9@gmail.com', 'Adresse iliesimaj9@gmail.com copiée ! Collez-la sur PayPal.')"
-                class="w-full py-4 px-4 rounded-xl bg-[#0070ba] hover:bg-[#005ea6] text-white font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition cursor-pointer"
-            >
-                <i data-lucide="external-link" class="w-4 h-4"></i>
-                <span id="btnOpenPaypalDirectText">1. Ouvrir PayPal « Pour vos proches »</span>
-            </a>
-        </div>
-
-        <!-- Confirmation ultra-simple en 1 clic -->
-        <div class="p-4 rounded-2xl bg-black border border-emerald-500/40 space-y-3">
-            <input type="hidden" id="ppVerifySenderEmail" value="">
-            <input type="hidden" id="ppVerifyTxId" value="">
-
-            <!-- Capture optionnelle en 1 tap -->
-            <div>
-                <label class="flex items-center justify-center gap-2 p-2.5 border border-dashed border-zinc-700 hover:border-sky-400 rounded-xl bg-zinc-900/50 cursor-pointer transition text-center">
-                    <input type="file" id="ppVerifyProofFile" accept="image/*" class="hidden" onchange="handlePaypalProofUpload(event)">
-                    <i data-lucide="camera" class="w-4 h-4 text-sky-400 shrink-0"></i>
-                    <span id="ppProofStatusText" class="text-[11px] font-bold text-zinc-300">📸 Joindre une capture du paiement (Optionnel)</span>
-                </label>
-                <div id="ppProofPreviewBox" class="hidden mt-2 p-2 rounded-xl bg-emerald-950/30 border border-emerald-500/40 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <img id="ppProofThumb" src="" alt="Preuve PayPal" class="w-9 h-9 object-cover rounded-lg border border-emerald-500/50 shrink-0">
-                        <span id="ppProofDetectedInfo" class="text-[11px] font-bold text-emerald-400 truncate block">Capture jointe ✓</span>
-                    </div>
-                    <button type="button" onclick="clearPaypalProof()" class="text-[10px] text-zinc-400 hover:text-red-400 font-bold px-2 py-1">Retirer</button>
-                </div>
-            </div>
-
-            <button 
-                type="button" 
-                id="btnConfirmVerifiedOrder"
-                onclick="submitVerifiedPaypalOrder()" 
-                class="w-full py-4 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 transition active:scale-[0.99] cursor-pointer"
-            >
-                <i data-lucide="check-circle-2" class="w-5 h-5 stroke-[2.5]"></i>
-                <span id="btnConfirmVerifiedOrderText">2. J'ai payé en « Pour vos proches » — Valider ma commande</span>
-            </button>
-        </div>
-
-    </div>
 
     <!-- ============================================================== -->
     <!-- 7. SSENSE STUDIO PRODUCT DETAIL MODAL (QUICK VIEW)             -->
@@ -730,15 +630,10 @@
             return 'bg-white';
         }
 
-        let PAYPAL_ME_SLUG = '';
-
         async function fetchProducts() {
             try {
                 const res = await fetch('/api/products?t=' + Date.now());
                 const data = await res.json();
-                if (data.paypalMeSlug) {
-                    PAYPAL_ME_SLUG = String(data.paypalMeSlug).trim();
-                }
                 if (data.success && Array.isArray(data.products)) {
                     PRODUCTS = data.products;
                 } else {
@@ -1499,7 +1394,7 @@
 
             const btnText = document.getElementById('checkoutBtnText');
             if (btnText) {
-                btnText.innerText = `Payer ${totalWithShipping.toFixed(2)} € avec PayPal & Valider`;
+                btnText.innerText = `Payer ${totalWithShipping.toFixed(2)} € par Carte / Apple Pay`;
             }
 
             initIcons();
@@ -1540,26 +1435,9 @@
         }
 
         // ==============================================================
-        // PAYPAL PAYMENT & AUTOMATIC VERIFICATION FLOW
+        // STRIPE CHECKOUT FLOW (CB, APPLE PAY, GOOGLE PAY)
         // ==============================================================
-        let currentPreparedOrderId = '';
-        let currentPreparedTotal = 0;
-        let currentProofDataUrl = '';
-        let currentProofMeta = {};
-
-        function copyTextWithToast(text, toastMsg) {
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(text).catch(() => {});
-            }
-            showToast(toastMsg || `Copié : ${text}`);
-        }
-
-        function copyPaypalExactAmount() {
-            const amt = currentPreparedTotal ? currentPreparedTotal.toFixed(2) : '0.00';
-            copyTextWithToast(amt, `Montant copié : ${amt} €`);
-        }
-
-        async function openPaypalVerifyModal() {
+        async function startStripeCheckout() {
             if (cart.length === 0) return;
 
             const name = (document.getElementById('cartCustName').value || '').trim();
@@ -1586,161 +1464,38 @@
             const customerData = { name, phone, address, email };
             localStorage.setItem('els_customer_info', JSON.stringify(customerData));
 
-            const subtotal = cart.reduce((acc, it) => acc + (it.price * it.quantity), 0);
-            const discount = appliedPromo === 'ELS10' ? subtotal * 0.10 : 0;
-            const totalWithShipping = (subtotal - discount) + 4.90;
+            const btn = document.getElementById('checkoutBtn');
+            const btnTxt = document.getElementById('checkoutBtnText');
+            const previousLabel = btnTxt ? btnTxt.innerText : 'Payer par Carte / Apple Pay';
 
-            currentPreparedTotal = Math.round(totalWithShipping * 100) / 100;
-            if (!currentPreparedOrderId) {
-                currentPreparedOrderId = 'ELS-CMD-' + Math.floor(1000 + Math.random() * 9000);
-            }
-
-            document.getElementById('ppModalOrderRef').innerText = currentPreparedOrderId;
-            document.getElementById('ppModalTotalAmount').innerText = `${currentPreparedTotal.toFixed(2)} €`;
-
-            // Si un lien PayPal.Me est configuré, il pré-remplit directement le destinataire ET le montant exact en mode Pour vos proches.
-            // Sinon, ouvre la page officielle PayPal "Envoyer à un proche" (sans blocage marchand) et copie iliesimaj9@gmail.com.
-            let cleanSlug = (PAYPAL_ME_SLUG || '').replace(/^https?:\/\/(www\.)?paypal\.(me|com\/paypalme)\//i, '').split('/')[0].trim();
-            const prefilledPaypalUrl = cleanSlug
-                ? `https://www.paypal.com/paypalme/${encodeURIComponent(cleanSlug)}/${currentPreparedTotal.toFixed(2)}EUR`
-                : `https://www.paypal.com/myaccount/transfer/homepage/pay`;
-
-            const btnDirect = document.getElementById('btnOpenPaypalDirect');
-            const btnDirectTxt = document.getElementById('btnOpenPaypalDirectText');
-            if (btnDirect) btnDirect.href = prefilledPaypalUrl;
-            if (btnDirectTxt) {
-                btnDirectTxt.innerText = cleanSlug
-                    ? `1. Ouvrir PayPal (${currentPreparedTotal.toFixed(2)} € pré-rempli) — Pour vos proches`
-                    : `1. Ouvrir PayPal « Pour vos proches » (${currentPreparedTotal.toFixed(2)} €)`;
-            }
-
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText('iliesimaj9@gmail.com').catch(() => {});
-            }
-
-            document.getElementById('paypalVerifyBackdrop').classList.remove('hidden');
-            document.getElementById('paypalVerifyModal').classList.remove('hidden');
-            initIcons();
-
-            try {
-                window.open(prefilledPaypalUrl, '_blank');
-            } catch (e) {}
-        }
-
-        function closePaypalVerifyModal() {
-            document.getElementById('paypalVerifyBackdrop').classList.add('hidden');
-            document.getElementById('paypalVerifyModal').classList.add('hidden');
-        }
-
-        function clearPaypalProof() {
-            currentProofDataUrl = '';
-            currentProofMeta = {};
-            const fileInput = document.getElementById('ppVerifyProofFile');
-            if (fileInput) fileInput.value = '';
-            document.getElementById('ppProofPreviewBox').classList.add('hidden');
-            document.getElementById('ppProofStatusText').innerText = '📸 Joindre une capture du paiement (Optionnel)';
-        }
-
-        function handlePaypalProofUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            if (!file.type.startsWith('image/')) {
-                alert('Veuillez sélectionner une image (capture d\'écran de votre paiement PayPal).');
-                return;
-            }
-
-            const statusText = document.getElementById('ppProofStatusText');
-            if (statusText) statusText.innerText = 'Chargement de la capture...';
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxDim = 720;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > h && w > maxDim) {
-                        h = Math.round(h * (maxDim / w));
-                        w = maxDim;
-                    } else if (h >= w && h > maxDim) {
-                        w = Math.round(w * (maxDim / h));
-                        h = maxDim;
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-
-                    currentProofDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-                    currentProofMeta = {
-                        fileName: file.name,
-                        width: img.width,
-                        height: img.height,
-                        verifiedAt: new Date().toISOString()
-                    };
-
-                    document.getElementById('ppProofThumb').src = currentProofDataUrl;
-                    document.getElementById('ppProofDetectedInfo').innerText = `Capture jointe ✓`;
-                    document.getElementById('ppProofPreviewBox').classList.remove('hidden');
-                    if (statusText) statusText.innerText = '✅ Capture du reçu PayPal ajoutée';
-                    initIcons();
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        async function submitVerifiedPaypalOrder() {
-            if (cart.length === 0) return;
-
-            const name = (document.getElementById('cartCustName').value || '').trim();
-            const phone = (document.getElementById('cartCustPhone').value || '').trim();
-            const address = (document.getElementById('cartCustAddress').value || '').trim();
-            const email = (document.getElementById('cartCustEmail')?.value || '').trim();
-
-            const paypalSenderEmail = (document.getElementById('ppVerifySenderEmail')?.value || '').trim();
-            const paypalTransactionId = (document.getElementById('ppVerifyTxId')?.value || '').trim();
-
-            const btn = document.getElementById('btnConfirmVerifiedOrder');
-            const btnTxt = document.getElementById('btnConfirmVerifiedOrderText');
-            btn.disabled = true;
-            if (btnTxt) btnTxt.innerText = 'Validation de votre commande en cours...';
+            if (btn) btn.disabled = true;
+            if (btnTxt) btnTxt.innerText = 'Redirection vers Stripe...';
 
             try {
                 const res = await fetch('/api/checkout', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        action: 'verify_and_confirm',
-                        orderNumber: currentPreparedOrderId,
+                        action: 'create_stripe_session',
                         items: cart,
-                        customer: { name, phone, address, email },
-                        promoCode: appliedPromo,
-                        paymentMethod: 'paypal',
-                        paypalSenderEmail,
-                        paypalTransactionId,
-                        paymentProofImage: currentProofDataUrl,
-                        paymentProofMeta: currentProofMeta
+                        customer: customerData,
+                        promoCode: appliedPromo
                     })
                 });
 
                 const data = await res.json();
-                if (!res.ok || !data.success) {
-                    alert(data.error || 'Une erreur est survenue lors de la validation. Veuillez réessayer.');
-                    btn.disabled = false;
-                    if (btnTxt) btnTxt.innerText = '2. J\'ai payé en « Pour vos proches » — Valider ma commande';
+                if (!res.ok || !data.success || !data.checkoutUrl) {
+                    alert(data.error || 'Impossible d\'ouvrir la page de paiement Stripe. Veuillez réessayer.');
+                    if (btn) btn.disabled = false;
+                    if (btnTxt) btnTxt.innerText = previousLabel;
                     return;
                 }
 
-                // Vider le panier et rediriger vers la page de commande confirmée
-                localStorage.removeItem('els_cart');
-                window.location.href = data.checkoutUrl || `/confirmation.html?order=${encodeURIComponent(data.orderNumber)}`;
+                window.location.href = data.checkoutUrl;
             } catch (err) {
-                alert('Erreur réseau lors de la validation. Veuillez réessayer.');
-                btn.disabled = false;
-                if (btnTxt) btnTxt.innerText = '2. J\'ai payé en « Pour vos proches » — Valider ma commande';
+                alert('Erreur réseau lors de la connexion à Stripe. Veuillez réessayer.');
+                if (btn) btn.disabled = false;
+                if (btnTxt) btnTxt.innerText = previousLabel;
             }
         }
 
@@ -1764,7 +1519,7 @@
             t.classList.remove('translate-y-24', 'opacity-0');
             setTimeout(() => {
                 t.classList.add('translate-y-24', 'opacity-0');
-            }, 3000);
+            }, 3500);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1772,6 +1527,15 @@
             fetchProducts();
             updateCartUI();
             loadSavedCustomerInfo();
+
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('payment') === 'cancelled') {
+                showToast('Paiement annulé — votre panier a été conservé.');
+                if (cart.length > 0) {
+                    setTimeout(() => openCart(), 400);
+                }
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
         });
     </script>
 </body>
