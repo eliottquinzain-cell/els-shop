@@ -1,7 +1,7 @@
 /**
  * ELS.SHOP - API des Commandes, Suivi Automatique & Configuration Groupe WhatsApp
  * Permet à Eliott & Ilies de :
- * - Gérer les commandes et voir les preuves de paiement PayPal vérifiées
+ * - Gérer les commandes et voir les paiements Stripe vérifiés
  * - Saisir un numéro de suivi -> Envoi automatique par message au numéro de téléphone de la commande
  * - Configurer et tester le système de Ticket Groupe WhatsApp automatique
  */
@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
       const colorStats = {};
       const brandStats = {};
       const channelStats = {
-        'Boutique Web (PayPal)': 0,
+        'Boutique Web (Stripe)': 0,
         'Vente Directe': 0
       };
 
@@ -82,8 +82,8 @@ module.exports = async (req, res) => {
         validOrdersCount++;
         totalSalesRevenue += parseFloat(o.total || 0);
 
-        const isWeb = (o.paymentMethod || '').toLowerCase().includes('paypal') || (o.createdBy || '').toLowerCase().includes('web');
-        const channel = isWeb ? 'Boutique Web (PayPal)' : 'Vente Directe';
+        const isWeb = (o.paymentMethod || '').toLowerCase().includes('stripe') || (o.createdBy || '').toLowerCase().includes('web');
+        const channel = isWeb ? 'Boutique Web (Stripe)' : 'Vente Directe';
         channelStats[channel] = (channelStats[channel] || 0) + 1;
 
         (o.items || []).forEach(it => {
@@ -294,9 +294,9 @@ module.exports = async (req, res) => {
             customerPhone: '06 12 34 56 78',
             customerAddress: '15 Avenue des Champs-Élysées, 75008 Paris',
             customerEmail: 'client.test@gmail.com',
-            paymentMethod: 'PayPal Amis & Proches (iliesimaj9@gmail.com)',
+            paymentMethod: 'Stripe (CB / Apple Pay / Google Pay)',
             paymentVerified: true,
-            paypalTransactionId: 'TEST-PP-99281',
+            stripePaymentIntentId: 'pi_test_99281',
             shippingCost: 4.90,
             total: 124.90,
             items: [{ id: 'els-001', brand: 'Corteiz', name: 'Alcatraz Pullover Hoodie (Test Ticket)', size: 'M', color: 'Triple Black', price: 120, quantity: 1 }],
@@ -335,7 +335,7 @@ module.exports = async (req, res) => {
         customerAddress,
         items,
         total,
-        paymentMethod = 'PayPal Amis & Proches (iliesimaj9@gmail.com)',
+        paymentMethod = 'Stripe (CB / Apple Pay / Google Pay)',
         notes = '',
         status = 'en_preparation',
         trackingNumber = '',
