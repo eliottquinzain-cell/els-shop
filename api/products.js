@@ -259,17 +259,19 @@ module.exports = async (req, res) => {
   // ==========================================
   if (req.method === 'GET') {
     const forceRefresh = searchParams.get('refresh') === '1' || searchParams.get('refresh') === 'true';
+    const wantUnpriced = searchParams.get('includeUnpriced') === '1' || searchParams.get('includeUnpriced') === 'true';
     const isAdminRequest = Boolean(requireAdmin(req));
+    const includeUnpriced = Boolean(wantUnpriced && isAdminRequest);
     let allProducts = await getProducts({ bypassCache: forceRefresh });
 
-    if (!isAdminRequest) {
+    if (!includeUnpriced) {
       allProducts = allProducts.filter(p => Number(p.price) > 0);
     }
 
     const sanitizeForPublic = (p) => {
       const copy = { ...p };
       delete copy.rawImageUrl;
-      if (!isAdminRequest) {
+      if (!includeUnpriced) {
         delete copy.costPrice;
       }
       return copy;
@@ -305,7 +307,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       source: 'google_sheets',
-      pricedOnly: !isAdminRequest,
+      pricedOnly: !includeUnpriced,
       count: filtered.length,
       brands: uniqueBrands,
       products: filtered.map(sanitizeForPublic)
