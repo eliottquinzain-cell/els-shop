@@ -254,11 +254,17 @@ module.exports = async (req, res) => {
 
   // ==========================================
   // GET: Consultation du catalogue (100% Google Sheets en direct)
+  // Public : uniquement les articles avec un Prix Revente > 0
+  // Admin HQ : tous les articles du Sheet (pour suivre ceux restant à pricer)
   // ==========================================
   if (req.method === 'GET') {
     const forceRefresh = searchParams.get('refresh') === '1' || searchParams.get('refresh') === 'true';
     const isAdminRequest = Boolean(requireAdmin(req));
     let allProducts = await getProducts({ bypassCache: forceRefresh });
+
+    if (!isAdminRequest) {
+      allProducts = allProducts.filter(p => Number(p.price) > 0);
+    }
 
     const sanitizeForPublic = (p) => {
       const copy = { ...p };
@@ -299,6 +305,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       source: 'google_sheets',
+      pricedOnly: !isAdminRequest,
       count: filtered.length,
       brands: uniqueBrands,
       products: filtered.map(sanitizeForPublic)
