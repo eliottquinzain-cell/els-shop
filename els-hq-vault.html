@@ -447,7 +447,7 @@
                             <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-400"></i>
                             <span>Commandes, Tickets WhatsApp & Envoi de Suivi</span>
                         </h2>
-                        <p class="text-xs text-zinc-400">PayPal : <strong class="text-sky-400 font-mono">iliesimaj9@gmail.com</strong> (Amis & Proches) • Entrez un numéro de suivi pour l'envoyer automatiquement par message au client.</p>
+                        <p class="text-xs text-zinc-400">Paiement actif : <strong class="text-emerald-400 font-mono">Stripe Checkout (CB • Apple Pay • Google Pay)</strong> • Entrez un numéro de suivi pour l'envoyer automatiquement par message au client.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5">
@@ -468,10 +468,10 @@
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-black uppercase">Système 100% Automatique 24h/24</span>
-                                <h3 class="font-display font-bold text-sm sm:text-base text-white">Connexion Groupe WhatsApp (Code à 8 lettres iPhone) & PayPal</h3>
+                                <h3 class="font-display font-bold text-sm sm:text-base text-white">Connexion Groupe WhatsApp (Code à 8 lettres iPhone)</h3>
                             </div>
                             <p class="text-xs text-zinc-300 leading-relaxed">
-                                Reliez votre WhatsApp une seule fois ci-dessous : chaque nouvelle commande enverra <strong>automatiquement le Ticket (avec photo du produit et sans prix) dans votre Groupe WhatsApp</strong>, et le numéro de suivi sera envoyé par message au client dès sa saisie.
+                                Reliez votre WhatsApp une seule fois ci-dessous : chaque nouvelle commande payée via Stripe enverra <strong>automatiquement le Ticket (avec photo du produit et sans prix) dans votre Groupe WhatsApp</strong>, et le numéro de suivi sera envoyé par message au client dès sa saisie.
                             </p>
                         </div>
                         <button type="button" onclick="toggleWaConfigPanel()" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white">
@@ -521,7 +521,7 @@
                         </div>
                     </div>
 
-                    <!-- ÉTAPE 2 : CHOISIR LE GROUPE WHATSAPP & LIEN PAYPAL.ME -->
+                    <!-- ÉTAPE 2 : CHOISIR LE GROUPE WHATSAPP & STATUT STRIPE -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div class="p-3.5 rounded-xl bg-black/70 border border-zinc-800 space-y-2">
                             <div class="flex items-center justify-between">
@@ -537,12 +537,14 @@
                             <input type="text" id="cfgWaGroupId" placeholder="ID du Groupe (ex: 12036304928194829@g.us)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:border-emerald-400">
                         </div>
 
-                        <div class="p-3.5 rounded-xl bg-black/70 border border-zinc-800 space-y-2">
-                            <label class="block text-[10px] font-black uppercase text-amber-400">Option PayPal.Me (Pour pré-remplir le montant automatiquement)</label>
-                            <input type="text" id="cfgPaypalMeSlug" placeholder="Votre pseudo PayPal.Me (ex: paypal.me/VotrePseudo)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                        <div class="p-3.5 rounded-xl bg-black/70 border border-emerald-500/30 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-[10px] font-black uppercase text-emerald-400">Passerelle de Paiement</label>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-black">✓ STRIPE ACTIF</span>
+                            </div>
                             <input type="hidden" id="cfgCustomWebhookUrl" value="">
-                            <p class="text-[10px] text-zinc-400">
-                                💡 Si vous avez un lien <code class="text-white">paypal.me/VotrePseudo</code> sur le compte <code class="text-white">iliesimaj9@gmail.com</code>, indiquez-le ici pour que le montant exact soit pré-rempli automatiquement sur PayPal.
+                            <p class="text-[11px] text-zinc-300 leading-relaxed">
+                                Tous les paiements clients passent par <strong>Stripe Checkout</strong> (CB, Apple Pay, Google Pay). Les commandes, la déduction du stock et les tickets WhatsApp se déclenchent automatiquement après confirmation Stripe.
                             </p>
                         </div>
                     </div>
@@ -1375,7 +1377,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-400 uppercase mb-1">Règlement</label>
                     <select id="orderPaymentMethod" class="w-full bg-zinc-950 border border-els-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
-                        <option value="PayPal Amis & Proches (iliesimaj9@gmail.com)">PayPal Amis & Proches (iliesimaj9@gmail.com)</option>
+                        <option value="Stripe (CB / Apple Pay / Google Pay)">Stripe (CB / Apple Pay / Google Pay)</option>
                         <option value="Virement Instantané">Virement Instantané</option>
                     </select>
                 </div>
@@ -1463,7 +1465,7 @@
                 <div>
                     <label class="block text-[11px] font-bold text-zinc-400 uppercase mb-1">Moyen de Règlement</label>
                     <select id="editOrderPayment" class="w-full bg-zinc-950 border border-els-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
-                        <option value="PayPal Amis & Proches (iliesimaj9@gmail.com)">PayPal Amis & Proches (iliesimaj9@gmail.com)</option>
+                        <option value="Stripe (CB / Apple Pay / Google Pay)">Stripe (CB / Apple Pay / Google Pay)</option>
                         <option value="Virement Instantané">Virement Instantané</option>
                     </select>
                 </div>
@@ -1695,14 +1697,14 @@
     </div>
 
     <!-- ============================================================== -->
-    <!-- 8c. MODAL: VISIONNEUSE PREUVE DE PAIEMENT PAYPAL               -->
+    <!-- 8c. MODAL: VISIONNEUSE REÇU DE PAIEMENT                        -->
     <!-- ============================================================== -->
     <div id="proofViewerBackdrop" onclick="closeProofViewer()" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[70] hidden flex items-center justify-center p-4">
         <div onclick="event.stopPropagation()" class="w-full max-w-md bg-els-card border border-els-border rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl">
             <div class="flex items-center justify-between pb-2 border-b border-zinc-800">
                 <div>
-                    <span class="text-[10px] font-mono uppercase text-emerald-400 font-bold block">✓ Preuve PayPal Vérifiée</span>
-                    <h4 id="proofViewerTitle" class="font-bold text-sm text-white">Reçu de paiement PayPal</h4>
+                    <span class="text-[10px] font-mono uppercase text-emerald-400 font-bold block">✓ Paiement Vérifié</span>
+                    <h4 id="proofViewerTitle" class="font-bold text-sm text-white">Justificatif de paiement</h4>
                 </div>
                 <button type="button" onclick="closeProofViewer()" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -1710,7 +1712,7 @@
             </div>
             <div id="proofViewerMeta" class="text-[11px] text-zinc-300 bg-zinc-950 p-2.5 rounded-xl border border-zinc-800 font-mono"></div>
             <div class="bg-black rounded-xl border border-zinc-800 overflow-hidden max-h-[65vh] flex items-center justify-center">
-                <img id="proofViewerImg" src="" alt="Preuve PayPal" class="max-w-full max-h-[65vh] object-contain">
+                <img id="proofViewerImg" src="" alt="Justificatif de paiement" class="max-w-full max-h-[65vh] object-contain">
             </div>
         </div>
     </div>
@@ -2940,12 +2942,10 @@
             const tokEl = document.getElementById('cfgGreenApiToken');
             const grpEl = document.getElementById('cfgWaGroupId');
             const webEl = document.getElementById('cfgCustomWebhookUrl');
-            const ppMeEl = document.getElementById('cfgPaypalMeSlug');
             if (instEl && s.greenApiInstanceId) instEl.value = s.greenApiInstanceId;
             if (tokEl && s.greenApiToken) tokEl.value = s.greenApiToken;
             if (grpEl && s.whatsappGroupId) grpEl.value = s.whatsappGroupId;
             if (webEl && (s.customWebhookUrl || s.smsWebhookUrl)) webEl.value = s.customWebhookUrl || s.smsWebhookUrl;
-            if (ppMeEl && s.paypalMeSlug) ppMeEl.value = s.paypalMeSlug;
         }
 
         function openWhatsAppSetupDirect() {
@@ -3105,7 +3105,6 @@
             const greenApiToken = (document.getElementById('cfgGreenApiToken').value || '').trim();
             const whatsappGroupId = (document.getElementById('cfgWaGroupId').value || '').trim();
             const customWebhookUrl = (document.getElementById('cfgCustomWebhookUrl')?.value || '').trim();
-            const paypalMeSlug = (document.getElementById('cfgPaypalMeSlug')?.value || '').trim();
 
             const token = localStorage.getItem('els_admin_jwt');
             const btn = document.getElementById('btnSaveAndTestWa');
@@ -3125,7 +3124,6 @@
                             greenApiInstanceId,
                             greenApiToken,
                             whatsappGroupId,
-                            paypalMeSlug,
                             customWebhookUrl,
                             smsWebhookUrl: customWebhookUrl
                         }
@@ -3261,12 +3259,12 @@
                             <span class="text-xs text-zinc-400 font-medium">${dateStr}</span>
                             ${o.paymentVerified ? `
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
-                                    ✓ PayPal Vérifié
+                                    ✓ Payé via Stripe
                                 </span>
                             ` : ''}
                             ${hasProof ? `
                                 <button type="button" onclick="viewPaymentProof('${o.id}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-sky-500/15 hover:bg-sky-500 hover:text-black text-sky-300 border border-sky-500/40 transition cursor-pointer">
-                                    🖼️ Voir Reçu PayPal
+                                    🖼️ Voir Justificatif
                                 </button>
                             ` : ''}
                         </div>
@@ -3293,16 +3291,16 @@
                                 <span class="text-amber-400 font-bold">📍 Adresse de livraison :</span>
                                 <span class="select-all font-medium">${o.customerAddress || 'Non renseignée'}</span>
                             </div>
-                            ${o.paypalTransactionId || o.paypalSenderEmail ? `
+                            ${o.stripePaymentIntentId || o.stripeSessionId ? `
                                 <div class="text-[10px] text-zinc-400 font-mono pt-1">
-                                    💳 PayPal Client : <span class="text-zinc-200">${o.paypalSenderEmail || '-'}</span> ${o.paypalTransactionId ? `• Réf: <span class="text-sky-400">${o.paypalTransactionId}</span>` : ''}
+                                    💳 Stripe : <span class="text-sky-400">${o.stripePaymentIntentId || o.stripeSessionId}</span>
                                 </div>
                             ` : ''}
                         </div>
 
                         <div class="text-left sm:text-right shrink-0">
                             <div class="font-black text-lg text-emerald-400 font-mono">${parseFloat(o.total || 0).toFixed(2)} €</div>
-                            <div class="text-[10px] text-zinc-400 uppercase font-mono">${o.paymentMethod || 'PayPal Amis & Proches'}</div>
+                            <div class="text-[10px] text-zinc-400 uppercase font-mono">${o.paymentMethod || 'Stripe (CB / Apple Pay)'}</div>
                         </div>
                     </div>
 
@@ -3498,8 +3496,8 @@
         function viewPaymentProof(orderId) {
             const o = adminOrders.find(it => it.id === orderId);
             if (!o || !o.paymentProofImage) return;
-            document.getElementById('proofViewerTitle').innerText = `Preuve PayPal — ${o.id} (${o.customerName})`;
-            document.getElementById('proofViewerMeta').innerText = `Montant : ${o.total} € • Compte PayPal : ${o.paypalSenderEmail || '-'} • Réf : ${o.paypalTransactionId || 'Auto'}`;
+            document.getElementById('proofViewerTitle').innerText = `Justificatif — ${o.id} (${o.customerName})`;
+            document.getElementById('proofViewerMeta').innerText = `Montant : ${o.total} € • Règlement : ${o.paymentMethod || 'Stripe'} • Réf : ${o.stripePaymentIntentId || o.stripeSessionId || 'Auto'}`;
             document.getElementById('proofViewerImg').src = o.paymentProofImage;
             document.getElementById('proofViewerBackdrop').classList.remove('hidden');
             initIcons();
@@ -3541,7 +3539,7 @@
             document.getElementById('editOrderCustPhone').value = o.customerPhone || '';
             document.getElementById('editOrderCustAddress').value = o.customerAddress || '';
             document.getElementById('editOrderTotal').value = o.total || 0;
-            document.getElementById('editOrderPayment').value = o.paymentMethod || 'PayPal Amis & Proches (iliesimaj9@gmail.com)';
+            document.getElementById('editOrderPayment').value = o.paymentMethod || 'Stripe (CB / Apple Pay / Google Pay)';
             document.getElementById('editOrderStatusVal').value = o.status || 'en_preparation';
             document.getElementById('editOrderCarrier').value = o.carrier || 'Colissimo';
             document.getElementById('editOrderTracking').value = o.trackingNumber || '';
@@ -3656,7 +3654,7 @@
             });
             document.getElementById('recOrderCustomer').innerText = o.customerName || 'Client';
             document.getElementById('recOrderStatus').innerText = o.statusLabel || o.status;
-            document.getElementById('recPaymentMethod').innerText = o.paymentMethod || 'PayPal Amis & Proches';
+            document.getElementById('recPaymentMethod').innerText = o.paymentMethod || 'Stripe (CB / Apple Pay / Google Pay)';
             document.getElementById('recTotalAmount').innerText = `${o.total} €`;
 
             const container = document.getElementById('recItemsList');
@@ -3695,7 +3693,7 @@
                          `Adresse : ${o.customerAddress || '-'}\n\n` +
                          `ARTICLES :\n${itemsStr}\n\n` +
                          `TOTAL RÉGLÉ : ${o.total} €\n` +
-                         `RÈGLEMENT : ${o.paymentMethod || 'PayPal'}\n` +
+                         `RÈGLEMENT : ${o.paymentMethod || 'Stripe'}\n` +
                          `STATUT : ${o.statusLabel || o.status}\n` +
                          `━━━━━━━━━━━━━━━━━━━━\n` +
                          `Merci pour votre confiance sur ELS.SHOP !`;
