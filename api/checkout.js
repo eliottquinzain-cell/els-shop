@@ -212,30 +212,32 @@ const handler = async (req, res) => {
 
     for (const rawItem of items) {
       const qty = Math.max(1, Math.min(20, parseInt(rawItem.quantity, 10) || 1));
-      const itemId = sanitizeString(rawItem.id || '', 40);
+      const itemId = sanitizeString(rawItem.id || '', 80);
       const itemOption = rawItem.option ? sanitizeString(rawItem.option, 80) : undefined;
       const itemSize = sanitizeString(rawItem.size || 'M', 20);
       const itemColor = sanitizeString(rawItem.color || 'Standard', 40);
 
       const catalogProd = catalogProducts.find((p) => p.id === itemId);
-      let basePrice = parseFloat(rawItem.price || 0);
-      let baseCostPrice = rawItem.costPrice !== undefined ? Number(rawItem.costPrice) : undefined;
-      let prodName = sanitizeString(rawItem.name || 'Article', 100);
-      let prodBrand = sanitizeString(rawItem.brand || 'ELS', 50);
+      if (!catalogProd) {
+        return res.status(400).json({
+          success: false,
+          error: `L'article « ${sanitizeString(rawItem.name || itemId, 80)} » n'est plus disponible dans le catalogue. Veuillez actualiser votre panier.`
+        });
+      }
 
-      if (catalogProd) {
-        prodName = sanitizeString(catalogProd.name || prodName, 100);
-        prodBrand = sanitizeString(catalogProd.brand || prodBrand, 50);
-        const matchedOpt = (itemOption && Array.isArray(catalogProd.options))
-          ? catalogProd.options.find((o) => o.name === itemOption)
-          : null;
-        if (matchedOpt && matchedOpt.price !== undefined && matchedOpt.price !== null) {
-          basePrice = parseFloat(matchedOpt.price);
-          if (matchedOpt.costPrice !== undefined) baseCostPrice = Number(matchedOpt.costPrice);
-        } else if (catalogProd.price !== undefined && catalogProd.price !== null) {
-          basePrice = parseFloat(catalogProd.price);
-          if (catalogProd.costPrice !== undefined) baseCostPrice = Number(catalogProd.costPrice);
-        }
+      const prodName = sanitizeString(catalogProd.name || rawItem.name || 'Article', 100);
+      const prodBrand = sanitizeString(catalogProd.brand || rawItem.brand || 'ELS', 50);
+      let basePrice = 0;
+      let baseCostPrice = catalogProd.costPrice !== undefined ? Number(catalogProd.costPrice) : undefined;
+
+      const matchedOpt = (itemOption && Array.isArray(catalogProd.options))
+        ? catalogProd.options.find((o) => o.name === itemOption)
+        : null;
+      if (matchedOpt && matchedOpt.price !== undefined && matchedOpt.price !== null) {
+        basePrice = parseFloat(matchedOpt.price);
+        if (matchedOpt.costPrice !== undefined) baseCostPrice = Number(matchedOpt.costPrice);
+      } else if (catalogProd.price !== undefined && catalogProd.price !== null) {
+        basePrice = parseFloat(catalogProd.price);
       }
 
       if (!Number.isFinite(basePrice) || basePrice <= 0) {
