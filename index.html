@@ -516,75 +516,185 @@
                 </div>
             </div>
 
-            <!-- Customer Delivery & Contact info (Ultra-simple : 3 champs essentiels) -->
-            <div class="border-t border-zinc-800 pt-3 space-y-2.5">
-                <div class="flex items-center justify-between text-[11px] font-bold uppercase text-zinc-300">
-                    <span>Vos Coordonnées de Livraison</span>
-                    <span class="text-[9px] text-sky-400 font-mono">Suivi envoyé par message</span>
+            <!-- Badge Sécurité Stripe -->
+            <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Paiement 100% Sécurisé via Stripe</span>
+                    </span>
+                    <span class="font-mono text-zinc-400">SSL 256-bit</span>
                 </div>
-
-                <div class="space-y-2 text-xs">
-                    <input 
-                        type="text" 
-                        id="cartCustName" 
-                        placeholder="Nom & Prénom *" 
-                        class="w-full bg-black border border-zinc-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white transition rounded-lg"
-                    >
-                    <input 
-                        type="tel" 
-                        id="cartCustPhone" 
-                        placeholder="Numéro de téléphone portable (pour le suivi) *" 
-                        class="w-full bg-black border border-zinc-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white transition rounded-lg"
-                    >
-                    <div id="cartAddressContainer">
-                        <input 
-                            type="text" 
-                            id="cartCustAddress" 
-                            placeholder="Adresse complète (Rue, Code Postal, Ville) *" 
-                            class="w-full bg-black border border-zinc-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white transition rounded-lg"
-                        >
-                    </div>
-                    <input 
-                        type="email" 
-                        id="cartCustEmail" 
-                        placeholder="Email (optionnel — pour recevoir votre reçu)" 
-                        class="w-full bg-black border border-zinc-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white transition rounded-lg"
-                    >
-                </div>
-
-                <!-- Badge Sécurité Stripe -->
-                <div class="pt-1">
-                    <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
-                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                            <span class="flex items-center gap-1.5">
-                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                                <span>Paiement 100% Sécurisé via Stripe</span>
-                            </span>
-                            <span class="font-mono text-zinc-400">SSL 256-bit</span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-zinc-300">
-                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">CB / Visa</span>
-                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Mastercard</span>
-                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Apple Pay</span>
-                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Google Pay</span>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-zinc-300">
+                    <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">CB / Visa</span>
+                    <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Mastercard</span>
+                    <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Apple Pay</span>
+                    <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">Google Pay</span>
                 </div>
             </div>
 
-            <!-- Checkout Button -->
+            <!-- Step 1 CTA -> Dedicated Delivery Checkout Modal -->
             <button 
-                onclick="startStripeCheckout()" 
-                id="checkoutBtn"
-                class="w-full bg-white hover:bg-zinc-200 text-black py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                onclick="openCheckoutModal()" 
+                id="cartContinueBtn"
+                class="w-full bg-white hover:bg-zinc-200 text-black py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99] cursor-pointer"
             >
-                <i data-lucide="lock" class="w-4 h-4"></i>
-                <span id="checkoutBtnText">Payer par Carte / Apple Pay</span>
+                <span id="cartContinueBtnText">Continuer vers la livraison</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
 
         </div>
 
     </aside>
+
+    <!-- ============================================================== -->
+    <!-- 6b. CHECKOUT DELIVERY MODAL (ADRESSE STRUCTURÉE + AUTOCOMPLETE)-->
+    <!-- ============================================================== -->
+    <div id="checkoutModalBackdrop" onclick="closeCheckoutModal()" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] hidden transition-opacity"></div>
+    <div id="checkoutDeliveryModal" class="fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:w-[95%] max-w-xl bg-zinc-950 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-2xl z-[65] hidden max-h-[94vh] overflow-y-auto shadow-2xl">
+        
+        <!-- Header -->
+        <div class="sticky top-0 z-20 bg-zinc-950/95 backdrop-blur-md px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="backToCartFromCheckout()" class="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer" title="Retour au panier">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div>
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">Étape 1 / 2 • Livraison Colissimo</div>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Adresse & Coordonnées</h3>
+                </div>
+            </div>
+            <button type="button" onclick="closeCheckoutModal()" class="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form onsubmit="event.preventDefault(); startStripeCheckout();" class="p-5 sm:p-6 space-y-5">
+
+            <!-- Mini Order Summary Strip -->
+            <div class="p-3.5 rounded-xl bg-black border border-zinc-800 flex items-center justify-between text-xs">
+                <div>
+                    <div id="checkoutModalItemsCount" class="font-bold text-white">0 article</div>
+                    <div class="text-[10px] text-zinc-400">Livraison Colissimo sécurisée incluse (4,90 €)</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] uppercase font-bold text-zinc-500">Total</div>
+                    <div id="checkoutModalTotal" class="font-mono font-black text-base text-emerald-400">0,00 €</div>
+                </div>
+            </div>
+
+            <!-- Bloc 1: Identité & Contact -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-zinc-300">1. Destinataire & Contact</span>
+                    <span class="text-[10px] text-sky-400 font-mono">Suivi envoyé par SMS/WhatsApp</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="chkFirstName" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Prénom *</label>
+                        <input type="text" id="chkFirstName" autocomplete="given-name" required placeholder="Ex: Lucas" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="chkLastName" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Nom *</label>
+                        <input type="text" id="chkLastName" autocomplete="family-name" required placeholder="Ex: Martin" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="chkPhone" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Téléphone portable *</label>
+                        <input type="tel" id="chkPhone" autocomplete="tel" required placeholder="06 12 34 56 78" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="chkEmail" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Email (reçu Stripe)</label>
+                        <input type="email" id="chkEmail" autocomplete="email" placeholder="lucas@gmail.com" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloc 2: Adresse de livraison structurée + Autocomplétion d'adresses réelles -->
+            <div class="space-y-3 pt-2 border-t border-zinc-800">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-zinc-300">2. Adresse de livraison précise</span>
+                    <span id="addressVerifiedBadge" class="hidden text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">✓ Adresse vérifiée</span>
+                </div>
+
+                <div>
+                    <label for="chkCountry" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Pays / Destination *</label>
+                    <select id="chkCountry" onchange="handleCountryChange()" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition cursor-pointer">
+                        <option value="France" selected>🇫🇷 France métropolitaine</option>
+                        <option value="Belgique">🇧🇪 Belgique</option>
+                        <option value="Suisse">🇨🇭 Suisse</option>
+                        <option value="Luxembourg">🇱🇺 Luxembourg</option>
+                        <option value="France (DOM-TOM)">🇫🇷 France — DOM-TOM</option>
+                        <option value="Allemagne">🇩🇪 Allemagne</option>
+                        <option value="Espagne">🇪🇸 Espagne</option>
+                        <option value="Italie">🇮🇹 Italie</option>
+                        <option value="Pays-Bas">🇳🇱 Pays-Bas</option>
+                        <option value="Portugal">🇵🇹 Portugal</option>
+                        <option value="Royaume-Uni">🇬🇧 Royaume-Uni</option>
+                        <option value="Autre">🌍 Autre pays</option>
+                    </select>
+                </div>
+
+                <!-- Champ Adresse avec suggestions réelles en temps réel -->
+                <div class="relative">
+                    <label for="chkStreet" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">
+                        Adresse (N° et nom de rue) * <span class="text-zinc-500 font-normal normal-case">— tapez pour choisir une adresse réelle</span>
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="chkStreet" 
+                            autocomplete="off" 
+                            required 
+                            oninput="handleAddressAutocomplete(this.value)"
+                            placeholder="Ex: 15 Rue de Rivoli, Paris..." 
+                            class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white focus:outline-none transition"
+                        >
+                    </div>
+                    <!-- Dropdown Suggestions Adresses Réelles -->
+                    <div id="addressSuggestionsBox" class="hidden absolute left-0 right-0 mt-1 bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl overflow-hidden z-30 max-h-56 overflow-y-auto divide-y divide-zinc-800">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="chkComplement" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Complément d'adresse (Optionnel)</label>
+                    <input type="text" id="chkComplement" autocomplete="address-line2" placeholder="Bâtiment, Appartement, Étage, Interphone, Boîte aux lettres..." class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
+                </div>
+
+                <div class="grid grid-cols-5 gap-2.5">
+                    <div class="col-span-2">
+                        <label for="chkPostalCode" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Code Postal *</label>
+                        <input type="text" id="chkPostalCode" autocomplete="postal-code" required placeholder="75001" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white font-mono focus:outline-none transition">
+                    </div>
+                    <div class="col-span-3">
+                        <label for="chkCity" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ville *</label>
+                        <input type="text" id="chkCity" autocomplete="address-level2" required placeholder="Paris" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stripe Pay CTA -->
+            <div class="pt-2 space-y-2.5">
+                <button 
+                    type="submit"
+                    id="checkoutBtn"
+                    class="w-full bg-white hover:bg-zinc-200 text-black py-4 rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span id="checkoutBtnText">Payer par Carte / Apple Pay (Stripe)</span>
+                </button>
+                <div class="flex items-center justify-center gap-2 text-[10px] text-zinc-500">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Paiement chiffré SSL 256-bit • CB, Visa, Mastercard, Apple Pay, Google Pay</span>
+                </div>
+            </div>
+
+        </form>
+    </div>
 
     <!-- ============================================================== -->
     <!-- 7. SSENSE STUDIO PRODUCT DETAIL MODAL (QUICK VIEW)             -->
@@ -1433,6 +1543,16 @@
             if (btnText) {
                 btnText.innerText = `Payer ${totalWithShipping.toFixed(2)} € par Carte / Apple Pay`;
             }
+            const continueBtnTxt = document.getElementById('cartContinueBtnText');
+            if (continueBtnTxt) {
+                continueBtnTxt.innerText = `Continuer vers la livraison (${totalWithShipping.toFixed(2)} €)`;
+            }
+            const chkTotal = document.getElementById('checkoutModalTotal');
+            if (chkTotal) chkTotal.innerText = `${totalWithShipping.toFixed(2)} €`;
+            const chkCount = document.getElementById('checkoutModalItemsCount');
+            if (chkCount) {
+                chkCount.innerText = `${totalQty} article${totalQty > 1 ? 's' : ''} dans votre commande`;
+            }
 
             initIcons();
         }
@@ -1472,33 +1592,221 @@
         }
 
         // ==============================================================
+        // DEDICATED DELIVERY MODAL & REAL ADDRESS AUTOCOMPLETE
+        // ==============================================================
+        let addressSearchTimer = null;
+        let currentAddressSuggestions = [];
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            closeCart();
+            updateCartUI();
+            loadSavedCustomerInfo();
+            document.getElementById('checkoutModalBackdrop').classList.remove('hidden');
+            document.getElementById('checkoutDeliveryModal').classList.remove('hidden');
+            initIcons();
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModalBackdrop').classList.add('hidden');
+            document.getElementById('checkoutDeliveryModal').classList.add('hidden');
+            hideAddressSuggestions();
+        }
+
+        function backToCartFromCheckout() {
+            closeCheckoutModal();
+            openCart();
+        }
+
+        function handleCountryChange() {
+            hideAddressSuggestions();
+            const badge = document.getElementById('addressVerifiedBadge');
+            if (badge) badge.classList.add('hidden');
+            const streetVal = (document.getElementById('chkStreet')?.value || '').trim();
+            if (streetVal.length >= 3) {
+                handleAddressAutocomplete(streetVal);
+            }
+        }
+
+        function hideAddressSuggestions() {
+            const box = document.getElementById('addressSuggestionsBox');
+            if (box) box.classList.add('hidden');
+        }
+
+        function handleAddressAutocomplete(query) {
+            const cleanQuery = String(query || '').trim();
+            const badge = document.getElementById('addressVerifiedBadge');
+            if (badge) badge.classList.add('hidden');
+
+            if (addressSearchTimer) clearTimeout(addressSearchTimer);
+            if (cleanQuery.length < 3) {
+                hideAddressSuggestions();
+                return;
+            }
+
+            addressSearchTimer = setTimeout(() => {
+                fetchRealAddressSuggestions(cleanQuery);
+            }, 250);
+        }
+
+        async function fetchRealAddressSuggestions(query) {
+            const country = document.getElementById('chkCountry')?.value || 'France';
+            const box = document.getElementById('addressSuggestionsBox');
+            if (!box) return;
+
+            try {
+                let suggestions = [];
+
+                if (country === 'France' || country === 'France (DOM-TOM)') {
+                    // API Adresse officielle du Gouvernement français (BAN)
+                    const resp = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&limit=5`);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        suggestions = (data.features || []).map((f) => ({
+                            label: f.properties?.label || '',
+                            street: f.properties?.name || '',
+                            postalCode: f.properties?.postcode || '',
+                            city: f.properties?.city || '',
+                            context: f.properties?.context || 'France'
+                        })).filter((s) => s.label);
+                    }
+                } else {
+                    // API OpenStreetMap Photon (gratuit, international)
+                    const searchStr = country !== 'Autre' ? `${query} ${country}` : query;
+                    const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(searchStr)}&limit=5&lang=fr`);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        suggestions = (data.features || []).map((f) => {
+                            const p = f.properties || {};
+                            const streetPart = [p.housenumber, p.street || p.name].filter(Boolean).join(' ').trim();
+                            const cityPart = p.city || p.town || p.village || p.locality || '';
+                            const postalPart = p.postcode || '';
+                            const label = [streetPart, postalPart, cityPart, p.country].filter(Boolean).join(', ');
+                            return {
+                                label,
+                                street: streetPart || p.name || '',
+                                postalCode: postalPart,
+                                city: cityPart,
+                                context: p.country || country
+                            };
+                        }).filter((s) => s.label && s.street);
+                    }
+                }
+
+                currentAddressSuggestions = suggestions;
+                if (suggestions.length === 0) {
+                    hideAddressSuggestions();
+                    return;
+                }
+
+                box.innerHTML = suggestions.map((s, idx) => `
+                    <button 
+                        type="button"
+                        onmousedown="event.preventDefault(); selectAddressSuggestion(${idx})"
+                        onclick="selectAddressSuggestion(${idx})"
+                        class="w-full text-left px-3.5 py-2.5 hover:bg-zinc-800 transition flex items-start gap-2.5 cursor-pointer"
+                    >
+                        <span class="text-emerald-400 text-xs mt-0.5 shrink-0">📍</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${s.street || s.label}</div>
+                            <div class="text-[10px] text-zinc-400 truncate">${[s.postalCode, s.city, s.context].filter(Boolean).join(' • ')}</div>
+                        </div>
+                    </button>
+                `).join('');
+                box.classList.remove('hidden');
+            } catch (e) {
+                hideAddressSuggestions();
+            }
+        }
+
+        function selectAddressSuggestion(idx) {
+            const s = currentAddressSuggestions[idx];
+            if (!s) return;
+
+            const streetEl = document.getElementById('chkStreet');
+            const postalEl = document.getElementById('chkPostalCode');
+            const cityEl = document.getElementById('chkCity');
+            const badge = document.getElementById('addressVerifiedBadge');
+
+            if (streetEl) streetEl.value = s.street || s.label;
+            if (postalEl && s.postalCode) postalEl.value = s.postalCode;
+            if (cityEl && s.city) cityEl.value = s.city;
+            if (badge) badge.classList.remove('hidden');
+
+            hideAddressSuggestions();
+        }
+
+        document.addEventListener('click', (e) => {
+            const box = document.getElementById('addressSuggestionsBox');
+            const input = document.getElementById('chkStreet');
+            if (box && !box.contains(e.target) && e.target !== input) {
+                hideAddressSuggestions();
+            }
+        });
+
+        // ==============================================================
         // STRIPE CHECKOUT FLOW (CB, APPLE PAY, GOOGLE PAY)
         // ==============================================================
         async function startStripeCheckout() {
             if (cart.length === 0) return;
 
-            const name = (document.getElementById('cartCustName').value || '').trim();
-            const phone = (document.getElementById('cartCustPhone').value || '').trim();
-            const address = (document.getElementById('cartCustAddress').value || '').trim();
-            const email = (document.getElementById('cartCustEmail')?.value || '').trim();
+            const firstName = (document.getElementById('chkFirstName')?.value || '').trim();
+            const lastName = (document.getElementById('chkLastName')?.value || '').trim();
+            const name = `${firstName} ${lastName}`.trim();
+            const phone = (document.getElementById('chkPhone')?.value || '').trim();
+            const email = (document.getElementById('chkEmail')?.value || '').trim();
+            const country = (document.getElementById('chkCountry')?.value || 'France').trim();
+            const street = (document.getElementById('chkStreet')?.value || '').trim();
+            const complement = (document.getElementById('chkComplement')?.value || '').trim();
+            const postalCode = (document.getElementById('chkPostalCode')?.value || '').trim();
+            const city = (document.getElementById('chkCity')?.value || '').trim();
 
-            if (!name || name.length < 2) {
-                alert('Veuillez renseigner votre Nom et Prénom.');
-                document.getElementById('cartCustName').focus();
+            if (!firstName || !lastName) {
+                alert('Veuillez renseigner votre Prénom et votre Nom.');
+                document.getElementById(!firstName ? 'chkFirstName' : 'chkLastName')?.focus();
                 return;
             }
             if (!phone || phone.replace(/\D/g, '').length < 8) {
                 alert('Veuillez renseigner votre numéro de téléphone portable (pour recevoir votre numéro de suivi par message).');
-                document.getElementById('cartCustPhone').focus();
+                document.getElementById('chkPhone')?.focus();
                 return;
             }
-            if (!address || address.length < 5) {
-                alert('Veuillez renseigner votre adresse complète de livraison (Rue, Code Postal, Ville).');
-                document.getElementById('cartCustAddress').focus();
+            if (!street || street.length < 4) {
+                alert('Veuillez renseigner votre rue et numéro de voie (vous pouvez choisir une suggestion dans la liste).');
+                document.getElementById('chkStreet')?.focus();
+                return;
+            }
+            if (!postalCode || postalCode.length < 3) {
+                alert('Veuillez renseigner votre code postal.');
+                document.getElementById('chkPostalCode')?.focus();
+                return;
+            }
+            if (!city || city.length < 2) {
+                alert('Veuillez renseigner votre ville.');
+                document.getElementById('chkCity')?.focus();
                 return;
             }
 
-            const customerData = { name, phone, address, email };
+            const formattedAddress = [
+                street,
+                complement ? `(${complement})` : '',
+                `${postalCode} ${city}`.trim(),
+                country
+            ].filter(Boolean).join(', ');
+
+            const customerData = {
+                firstName,
+                lastName,
+                name,
+                phone,
+                email,
+                country,
+                street,
+                complement,
+                postalCode,
+                city,
+                address: formattedAddress
+            };
             localStorage.setItem('els_customer_info', JSON.stringify(customerData));
 
             const btn = document.getElementById('checkoutBtn');
@@ -1540,12 +1848,23 @@
             try {
                 const saved = JSON.parse(localStorage.getItem('els_customer_info') || 'null');
                 if (saved) {
-                    if (saved.name) document.getElementById('cartCustName').value = saved.name;
-                    if (saved.email) document.getElementById('cartCustEmail').value = saved.email;
-                    if (saved.phone) document.getElementById('cartCustPhone').value = saved.phone;
-                    if (saved.address && document.getElementById('cartCustAddress')) {
-                        document.getElementById('cartCustAddress').value = saved.address;
+                    if (saved.firstName && document.getElementById('chkFirstName')) {
+                        document.getElementById('chkFirstName').value = saved.firstName;
+                    } else if (saved.name && document.getElementById('chkFirstName')) {
+                        const parts = saved.name.split(' ');
+                        document.getElementById('chkFirstName').value = parts[0] || '';
+                        if (document.getElementById('chkLastName')) {
+                            document.getElementById('chkLastName').value = parts.slice(1).join(' ');
+                        }
                     }
+                    if (saved.lastName && document.getElementById('chkLastName')) document.getElementById('chkLastName').value = saved.lastName;
+                    if (saved.phone && document.getElementById('chkPhone')) document.getElementById('chkPhone').value = saved.phone;
+                    if (saved.email && document.getElementById('chkEmail')) document.getElementById('chkEmail').value = saved.email;
+                    if (saved.country && document.getElementById('chkCountry')) document.getElementById('chkCountry').value = saved.country;
+                    if (saved.street && document.getElementById('chkStreet')) document.getElementById('chkStreet').value = saved.street;
+                    if (saved.complement && document.getElementById('chkComplement')) document.getElementById('chkComplement').value = saved.complement;
+                    if (saved.postalCode && document.getElementById('chkPostalCode')) document.getElementById('chkPostalCode').value = saved.postalCode;
+                    if (saved.city && document.getElementById('chkCity')) document.getElementById('chkCity').value = saved.city;
                 }
             } catch (e) {}
         }
