@@ -133,9 +133,10 @@ async function saveProducts(products, authorName = 'Admin') {
 /**
  * Récupère la liste des commandes depuis GitHub (ou cache)
  */
-async function getOrders() {
+async function getOrders(options = {}) {
+  const bypassCache = Boolean(options && options.bypassCache);
   const now = Date.now();
-  if (cachedOrders && (now - lastOrdersCacheTime < CACHE_TTL_MS)) {
+  if (!bypassCache && cachedOrders && (now - lastOrdersCacheTime < CACHE_TTL_MS)) {
     return cachedOrders;
   }
 
@@ -235,7 +236,7 @@ async function saveOrders(orders, authorName = 'Admin') {
 }
 
 /**
- * Récupère la configuration système (WhatsApp Groupe, SMS, PayPal) depuis GitHub
+ * Récupère la configuration système (WhatsApp Groupe, SMS, Stripe) depuis GitHub
  */
 async function getSettings() {
   const now = Date.now();
@@ -244,11 +245,11 @@ async function getSettings() {
   }
 
   const defaultSettings = {
-    paypalEmail: 'iliesimaj9@gmail.com',
+    paymentProvider: 'stripe',
     shippingCost: 4.90,
     greenApiInstanceId: process.env.GREEN_API_INSTANCE_ID || '',
     greenApiToken: process.env.GREEN_API_TOKEN || '',
-     greenApiHost: process.env.GREEN_API_HOST || 'https://api.green-api.com',
+    greenApiHost: process.env.GREEN_API_HOST || 'https://api.green-api.com',
     whatsappGroupId: process.env.WHATSAPP_GROUP_ID || '',
     whatsappGroupName: '',
     smsWebhookUrl: process.env.SMS_WEBHOOK_URL || '',
@@ -285,7 +286,10 @@ async function getSettings() {
     const data = await res.json();
     const contentStr = Buffer.from(data.content, 'base64').toString('utf8');
     const parsed = JSON.parse(contentStr || '{}');
-    cachedSettings = { ...defaultSettings, ...parsed, paypalEmail: 'iliesimaj9@gmail.com', shippingCost: 4.90 };
+    const cleanParsed = { ...parsed };
+    delete cleanParsed.paypalEmail;
+    delete cleanParsed.paypalMeSlug;
+    cachedSettings = { ...defaultSettings, ...cleanParsed, paymentProvider: 'stripe', shippingCost: 4.90 };
     lastSettingsCacheTime = now;
     return cachedSettings;
   } catch (err) {
@@ -322,11 +326,13 @@ async function saveSettings(newSettings, authorName = 'Admin') {
   const merged = {
     ...current,
     ...newSettings,
-    paypalEmail: 'iliesimaj9@gmail.com',
+    paymentProvider: 'stripe',
     shippingCost: 4.90,
     updatedAt: new Date().toISOString(),
     updatedBy: authorName
   };
+  delete merged.paypalEmail;
+  delete merged.paypalMeSlug;
 
   const jsonContent = JSON.stringify(merged, null, 2);
   const contentB64 = Buffer.from(jsonContent, 'utf8').toString('base64');
