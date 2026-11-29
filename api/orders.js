@@ -76,14 +76,49 @@ module.exports = async (req, res) => {
       let totalSoldUnits = 0;
       let validOrdersCount = 0;
       let totalSalesRevenue = 0;
+      let totalSupplierCost = 0;
+      let totalWesternUnionFees = 0;
+      let totalStripeFees = 0;
+      let eliottAdvancedWU = 0;
+      let iliesAdvancedWU = 0;
+
+      const todoCounts = {
+        toOrderSupplier: 0,
+        toPayWU: 0,
+        toShip: 0
+      };
 
       orders.forEach(o => {
         if (o.status === 'annule') return;
         validOrdersCount++;
-        totalSalesRevenue += parseFloat(o.total || 0);
+        const rev = parseFloat(o.total || 0) || 0;
+        totalSalesRevenue += rev;
 
-        const isWeb = (o.paymentMethod || '').toLowerCase().includes('stripe') || (o.createdBy || '').toLowerCase().includes('web');
-        const channel = isWeb ? 'Boutique Web (Stripe)' : 'Vente Directe';
+        const itemsCost = (o.items || []).reduce((acc, it) => acc + ((parseFloat(it.costPrice) || 0) * (parseInt(it.quantity, 10) || 1)), 0);
+        const suppCost = o.supplierCost !== undefined && o.supplierCost !== null ? (parseFloat(o.supplierCost) || 0) : itemsCost;
+        const wuFee = parseFloat(o.westernUnionFee || 0) || 0;
+        const isStripe = (o.paymentMethod || '').toLowerCase().includes('stripe') || (o.createdBy || '').toLowerCase().includes('web');
+        const stFee = o.stripeFee !== undefined && o.stripeFee !== null
+          ? (parseFloat(o.stripeFee) || 0)
+          : (isStripe && rev > 0 ? Math.round(((rev * 0.015) + 0.25) * 100) / 100 : 0);
+
+        totalSupplierCost += suppCost;
+        totalWesternUnionFees += wuFee;
+        totalStripeFees += stFee;
+
+        if (o.supplierPaid) {
+          const payer = String(o.supplierPaidBy || '').toLowerCase();
+          if (payer.includes('eliott')) eliottAdvancedWU += (suppCost + wuFee);
+          else if (payer.includes('ilies')) iliesAdvancedWU += (suppCost + wuFee);
+        }
+
+        if (o.status !== 'livre') {
+          if (!o.supplierOrdered) todoCounts.toOrderSupplier++;
+          if (!o.supplierPaid) todoCounts.toPayWU++;
+          if (!o.trackingNumber) todoCounts.toShip++;
+        }
+
+        const channel = isStripe ? 'Boutique Web (Stripe)' : 'Vente Directe';
         channelStats[channel] = (channelStats[channel] || 0) + 1;
 
         (o.items || []).forEach(it => {
@@ -126,6 +161,10 @@ module.exports = async (req, res) => {
         .map(([brand, count]) => ({ brand, count }))
         .sort((a, b) => b.count - a.count);
 
+      const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+      const netProfit = round2(totalSalesRevenue - totalSupplierCost - totalWesternUnionFees - totalStripeFees);
+      const netMarginPercent = totalSalesRevenue > 0 ? Math.round((netProfit / totalSalesRevenue) * 1000) / 10 : 0;
+
       const stats = {
         totalOrders: orders.length,
         validOrdersCount,
@@ -133,8 +172,17 @@ module.exports = async (req, res) => {
         shippedCount: orders.filter(o => o.status === 'expedie').length,
         deliveredCount: orders.filter(o => o.status === 'livre').length,
         canceledCount: orders.filter(o => o.status === 'annule').length,
-        totalSalesRevenue: Math.round(totalSalesRevenue * 100) / 100,
-        averageOrderValue: validOrdersCount > 0 ? Math.round((totalSalesRevenue / validOrdersCount) * 100) / 100 : 0,
+        totalSalesRevenue: round2(totalSalesRevenue),
+        totalSupplierCost: round2(totalSupplierCost),
+        totalWesternUnionFees: round2(totalWesternUnionFees),
+        totalStripeFees: round2(totalStripeFees),
+        netProfit,
+        netMarginPercent,
+        perPartnerProfit: round2(netProfit / 2),
+        eliottAdvancedWU: round2(eliottAdvancedWU),
+        iliesAdvancedWU: round2(iliesAdvancedWU),
+        todoCounts,
+        averageOrderValue: validOrdersCount > 0 ? round2(totalSalesRevenue / validOrdersCount) : 0,
         totalSoldUnits,
         topProducts,
         topSizes,
@@ -327,6 +375,49 @@ module.exports = async (req, res) => {
         });
       }
 
+      // Action 4: Paiement groupé Western Union d'un lot de commandes en 1 clic
+      if (action === 'batch_pay_wu') {
+        const orderIds = Array.isArray(body.orderIds) ? body.orderIds.map((x) => String(x).trim()).filter(Boolean) : [];
+        if (orderIds.length === 0) {
+          return res.status(400).json({ success: false, error: 'Sélectionnez au moins une commande à payer.' });
+        }
+
+        const paidBy = String(body.paidBy || admin.displayName || admin.username).trim();
+        const totalWuFee = Math.max(0, parseFloat(body.totalWuFee) || 0);
+        const mtcn = String(body.mtcn || '').trim().toUpperCase();
+        const perOrderCosts = (body.perOrderCosts && typeof body.perOrderCosts === 'object') ? body.perOrderCosts : {};
+        const perOrderWuFee = Math.round((totalWuFee / orderIds.length) * 100) / 100;
+        const nowIso = new Date().toISOString();
+
+        let updatedCount = 0;
+        orders.forEach((o) => {
+          if (orderIds.includes(o.id)) {
+            if (perOrderCosts[o.id] !== undefined && perOrderCosts[o.id] !== '') {
+              o.supplierCost = Math.max(0, parseFloat(perOrderCosts[o.id]) || 0);
+            }
+            o.supplierOrdered = true;
+            if (!o.supplierOrderedAt) o.supplierOrderedAt = nowIso;
+            if (!o.supplierOrderedBy) o.supplierOrderedBy = paidBy;
+            o.supplierPaid = true;
+            o.supplierPaidAt = nowIso;
+            o.supplierPaidBy = paidBy;
+            o.westernUnionFee = perOrderWuFee;
+            if (mtcn) o.westernUnionMtcn = mtcn;
+            o.updatedAt = nowIso;
+            o.updatedBy = admin.displayName;
+            updatedCount++;
+          }
+        });
+
+        await saveOrders(orders, `${admin.displayName} (Lot Western Union ${updatedCount} cmd)`);
+
+        return res.status(200).json({
+          success: true,
+          updatedCount,
+          message: `${updatedCount} commande${updatedCount > 1 ? 's marquées' : ' marquée'} payée${updatedCount > 1 ? 's' : ''} via Western Union (${paidBy}).`
+        });
+      }
+
       // Création d'une commande depuis l'Admin
       const {
         customerName,
@@ -335,6 +426,8 @@ module.exports = async (req, res) => {
         customerAddress,
         items,
         total,
+        supplierCost,
+        westernUnionFee = 0,
         paymentMethod = 'Stripe (CB / Apple Pay / Google Pay)',
         notes = '',
         status = 'en_preparation',
@@ -360,6 +453,11 @@ module.exports = async (req, res) => {
         'annule': 'Annulée'
       };
 
+      const computedTotal = parseFloat(total) || items.reduce((acc, it) => acc + (parseFloat(it.price || 0) * (parseInt(it.quantity, 10) || 1)), 0);
+      const computedCost = supplierCost !== undefined && supplierCost !== ''
+        ? (parseFloat(supplierCost) || 0)
+        : items.reduce((acc, it) => acc + ((parseFloat(it.costPrice || 0)) * (parseInt(it.quantity, 10) || 1)), 0);
+
       const newOrder = {
         id: orderId,
         customerName: (customerName || 'Client').trim(),
@@ -373,10 +471,21 @@ module.exports = async (req, res) => {
           color: it.color || 'Standard',
           size: it.size || 'M',
           price: parseFloat(it.price) || 0,
+          costPrice: it.costPrice !== undefined ? (parseFloat(it.costPrice) || 0) : undefined,
           quantity: parseInt(it.quantity, 10) || 1
         })),
         shippingCost: 4.90,
-        total: parseFloat(total) || items.reduce((acc, it) => acc + (parseFloat(it.price || 0) * (parseInt(it.quantity, 10) || 1)), 0),
+        total: computedTotal,
+        supplierCost: Math.round(computedCost * 100) / 100,
+        westernUnionFee: Math.max(0, parseFloat(westernUnionFee) || 0),
+        stripeFee: paymentMethod.toLowerCase().includes('stripe') ? Math.round(((computedTotal * 0.015) + 0.25) * 100) / 100 : 0,
+        supplierOrdered: false,
+        supplierOrderedAt: '',
+        supplierOrderedBy: '',
+        supplierPaid: false,
+        supplierPaidAt: '',
+        supplierPaidBy: '',
+        westernUnionMtcn: '',
         paymentMethod,
         paymentVerified: true,
         status,
@@ -425,7 +534,7 @@ module.exports = async (req, res) => {
     }
 
     // -------------------------------------------------------------
-    // PUT / PATCH: MODIFIER UNE COMMANDE / AJOUTER UN NUMÉRO DE SUIVI
+    // PUT / PATCH: MODIFIER UNE COMMANDE / PIPELINE FOURNISSEUR & WU / SUIVI
     // Dès qu'un numéro de suivi est ajouté -> Envoi automatique au téléphone de la commande !
     // -------------------------------------------------------------
     if (req.method === 'PUT' || req.method === 'PATCH') {
@@ -459,6 +568,45 @@ module.exports = async (req, res) => {
       if (body.carrier !== undefined) order.carrier = String(body.carrier).trim();
       if (body.trackingNumber !== undefined) order.trackingNumber = String(body.trackingNumber).trim();
       if (body.notes !== undefined) order.notes = String(body.notes).trim();
+
+      // Champs workflow Fournisseur & Western Union & Comptabilité
+      if (body.supplierCost !== undefined && body.supplierCost !== '') {
+        order.supplierCost = Math.max(0, parseFloat(body.supplierCost) || 0);
+      }
+      if (body.westernUnionFee !== undefined && body.westernUnionFee !== '') {
+        order.westernUnionFee = Math.max(0, parseFloat(body.westernUnionFee) || 0);
+      }
+      if (body.stripeFee !== undefined && body.stripeFee !== '') {
+        order.stripeFee = Math.max(0, parseFloat(body.stripeFee) || 0);
+      }
+      if (body.westernUnionMtcn !== undefined) {
+        order.westernUnionMtcn = String(body.westernUnionMtcn).trim().toUpperCase();
+      }
+      if (body.supplierOrdered !== undefined) {
+        order.supplierOrdered = Boolean(body.supplierOrdered);
+        if (order.supplierOrdered) {
+          order.supplierOrderedAt = order.supplierOrderedAt || new Date().toISOString();
+          order.supplierOrderedBy = String(body.supplierOrderedBy || order.supplierOrderedBy || admin.displayName).trim();
+        } else {
+          order.supplierOrderedAt = '';
+          order.supplierOrderedBy = '';
+        }
+      }
+      if (body.supplierPaid !== undefined) {
+        order.supplierPaid = Boolean(body.supplierPaid);
+        if (order.supplierPaid) {
+          order.supplierPaidAt = order.supplierPaidAt || new Date().toISOString();
+          order.supplierPaidBy = String(body.supplierPaidBy || order.supplierPaidBy || admin.displayName).trim();
+          order.supplierOrdered = true;
+          order.supplierOrderedAt = order.supplierOrderedAt || new Date().toISOString();
+          order.supplierOrderedBy = order.supplierOrderedBy || order.supplierPaidBy;
+        } else {
+          order.supplierPaidAt = '';
+          order.supplierPaidBy = '';
+        }
+      } else if (body.supplierPaidBy !== undefined) {
+        order.supplierPaidBy = String(body.supplierPaidBy).trim();
+      }
 
       const newTracking = (order.trackingNumber || '').trim();
       const trackingJustSetOrChanged = Boolean(newTracking && (newTracking !== previousTracking || body.sendTrackingMessage === true));
