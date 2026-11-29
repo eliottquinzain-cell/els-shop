@@ -50,6 +50,14 @@
     {
       "source": "/api/orders",
       "destination": "/api/orders.js"
+    },
+    {
+      "source": "/api/stripe-webhook",
+      "destination": "/api/stripe-webhook.js"
+    },
+    {
+      "source": "/api/rachat",
+      "destination": "/api/rachat.js"
     }
   ],
   "headers": [
