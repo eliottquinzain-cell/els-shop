@@ -152,7 +152,7 @@
                 </h1>
 
                 <p class="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed font-normal">
-                    Une curation rigoureuse des pièces de marque les plus convoitées du streetwear mondial — Canada Goose, Corteiz, Arc'teryx, Moncler, Stüssy, Jordan. Confectionnées dans les matières d'origine, coupes fidèles, étiquettes et finitions 1:1 certifiées.
+                    Une curation rigoureuse des pièces de marque les plus convoitées — Moncler, Canada Goose, Stone Island, Burberry, On Cloud, CP Company, Veste Pays. Confectionnées dans les matières d'origine, coupes fidèles, étiquettes et finitions 1:1 certifiées.
                 </p>
 
                 <!-- Quick Filters Bar (Designers / Categories Shortcuts) -->
@@ -160,17 +160,26 @@
                     <button onclick="setCategory('all'); setBrand('all');" class="px-3 py-1.5 border border-white bg-white text-black hover:bg-zinc-200 transition">
                         Tous les articles
                     </button>
+                    <button onclick="setBrand('Moncler')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
+                        Moncler
+                    </button>
                     <button onclick="setBrand('Canada Goose')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
                         Canada Goose
                     </button>
-                    <button onclick="setBrand('Corteiz')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Corteiz
+                    <button onclick="setBrand('Stone Island')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
+                        Stone Island
                     </button>
-                    <button onclick="setCategory('vestes')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Manteaux & Parkas
+                    <button onclick="setBrand('Burberry')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
+                        Burberry
                     </button>
-                    <button onclick="setCategory('sweats')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Sweats & Hoodies
+                    <button onclick="setBrand('On Cloud')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
+                        On Cloud
+                    </button>
+                    <button onclick="setBrand('CP Company')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
+                        CP Company
+                    </button>
+                    <button onclick="setBrand('Veste Pays')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
+                        Veste Pays
                     </button>
                 </div>
 
@@ -384,12 +393,13 @@
                 <div class="space-y-2 text-[11px]">
                     <div class="font-bold uppercase tracking-wider text-white text-[10px]">Designers Principaux</div>
                     <ul class="space-y-1.5 text-zinc-400">
-                        <li><button onclick="setBrand('Canada Goose')" class="hover:text-white transition">Canada Goose</button></li>
-                        <li><button onclick="setBrand('Corteiz')" class="hover:text-white transition">Corteiz</button></li>
-                        <li><button onclick="setBrand('Arc\'teryx')" class="hover:text-white transition">Arc'teryx</button></li>
-                        <li><button onclick="setBrand('Jordan')" class="hover:text-white transition">Jordan</button></li>
                         <li><button onclick="setBrand('Moncler')" class="hover:text-white transition">Moncler</button></li>
-                        <li><button onclick="setBrand('Stüssy')" class="hover:text-white transition">Stüssy</button></li>
+                        <li><button onclick="setBrand('Canada Goose')" class="hover:text-white transition">Canada Goose</button></li>
+                        <li><button onclick="setBrand('Stone Island')" class="hover:text-white transition">Stone Island</button></li>
+                        <li><button onclick="setBrand('Burberry')" class="hover:text-white transition">Burberry</button></li>
+                        <li><button onclick="setBrand('On Cloud')" class="hover:text-white transition">On Cloud</button></li>
+                        <li><button onclick="setBrand('CP Company')" class="hover:text-white transition">CP Company</button></li>
+                        <li><button onclick="setBrand('Veste Pays')" class="hover:text-white transition">Veste Pays</button></li>
                     </ul>
                 </div>
 
@@ -844,11 +854,20 @@
                 return matchCat && matchBrand && matchSearch;
             });
 
-            // Sort
-            if (currentSort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
-            else if (currentSort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
-            else if (currentSort === 'brand') filtered.sort((a, b) => (a.brand || '').localeCompare(b.brand || ''));
-            else filtered.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+            // Sort (les articles avec prix apparaissent toujours avant ceux sans prix)
+            if (currentSort === 'price-asc') {
+                filtered.sort((a, b) => {
+                    const ap = Number(a.price) > 0 ? Number(a.price) : Infinity;
+                    const bp = Number(b.price) > 0 ? Number(b.price) : Infinity;
+                    return ap - bp;
+                });
+            } else if (currentSort === 'price-desc') {
+                filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+            } else if (currentSort === 'brand') {
+                filtered.sort((a, b) => (a.brand || '').localeCompare(b.brand || ''));
+            } else {
+                filtered.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+            }
 
             countLabel.innerText = `${filtered.length} pièce${filtered.length > 1 ? 's' : ''}`;
 
@@ -863,6 +882,7 @@
                 const pColors = Array.isArray(p.colors) && p.colors.length > 0 ? p.colors : (p.color ? [p.color] : []);
                 const pImages = Array.isArray(p.images) && p.images.filter(Boolean).length > 0 ? p.images.filter(Boolean) : [p.image];
                 const mainImg = pImages[0] || p.image;
+                const hasPrice = Number(p.price) > 0 || (p.options && p.options.some(o => Number(o.price) > 0));
 
                 return `
                 <div class="group flex flex-col justify-between cursor-pointer" onclick="openQuickView('${p.id}')">
@@ -929,9 +949,15 @@
 
                         <!-- 4. PRICE -->
                         <div class="flex items-baseline justify-between pt-1">
-                            <div class="text-xs font-semibold text-white">
-                                ${p.options && p.options.length > 0 ? `Dès ${Math.min(...p.options.map(o => o.price))} €` : `${p.price} €`}
-                            </div>
+                            ${hasPrice ? `
+                                <div class="text-xs font-semibold text-white">
+                                    ${p.options && p.options.length > 0 ? `Dès ${Math.min(...p.options.map(o => o.price))} €` : `${p.price} €`}
+                                </div>
+                            ` : `
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 border border-zinc-800 bg-zinc-950 px-2 py-0.5">
+                                    Prix bientôt disponible
+                                </div>
+                            `}
                             ${p.options && p.options.length > 0 ? `
                                 <span class="text-[9px] font-mono text-sky-400 bg-sky-500/10 border border-sky-500/30 px-1 rounded">${p.options.length} options</span>
                             ` : ''}
@@ -1003,6 +1029,7 @@
             const hasOptions = Array.isArray(p.options) && p.options.length > 0;
             selectedOptionModal = hasOptions ? p.options[0] : null;
             const currentPrice = selectedOptionModal ? selectedOptionModal.price : p.price;
+            const hasValidPrice = Number(currentPrice) > 0;
 
             const content = document.getElementById('quickViewContent');
             content.innerHTML = `
@@ -1056,7 +1083,7 @@
                                     ${p.name}
                                 </h2>
                                 <div id="modalProductPrice" class="text-lg font-black text-white pt-1">
-                                    ${currentPrice} €
+                                    ${hasValidPrice ? `${currentPrice} €` : '<span class="text-sm font-mono uppercase text-zinc-400">Prix bientôt disponible</span>'}
                                 </div>
                             </div>
 
@@ -1156,6 +1183,8 @@
 
             const isUnlimited = p.unlimitedStock === true;
             const stockMap = (selectedOptionModal && selectedOptionModal.stock) ? selectedOptionModal.stock : (p.stock || {});
+            const currentPrice = selectedOptionModal ? selectedOptionModal.price : p.price;
+            const hasValidPrice = Number(currentPrice) > 0;
             
             // Si la taille actuelle est épuisée dans cette matière, basculer sur la 1ère dispo
             if (!isUnlimited && (!selectedSizeModal || stockMap[selectedSizeModal] === 0 || stockMap[selectedSizeModal] === undefined)) {
@@ -1177,11 +1206,15 @@
                 }
             }
 
-            // Bouton Panier disable si taille épuisée
+            // Bouton Panier disable si taille épuisée ou article sans prix
             const addBtn = document.getElementById('modalAddToCartBtn');
             const addText = document.getElementById('modalAddToCartText');
             if (addBtn && addText) {
-                if (!isUnlimited && curStock <= 0) {
+                if (!hasValidPrice) {
+                    addBtn.disabled = true;
+                    addBtn.className = 'w-full bg-zinc-900 border border-zinc-800 text-zinc-400 py-4 font-bold text-xs uppercase tracking-widest cursor-not-allowed flex items-center justify-center gap-2';
+                    addText.innerText = 'Prix bientôt disponible';
+                } else if (!isUnlimited && curStock <= 0) {
                     addBtn.disabled = true;
                     addBtn.className = 'w-full bg-zinc-800 text-zinc-500 py-4 font-bold text-xs uppercase tracking-widest cursor-not-allowed flex items-center justify-center gap-2';
                     addText.innerText = 'Taille Épuisée dans cette matière';
@@ -1258,6 +1291,11 @@
         function addFromModal(id) {
             const p = PRODUCTS.find(it => it.id === id);
             if (!p) return;
+            const price = selectedOptionModal ? selectedOptionModal.price : p.price;
+            if (!Number(price) || Number(price) <= 0) {
+                showToast('Le prix de cet article sera bientôt disponible.');
+                return;
+            }
             const isUnlimited = p.unlimitedStock === true;
             const stockMap = (selectedOptionModal && selectedOptionModal.stock) ? selectedOptionModal.stock : (p.stock || {});
             const size = selectedSizeModal || p.sizes[0] || 'Unique';
@@ -1267,7 +1305,6 @@
             }
             const color = selectedColorModal || (Array.isArray(p.colors) && p.colors.length > 0 ? p.colors[0] : (p.color || 'Noir'));
             const opt = selectedOptionModal ? selectedOptionModal.name : null;
-            const price = selectedOptionModal ? selectedOptionModal.price : p.price;
             const costPrice = selectedOptionModal ? selectedOptionModal.costPrice : p.costPrice;
             addToCart(p, size, color, opt, price, costPrice);
             closeQuickView();
