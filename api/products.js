@@ -193,6 +193,18 @@ module.exports = async (req, res) => {
           return res.status(200).send(buf);
         }
       }
+      if (rawImg && /^https?:\/\/docs\.google\.com\/sheets-images-rt\//i.test(rawImg)) {
+        const gsRes = await fetch(rawImg, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ELS-Shop-ImageProxy/1.0)' }
+        });
+        if (gsRes.ok) {
+          const contentType = gsRes.headers.get('content-type') || 'image/jpeg';
+          const buf = Buffer.from(await gsRes.arrayBuffer());
+          res.setHeader('Content-Type', contentType);
+          res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+          return res.status(200).send(buf);
+        }
+      }
       if (rawImg && /^https?:\/\//i.test(rawImg)) {
         res.writeHead(302, { Location: rawImg });
         return res.end();
@@ -235,17 +247,26 @@ module.exports = async (req, res) => {
   }
 
   // ==========================================
-  // GET: Consultation du catalogue (Public & Admin)
+  // GET: Consultation du catalogue (100% Google Sheets en direct)
   // ==========================================
   if (req.method === 'GET') {
-    let allProducts = await getProducts();
+    const forceRefresh = searchParams.get('refresh') === '1' || searchParams.get('refresh') === 'true';
+    const isAdminRequest = Boolean(requireAdmin(req));
+    let allProducts = await getProducts({ bypassCache: forceRefresh });
+
+    const sanitizeForPublic = (p) => {
+      if (isAdminRequest) return p;
+      const copy = { ...p };
+      delete copy.costPrice;
+      return copy;
+    };
 
     if (id) {
       const product = allProducts.find(p => p.id === id);
       if (!product) {
         return res.status(404).json({ success: false, error: 'Article introuvable' });
       }
-      return res.status(200).json({ success: true, product });
+      return res.status(200).json({ success: true, product: sanitizeForPublic(product) });
     }
 
     let filtered = [...allProducts];
@@ -269,9 +290,10 @@ module.exports = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+      source: 'google_sheets',
       count: filtered.length,
       brands: uniqueBrands,
-      products: filtered
+      products: filtered.map(sanitizeForPublic)
     });
   }
 
