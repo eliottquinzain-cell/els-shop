@@ -155,31 +155,10 @@
                     Une curation rigoureuse des pièces de marque les plus convoitées — Moncler, Canada Goose, Stone Island, Burberry, On Cloud, CP Company, Veste Pays. Confectionnées dans les matières d'origine, coupes fidèles, étiquettes et finitions 1:1 certifiées.
                 </p>
 
-                <!-- Quick Filters Bar (Designers / Categories Shortcuts) -->
-                <div class="pt-2 flex flex-wrap items-center gap-2 text-[10px] uppercase font-bold tracking-wider">
+                <!-- Quick Filters Bar (Populated dynamically from priced Sheet brands) -->
+                <div id="heroQuickBrands" class="pt-2 flex flex-wrap items-center gap-2 text-[10px] uppercase font-bold tracking-wider">
                     <button onclick="setCategory('all'); setBrand('all');" class="px-3 py-1.5 border border-white bg-white text-black hover:bg-zinc-200 transition">
                         Tous les articles
-                    </button>
-                    <button onclick="setBrand('Moncler')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Moncler
-                    </button>
-                    <button onclick="setBrand('Canada Goose')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Canada Goose
-                    </button>
-                    <button onclick="setBrand('Stone Island')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Stone Island
-                    </button>
-                    <button onclick="setBrand('Burberry')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Burberry
-                    </button>
-                    <button onclick="setBrand('On Cloud')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        On Cloud
-                    </button>
-                    <button onclick="setBrand('CP Company')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        CP Company
-                    </button>
-                    <button onclick="setBrand('Veste Pays')" class="px-3 py-1.5 border border-ssense-border hover:border-white text-zinc-300 hover:text-white transition">
-                        Veste Pays
                     </button>
                 </div>
 
@@ -802,6 +781,21 @@
             });
 
             container.innerHTML = html;
+
+            const heroBrandsEl = document.getElementById('heroQuickBrands');
+            if (heroBrandsEl) {
+                heroBrandsEl.innerHTML = `
+                    <button onclick="setCategory('all'); setBrand('all');" class="px-3 py-1.5 border ${activeBrand === 'all' ? 'border-white bg-white text-black' : 'border-ssense-border hover:border-white text-zinc-300 hover:text-white'} transition cursor-pointer">
+                        Tous les articles
+                    </button>
+                    ${brands.map(b => {
+                        const safeAttr = b.replace(/"/g, '&quot;');
+                        const isActive = activeBrand.toLowerCase() === b.toLowerCase();
+                        return `<button data-brand="${safeAttr}" onclick="setBrand(this.getAttribute('data-brand'))" class="px-3 py-1.5 border ${isActive ? 'border-white bg-white text-black' : 'border-ssense-border hover:border-white text-zinc-300 hover:text-white'} transition cursor-pointer">${b}</button>`;
+                    }).join('')}
+                `;
+            }
+
             updateActiveFilterSummary();
         }
 
