@@ -1,9 +1,8 @@
 /**
- * ELS.SHOP - API de Checkout 100% Stripe (CB, Apple Pay, Google Pay)
- * - Création de session Stripe Checkout hébergée sécurisée
- * - Vérification serveur-à-serveur du paiement au retour sur /confirmation.html
- * - Livraison Colissimo fixe : 4,90 €
- * - Mise à jour automatique du stock & envoi du Ticket Groupe WhatsApp uniquement après paiement confirmé
+ * ELS.SHOP - API de Checkout & Webhook 100% Stripe (CB, Apple Pay, Google Pay)
+ * - POST /api/checkout (action: create_stripe_session) -> Crée une session Stripe Checkout sécurisée
+ * - POST /api/checkout (action: verify_stripe_session) -> Vérifie la session au retour sur /confirmation.html
+ * - POST /api/stripe-webhook (rewrité ici) -> Reçoit les webhooks Stripe signés (HMAC-SHA256)
  */
 
 const { getProducts } = require('./lib/storage');
@@ -11,14 +10,33 @@ const { sanitizeString, validateEmail } = require('./lib/security');
 const {
   FIXED_SHIPPING_COST,
   stripeRequest,
+  verifyStripeWebhookSignature,
   packOrderMetadata,
   finalizePaidStripeSession
-} = require('./lib/stripe');
+} = require('../lib/stripe');
 
-module.exports = async (req, res) => {
+function readRawBody(req) {
+  return new Promise((resolve, reject) => {
+    if (Buffer.isBuffer(req.body)) {
+      return resolve(req.body);
+    }
+    if (typeof req.body === 'string') {
+      return resolve(Buffer.from(req.body, 'utf8'));
+    }
+    if (req.body && typeof req.body === 'object') {
+      return resolve(Buffer.from(JSON.stringify(req.body), 'utf8'));
+    }
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+const handler = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Stripe-Signature');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -28,19 +46,60 @@ module.exports = async (req, res) => {
     return res.status(405).json({ success: false, error: 'Méthode non autorisée. Utilisez POST.' });
   }
 
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'els-shop.vercel.app';
+  const proto = req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https');
+  const origin = `${proto}://${host}`;
+
   try {
-    let body = req.body;
-    if (typeof body === 'string') {
+    const rawBody = await readRawBody(req);
+
+    // =========================================================================
+    // MODE WEBHOOK STRIPE (quand l'en-tête Stripe-Signature est présent)
+    // =========================================================================
+    const stripeSig = req.headers['stripe-signature'];
+    if (stripeSig) {
+      const webhookSecret = (process.env.STRIPE_WEBHOOK_SECRET || '').trim();
+      if (!webhookSecret) {
+        console.error('STRIPE_WEBHOOK_SECRET manquant.');
+        return res.status(500).json({ error: 'Webhook Stripe non configuré.' });
+      }
+
+      const isValid = verifyStripeWebhookSignature(rawBody, stripeSig, webhookSecret);
+      if (!isValid) {
+        console.warn('Signature Webhook Stripe invalide.');
+        return res.status(400).json({ error: 'Signature Stripe invalide.' });
+      }
+
+      let event;
       try {
-        body = JSON.parse(body);
+        event = JSON.parse(rawBody.toString('utf8'));
+      } catch (err) {
+        return res.status(400).json({ error: 'Payload Webhook JSON invalide.' });
+      }
+
+      if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+        const session = event.data && event.data.object;
+        if (session && session.payment_status === 'paid') {
+          await finalizePaidStripeSession(session, origin);
+        }
+      }
+
+      return res.status(200).json({ received: true });
+    }
+
+    // =========================================================================
+    // MODE CHECKOUT STANDARD (JSON)
+    // =========================================================================
+    let body = {};
+    if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+      body = req.body;
+    } else {
+      try {
+        body = JSON.parse(rawBody.toString('utf8') || '{}');
       } catch (e) {
         body = {};
       }
     }
-
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'els-shop.vercel.app';
-    const proto = req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https');
-    const origin = `${proto}://${host}`;
 
     const {
       action = 'create_stripe_session',
@@ -304,3 +363,12 @@ module.exports = async (req, res) => {
     });
   }
 };
+
+handler.config = {
+  api: {
+    bodyParser: false
+  }
+};
+
+module.exports = handler;
+module.exports.config = handler.config;
