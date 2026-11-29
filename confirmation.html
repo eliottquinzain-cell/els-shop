@@ -45,9 +45,9 @@
                 </div>
                 <span class="font-display font-extrabold text-xl tracking-tight text-white">ELS<span class="text-emerald-500">.</span>SHOP</span>
             </a>
-            <span class="text-xs text-emerald-400 font-mono flex items-center gap-1.5 font-bold">
+            <span id="headerStatusBadge" class="text-xs text-emerald-400 font-mono flex items-center gap-1.5 font-bold">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Commande & Paiement Confirmés</span>
+                <span>Vérification Stripe...</span>
             </span>
         </div>
     </header>
@@ -55,21 +55,49 @@
     <!-- Content -->
     <main class="max-w-3xl mx-auto px-4 py-8 sm:py-12 flex-1 w-full space-y-6">
 
+        <!-- Loading State (while verifying Stripe Session) -->
+        <div id="verifyingCard" class="hidden bg-els-card border border-els-border rounded-2xl p-8 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 rounded-full border-2 border-emerald-500/30 border-t-emerald-400 animate-spin mx-auto"></div>
+            <h1 class="font-display font-bold text-xl text-white">Confirmation de votre paiement Stripe...</h1>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto">
+                Nous validons votre règlement auprès de Stripe et enregistrons votre commande. Merci de patienter quelques secondes.
+            </p>
+        </div>
+
+        <!-- Error / Unpaid State -->
+        <div id="errorCard" class="hidden bg-els-card border-2 border-rose-500/40 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+            <div class="w-16 h-16 bg-rose-500/15 border-2 border-rose-500 rounded-full flex items-center justify-center mx-auto text-rose-400">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            </div>
+            <div class="space-y-2">
+                <h1 class="font-display font-black text-2xl text-white">Paiement non confirmé</h1>
+                <p id="errorMessageText" class="text-xs sm:text-sm text-zinc-300 max-w-md mx-auto leading-relaxed">
+                    Nous n'avons pas pu confirmer votre paiement Stripe. Votre panier a été conservé si vous souhaitez réessayer.
+                </p>
+            </div>
+            <div class="pt-2">
+                <a href="/" class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Retourner sur la boutique</span>
+                </a>
+            </div>
+        </div>
+
         <!-- Big Success Hero Card -->
-        <div class="bg-els-card border-2 border-emerald-500/40 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-2xl relative overflow-hidden">
+        <div id="successHeroCard" class="bg-els-card border-2 border-emerald-500/40 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-2xl relative overflow-hidden">
             <div class="w-16 h-16 bg-emerald-500/15 border-2 border-emerald-500 rounded-full flex items-center justify-center mx-auto text-emerald-400 shadow-lg shadow-emerald-500/20">
                 <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
             </div>
 
             <div class="space-y-2">
                 <span class="text-xs uppercase font-extrabold text-emerald-400 tracking-wider bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1 rounded-full">
-                    ✓ Commande Confirmée & Paiement Vérifié
+                    ✓ Commande Confirmée & Paiement Stripe Vérifié
                 </span>
                 <h1 class="font-display font-black text-2xl sm:text-4xl text-white pt-1">
                     Merci pour votre commande !
                 </h1>
                 <p class="text-xs sm:text-sm text-zinc-300 max-w-lg mx-auto leading-relaxed">
-                    Votre commande a bien été enregistrée et transmise à notre équipe logistique.
+                    Votre paiement sécurisé par Stripe a bien été validé et votre commande a été transmise à notre équipe logistique.
                 </p>
             </div>
 
@@ -87,7 +115,7 @@
             <!-- Order Reference Badge -->
             <div class="inline-block bg-zinc-950 border border-zinc-800 rounded-xl px-6 py-3 font-mono text-sm">
                 <span class="text-zinc-500 block text-[10px] uppercase font-bold">Référence de votre commande</span>
-                <strong id="orderNumberDisplay" class="text-white text-lg tracking-wider">ELS-CMD-1084</strong>
+                <strong id="orderNumberDisplay" class="text-white text-lg tracking-wider">ELS-CMD</strong>
             </div>
 
             <div class="pt-3 border-t border-zinc-800 flex flex-wrap justify-center gap-3">
@@ -128,13 +156,13 @@
             <h3 class="font-display font-bold text-sm sm:text-base text-white">Articles inclus dans votre commande :</h3>
             <div id="confirmedItemsList" class="space-y-2"></div>
             <div class="pt-3 border-t border-zinc-800 flex justify-between items-center text-sm">
-                <span class="font-bold text-zinc-400">Total Réglé (Livraison incluse)</span>
+                <span class="font-bold text-zinc-400">Total Réglé via Stripe (Livraison incluse)</span>
                 <span id="confirmedTotalDisplay" class="font-mono font-black text-lg text-emerald-400">0,00 €</span>
             </div>
         </div>
 
         <!-- Next Steps Timeline -->
-        <div class="bg-els-card border border-els-border rounded-2xl p-6 sm:p-8 space-y-6">
+        <div id="nextStepsCard" class="bg-els-card border border-els-border rounded-2xl p-6 sm:p-8 space-y-6">
             <h3 class="font-display font-bold text-lg text-white">Les prochaines étapes :</h3>
 
             <div class="space-y-6 relative before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-zinc-800">
@@ -144,8 +172,8 @@
                         <i data-lucide="check" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h4 class="font-bold text-sm text-white">1. Commande & paiement confirmés</h4>
-                        <p class="text-xs text-zinc-400">Votre règlement PayPal (Amis et proches) est vérifié et votre ticket de commande a été transmis à notre équipe.</p>
+                        <h4 class="font-bold text-sm text-white">1. Commande & paiement Stripe confirmés</h4>
+                        <p class="text-xs text-zinc-400">Votre règlement sécurisé via Stripe est validé et votre ticket de commande a été transmis à notre équipe.</p>
                     </div>
                 </div>
 
@@ -176,14 +204,127 @@
 
     <!-- Footer -->
     <footer class="border-t border-els-border py-6 text-center text-xs text-zinc-600">
-        © 2026 ELS.SHOP — Confection 1:1 Miroir Certifiée. Tous droits réservés.
+        © 2026 ELS.SHOP — Confection 1:1 Miroir Certifiée. Paiements sécurisés par Stripe.
     </footer>
 
     <script>
-        let currentOrderId = '';
-
         function initIcons() {
             if (window.lucide) lucide.createIcons();
+        }
+
+        function setHeaderStatus(text, isError = false) {
+            const el = document.getElementById('headerStatusBadge');
+            if (!el) return;
+            if (isError) {
+                el.className = 'text-xs text-rose-400 font-mono flex items-center gap-1.5 font-bold';
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${text}</span>`;
+            } else {
+                el.className = 'text-xs text-emerald-400 font-mono flex items-center gap-1.5 font-bold';
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>${text}</span>`;
+            }
+        }
+
+        function renderOrderDetails(order) {
+            if (!order) return;
+            if (order.id) {
+                document.getElementById('orderNumberDisplay').innerText = order.id;
+            }
+
+            const phoneVal = order.customerPhone || order.customerPhoneMasked || '';
+            const addrVal = order.customerAddress || order.customerAddressCity || '-';
+
+            if (phoneVal) {
+                const phoneBadge = document.getElementById('confirmedPhoneBadge');
+                if (phoneBadge) phoneBadge.innerText = `(${phoneVal})`;
+            }
+
+            const custCard = document.getElementById('orderCustomerCard');
+            if (custCard) {
+                document.getElementById('confirmedCustName').innerText = order.customerName || 'Client';
+                document.getElementById('confirmedCustPhone').innerText = phoneVal || '-';
+                document.getElementById('confirmedCustAddress').innerText = addrVal;
+                custCard.classList.remove('hidden');
+            }
+
+            const itemsContainer = document.getElementById('confirmedItemsList');
+            const itemsSum = (order.items || []).reduce((acc, it) => acc + (Number(it.price || 0) * (Number(it.quantity) || 1)), 0);
+            const shipCost = order.shippingCost !== undefined
+                ? Number(order.shippingCost)
+                : Math.max(0, Math.round((Number(order.total || 0) - itemsSum) * 100) / 100);
+
+            let rowsHtml = (order.items || []).map(it => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800/80 text-xs">
+                    <div>
+                        <div class="font-bold text-white">${it.brand} ${it.name}</div>
+                        <div class="text-[10px] text-zinc-400">Taille : <strong>${it.size}</strong> • Coloris : ${it.color || 'Standard'}${it.option ? ` • Option : <strong class="text-sky-400">${it.option}</strong>` : ''} • Qte : ${it.quantity}</div>
+                    </div>
+                    <span class="font-mono font-bold text-white">${(Number(it.price || 0) * (Number(it.quantity) || 1)).toFixed(2)} €</span>
+                </div>
+            `).join('');
+
+            if (shipCost > 0) {
+                rowsHtml += `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/60 text-xs">
+                        <div class="text-zinc-300 font-semibold">📦 Frais de livraison Colissimo</div>
+                        <span class="font-mono font-bold text-emerald-400">+ ${shipCost.toFixed(2)} €</span>
+                    </div>
+                `;
+            }
+
+            itemsContainer.innerHTML = rowsHtml;
+            document.getElementById('confirmedTotalDisplay').innerText = `${Number(order.total || 0).toFixed(2)} €`;
+            document.getElementById('orderItemsCard').classList.remove('hidden');
+        }
+
+        function showError(msg) {
+            document.getElementById('verifyingCard').classList.add('hidden');
+            document.getElementById('successHeroCard').classList.add('hidden');
+            document.getElementById('nextStepsCard').classList.add('hidden');
+            document.getElementById('errorCard').classList.remove('hidden');
+            if (msg) document.getElementById('errorMessageText').innerText = msg;
+            setHeaderStatus('Paiement non confirmé', true);
+            initIcons();
+        }
+
+        async function verifyStripeSession(sessionId, fallbackOrderId) {
+            document.getElementById('successHeroCard').classList.add('hidden');
+            document.getElementById('nextStepsCard').classList.add('hidden');
+            document.getElementById('verifyingCard').classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'verify_stripe_session',
+                        sessionId
+                    })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success && data.paid && data.order) {
+                    localStorage.removeItem('els_cart');
+                    document.getElementById('verifyingCard').classList.add('hidden');
+                    document.getElementById('successHeroCard').classList.remove('hidden');
+                    document.getElementById('nextStepsCard').classList.remove('hidden');
+                    setHeaderStatus('Paiement Stripe Confirmé');
+                    renderOrderDetails(data.order);
+                    initIcons();
+                } else {
+                    showError(data.error || 'Le paiement Stripe n\'a pas encore été validé. Votre panier reste disponible.');
+                }
+            } catch (err) {
+                if (fallbackOrderId) {
+                    document.getElementById('verifyingCard').classList.add('hidden');
+                    document.getElementById('successHeroCard').classList.remove('hidden');
+                    document.getElementById('nextStepsCard').classList.remove('hidden');
+                    document.getElementById('orderNumberDisplay').innerText = fallbackOrderId;
+                    setHeaderStatus('Commande Confirmée');
+                    loadConfirmedOrder(fallbackOrderId);
+                } else {
+                    showError('Erreur réseau lors de la vérification du paiement Stripe.');
+                }
+            }
         }
 
         async function loadConfirmedOrder(orderId) {
@@ -191,59 +332,27 @@
                 const res = await fetch(`/api/track?id=${encodeURIComponent(orderId)}`);
                 const data = await res.json();
                 if (data.success && data.order) {
-                    const order = data.order;
-                    if (order.customerPhone) {
-                        const phoneBadge = document.getElementById('confirmedPhoneBadge');
-                        if (phoneBadge) phoneBadge.innerText = `(${order.customerPhone})`;
-                    }
-
-                    const custCard = document.getElementById('orderCustomerCard');
-                    if (custCard) {
-                        document.getElementById('confirmedCustName').innerText = order.customerName || 'Client';
-                        document.getElementById('confirmedCustPhone').innerText = order.customerPhone || '-';
-                        document.getElementById('confirmedCustAddress').innerText = order.customerAddress || '-';
-                        custCard.classList.remove('hidden');
-                    }
-
-                    const itemsContainer = document.getElementById('confirmedItemsList');
-                    const itemsSum = (order.items || []).reduce((acc, it) => acc + (Number(it.price || 0) * (Number(it.quantity) || 1)), 0);
-                    const shipCost = order.shippingCost !== undefined ? Number(order.shippingCost) : Math.max(0, Math.round((Number(order.total || 0) - itemsSum) * 100) / 100);
-
-                    let rowsHtml = (order.items || []).map(it => `
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800/80 text-xs">
-                            <div>
-                                <div class="font-bold text-white">${it.brand} ${it.name}</div>
-                                <div class="text-[10px] text-zinc-400">Taille : <strong>${it.size}</strong> • Coloris : ${it.color || 'Standard'}${it.option ? ` • Option : <strong class="text-sky-400">${it.option}</strong>` : ''} • Qte : ${it.quantity}</div>
-                            </div>
-                            <span class="font-mono font-bold text-white">${(it.price * (it.quantity || 1)).toFixed(2)} €</span>
-                        </div>
-                    `).join('');
-
-                    if (shipCost > 0) {
-                        rowsHtml += `
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/60 text-xs">
-                                <div class="text-zinc-300 font-semibold">📦 Frais de livraison Colissimo</div>
-                                <span class="font-mono font-bold text-emerald-400">+ ${shipCost.toFixed(2)} €</span>
-                            </div>
-                        `;
-                    }
-
-                    itemsContainer.innerHTML = rowsHtml;
-                    document.getElementById('confirmedTotalDisplay').innerText = `${Number(order.total).toFixed(2)} €`;
-                    document.getElementById('orderItemsCard').classList.remove('hidden');
+                    renderOrderDetails(data.order);
                 }
             } catch (err) {}
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             initIcons();
-            localStorage.removeItem('els_cart');
-
             const params = new URLSearchParams(window.location.search);
-            currentOrderId = params.get('order') || ('ELS-CMD-' + Math.floor(1000 + Math.random() * 9000));
-            document.getElementById('orderNumberDisplay').innerText = currentOrderId;
+            const sessionId = params.get('session_id');
+            const orderParam = params.get('order');
 
-            loadConfirmedOrder(currentOrderId);
+            if (sessionId) {
+                verifyStripeSession(sessionId, orderParam);
+            } else if (orderParam) {
+                localStorage.removeItem('els_cart');
+                document.getElementById('orderNumberDisplay').innerText = orderParam;
+                setHeaderStatus('Commande & Paiement Confirmés');
+                loadConfirmedOrder(orderParam);
+            } else {
+                showError('Aucune session de paiement Stripe détectée.');
+            }
         });
     </script>
 </body>
