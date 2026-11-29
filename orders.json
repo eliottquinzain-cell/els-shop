@@ -24,6 +24,11 @@
     "carrier": "Colissimo 24/48h",
     "notes": "Commande passée sur le site web.",
     "createdAt": "2026-10-10T12:05:00.000Z",
-    "createdBy": "Stripe Web"
+    "createdBy": "Stripe Web",
+    "supplierOrdered": true,
+    "supplierOrderedAt": "2026-11-29T21:48:11.179Z",
+    "supplierOrderedBy": "Ilies",
+    "updatedAt": "2026-11-29T21:48:11.179Z",
+    "updatedBy": "Ilies"
   }
 ]
