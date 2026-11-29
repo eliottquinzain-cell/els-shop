@@ -25,52 +25,13 @@ function getGitHubToken() {
   return process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '';
 }
 
+const { getSheetProducts } = require('../../lib/sheets');
+
 /**
- * Récupère le catalogue des produits depuis GitHub (ou cache)
+ * Récupère le catalogue des produits en direct depuis Google Sheets uniquement
  */
-async function getProducts() {
-  const now = Date.now();
-  if (cachedProducts && (now - lastProductsCacheTime < CACHE_TTL_MS)) {
-    return cachedProducts;
-  }
-
-  const token = getGitHubToken();
-  if (!token) {
-    console.warn('GH_TOKEN non configuré, retour du cache local.');
-    return cachedProducts || [];
-  }
-
-  try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${PRODUCTS_FILE}?ref=${BRANCH}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'User-Agent': 'ELS-Shop-API',
-        'Accept': 'application/vnd.github.v3+json'
-      }
-    });
-
-    if (res.status === 404) {
-      cachedProducts = [];
-      lastProductsCacheTime = now;
-      return [];
-    }
-
-    if (!res.ok) {
-      console.error('Erreur GitHub fetch products:', await res.text());
-      return cachedProducts || [];
-    }
-
-    const data = await res.json();
-    const contentStr = Buffer.from(data.content, 'base64').toString('utf8');
-    const parsed = JSON.parse(contentStr || '[]');
-    cachedProducts = Array.isArray(parsed) ? parsed : [];
-    lastProductsCacheTime = now;
-    return cachedProducts;
-
-  } catch (err) {
-    console.error('getProducts exception:', err);
-    return cachedProducts || [];
-  }
+async function getProducts(options = {}) {
+  return await getSheetProducts(options);
 }
 
 /**
