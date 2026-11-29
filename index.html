@@ -734,7 +734,7 @@
                 const res = await fetch('/api/products?t=' + Date.now());
                 const data = await res.json();
                 if (data.success && Array.isArray(data.products)) {
-                    PRODUCTS = data.products;
+                    PRODUCTS = data.products.filter(p => Number(p.price) > 0);
                 } else {
                     PRODUCTS = [];
                 }
