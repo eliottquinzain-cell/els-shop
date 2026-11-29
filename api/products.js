@@ -151,9 +151,9 @@ module.exports = async (req, res) => {
   }
 
   // ==========================================
-  // GET: Image directe d'un article (URL publique pour Ticket Groupe WhatsApp)
+  // GET / HEAD: Image directe d'un article (URL publique pour Stripe & Ticket Groupe WhatsApp)
   // ==========================================
-  if (req.method === 'GET' && productImg) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && productImg) {
     try {
       const allProducts = await getProducts();
       const prod = allProducts.find(p => p.id === productImg);
