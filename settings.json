@@ -1,5 +1,5 @@
 {
-  "paypalEmail": "iliesimaj9@gmail.com",
+  "paymentProvider": "stripe",
   "shippingCost": 4.9,
   "greenApiInstanceId": "710722784164",
   "greenApiToken": "1c715abb7f30457d8c243884b60280ac310bd2096cf14f38bf",
