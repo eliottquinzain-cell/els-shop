@@ -175,21 +175,37 @@ const handler = async (req, res) => {
       return res.status(400).json({ success: false, error: 'Votre panier est vide.' });
     }
 
-    const safeCustName = sanitizeString(customer?.name || '', 80);
+    const rawFullName = customer?.name || `${customer?.firstName || ''} ${customer?.lastName || ''}`.trim();
+    const safeCustName = sanitizeString(rawFullName, 80);
     const safeCustPhone = sanitizeString(customer?.phone || '', 35);
-    const safeAddress = sanitizeString(customer?.address || '', 200);
+    const safeCountry = sanitizeString(customer?.country || 'France', 60) || 'France';
+    const safeStreet = sanitizeString(customer?.street || '', 160);
+    const safeComplement = sanitizeString(customer?.complement || '', 120);
+    const safePostalCode = sanitizeString(customer?.postalCode || '', 25);
+    const safeCity = sanitizeString(customer?.city || '', 80);
+
+    const formattedParts = [];
+    if (safeStreet) formattedParts.push(safeStreet);
+    if (safeComplement) formattedParts.push(`(${safeComplement})`);
+    if (safePostalCode || safeCity) formattedParts.push(`${safePostalCode} ${safeCity}`.trim());
+    if (safeCountry) formattedParts.push(safeCountry);
+
+    const safeAddress = formattedParts.length >= 2
+      ? sanitizeString(formattedParts.join(', '), 280)
+      : sanitizeString(customer?.address || '', 280);
+
     const safeCustEmail = (customer?.email && validateEmail(customer.email))
       ? customer.email.trim().toLowerCase()
       : '';
 
     if (!safeCustName || safeCustName.length < 2) {
-      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre Nom et Prénom.' });
+      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre Prénom et Nom.' });
     }
     if (!safeCustPhone || safeCustPhone.replace(/\D/g, '').length < 8) {
       return res.status(400).json({ success: false, error: 'Veuillez renseigner un numéro de téléphone valide pour recevoir votre numéro de suivi.' });
     }
     if (!safeAddress || safeAddress.length < 5) {
-      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre adresse complète de livraison.' });
+      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre adresse complète de livraison (Rue, Code Postal, Ville, Pays).' });
     }
 
     // Calcul réduction code promo éventuel
@@ -199,7 +215,7 @@ const handler = async (req, res) => {
       discountPercent = 0.10;
     }
 
-    // Vérification serveur des prix depuis le catalogue products.json
+    // Vérification serveur des prix depuis le catalogue Google Sheets
     let catalogProducts = [];
     try {
       catalogProducts = await getProducts();
@@ -297,6 +313,11 @@ const handler = async (req, res) => {
         name: safeCustName,
         phone: safeCustPhone,
         address: safeAddress,
+        country: safeCountry,
+        street: safeStreet,
+        complement: safeComplement,
+        postalCode: safePostalCode,
+        city: safeCity,
         email: safeCustEmail
       },
       items: verifiedItems,
