@@ -151,21 +151,24 @@ module.exports = async (req, res) => {
   }
 
   // ==========================================
-  // GET / HEAD: Image directe d'un article (URL publique pour Stripe & Ticket Groupe WhatsApp)
+  // GET / HEAD: Image directe d'un article (Proxy same-origin + CDN cache 24h pour Boutique, Stripe & WhatsApp)
   // ==========================================
   if ((req.method === 'GET' || req.method === 'HEAD') && productImg) {
     try {
       const allProducts = await getProducts();
       const prod = allProducts.find(p => p.id === productImg);
-      const rawImg = (prod && Array.isArray(prod.images) && prod.images[0]) ? prod.images[0] : (prod ? prod.image : '');
+      const rawImg = (prod && prod.rawImageUrl)
+        ? prod.rawImageUrl
+        : ((prod && Array.isArray(prod.images) && prod.images[0]) ? prod.images[0] : (prod ? prod.image : ''));
       if (rawImg && rawImg.startsWith('data:image/')) {
         const match = rawImg.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
         if (match) {
           const mimeType = match[1];
           const imgBuffer = Buffer.from(match[2], 'base64');
           res.setHeader('Content-Type', mimeType);
-          res.setHeader('Cache-Control', 'public, max-age=86400');
-          return res.status(200).send(imgBuffer);
+          res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+          res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+          return req.method === 'HEAD' ? res.status(200).end() : res.status(200).send(imgBuffer);
         }
       }
       // Détection des images Yupoo pour streamer le buffer avec le header Referer
@@ -189,8 +192,9 @@ module.exports = async (req, res) => {
           const contentType = yupooRes.headers.get('content-type') || 'image/jpeg';
           const buf = Buffer.from(await yupooRes.arrayBuffer());
           res.setHeader('Content-Type', contentType);
+          res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
           res.setHeader('Cache-Control', 'public, max-age=2592000, s-maxage=2592000, immutable');
-          return res.status(200).send(buf);
+          return req.method === 'HEAD' ? res.status(200).end() : res.status(200).send(buf);
         }
       }
       if (rawImg && /^https?:\/\/docs\.google\.com\/sheets-images-rt\//i.test(rawImg)) {
@@ -201,8 +205,10 @@ module.exports = async (req, res) => {
           const contentType = gsRes.headers.get('content-type') || 'image/jpeg';
           const buf = Buffer.from(await gsRes.arrayBuffer());
           res.setHeader('Content-Type', contentType);
-          res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
-          return res.status(200).send(buf);
+          res.setHeader('Content-Length', String(buf.length));
+          res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+          res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
+          return req.method === 'HEAD' ? res.status(200).end() : res.status(200).send(buf);
         }
       }
       if (rawImg && /^https?:\/\//i.test(rawImg)) {
@@ -255,9 +261,11 @@ module.exports = async (req, res) => {
     let allProducts = await getProducts({ bypassCache: forceRefresh });
 
     const sanitizeForPublic = (p) => {
-      if (isAdminRequest) return p;
       const copy = { ...p };
-      delete copy.costPrice;
+      delete copy.rawImageUrl;
+      if (!isAdminRequest) {
+        delete copy.costPrice;
+      }
       return copy;
     };
 
