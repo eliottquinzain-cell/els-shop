@@ -208,6 +208,9 @@ async function getSettings() {
   const defaultSettings = {
     paymentProvider: 'stripe',
     shippingCost: 4.90,
+    supplierWhatsAppPhone: process.env.SUPPLIER_WHATSAPP_PHONE || '',
+    supplierName: 'Fournisseur Principal',
+    westernUnionDefaultFee: 4.90,
     greenApiInstanceId: process.env.GREEN_API_INSTANCE_ID || '',
     greenApiToken: process.env.GREEN_API_TOKEN || '',
     greenApiHost: process.env.GREEN_API_HOST || 'https://api.green-api.com',
