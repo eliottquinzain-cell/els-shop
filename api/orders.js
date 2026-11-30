@@ -7,7 +7,12 @@
  */
 
 const { getOrders, saveOrders, getProducts, saveProducts, getSettings, saveSettings } = require('./lib/storage');
-const { requireAdmin } = require('./lib/auth');
+const {
+  requireAdmin,
+  requireSupplier,
+  verifySupplierPassword,
+  generateToken
+} = require('./lib/auth');
 const {
   sendEmailNotification,
   generateShippingEmailHtml,
@@ -15,6 +20,38 @@ const {
   sendTrackingMessageToCustomer,
   formatWhatsAppGroupTicket
 } = require('./lib/notifications');
+
+// Rate-limiting anti-bruteforce sur le login fournisseur (max 8 essais / 15 min par IP)
+const supplierLoginAttempts = new Map();
+function checkSupplierRateLimit(ip) {
+  const now = Date.now();
+  const win = 15 * 60 * 1000;
+  const rec = supplierLoginAttempts.get(ip) || { count: 0, resetAt: now + win };
+  if (now > rec.resetAt) {
+    rec.count = 0;
+    rec.resetAt = now + win;
+  }
+  if (rec.count >= 8) return false;
+  rec.count += 1;
+  supplierLoginAttempts.set(ip, rec);
+  return true;
+}
+
+function resolveOrderItemImage(item, catalogProducts = []) {
+  const prod = catalogProducts.find((p) => p.id === item.id);
+  if (prod) {
+    if (prod.colorImages && item.color) {
+      const mk = Object.keys(prod.colorImages).find(
+        (k) => k.toLowerCase() === String(item.color || '').trim().toLowerCase()
+      );
+      if (mk && prod.colorImages[mk]) return prod.colorImages[mk];
+    }
+    if (prod.image) return prod.image;
+  }
+  if (item.image) return item.image;
+  if (item.id) return `/api/products?productImg=${encodeURIComponent(item.id)}`;
+  return '';
+}
 
 function extractId(req, body) {
   if (body && body.id) return String(body.id).trim();
@@ -32,10 +69,189 @@ function extractId(req, body) {
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-token');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-token, x-supplier-token');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
+  }
+
+  let parsedBody = req.body;
+  if (typeof parsedBody === 'string') {
+    try { parsedBody = JSON.parse(parsedBody); } catch (e) { parsedBody = {}; }
+  }
+  parsedBody = parsedBody || {};
+
+  let portalParam = '';
+  try {
+    const u = new URL(req.url || '', 'http://localhost');
+    portalParam = u.searchParams.get('portal') || '';
+  } catch (e) {}
+
+  // =========================================================================
+  // PORTAIL FOURNISSEUR ISOLÉ & SÉCURISÉ (ZÉRO DONNÉE DE VENTE OU MARGE)
+  // =========================================================================
+  if (req.method === 'POST' && parsedBody.action === 'supplier_login') {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+    if (!checkSupplierRateLimit(ip)) {
+      return res.status(429).json({
+        success: false,
+        error: 'Too many attempts. Please try again in 15 minutes.'
+      });
+    }
+    const settings = await getSettings();
+    const ok = verifySupplierPassword(parsedBody.password, settings.supplierPortalPassword || '');
+    if (!ok) {
+      return res.status(401).json({ success: false, error: 'Invalid supplier password.' });
+    }
+    supplierLoginAttempts.delete(ip);
+    const token = generateToken({ username: 'supplier', displayName: settings.supplierName || 'Supplier', role: 'Supplier' }, 7);
+    return res.status(200).json({
+      success: true,
+      token,
+      supplierName: settings.supplierName || 'Supplier'
+    });
+  }
+
+  if (portalParam === 'supplier' || (req.method === 'POST' && parsedBody.action === 'supplier_set_tracking')) {
+    const supplier = requireSupplier(req);
+    if (!supplier) {
+      return res.status(401).json({ success: false, error: 'Unauthorized. Please log in to Supplier Portal.' });
+    }
+
+    try {
+      const [ordersList, catalogProducts, settings] = await Promise.all([
+        getOrders({ bypassCache: true }),
+        getProducts().catch(() => []),
+        getSettings().catch(() => ({}))
+      ]);
+      const safeOrders = Array.isArray(ordersList) ? ordersList : [];
+
+      if (req.method === 'GET') {
+        const sorted = [...safeOrders]
+          .filter((o) => o && o.status !== 'annule')
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+        let toShipCount = 0;
+        let unpaidTotal = 0;
+        let paidTotal = 0;
+
+        // Whitelist STRICTE : jamais de prix de vente, marge, frais Stripe ou email client
+        const supplierOrders = sorted.map((o) => {
+          const items = (o.items || []).map((it) => {
+            const unitCost = Number(it.costPrice) > 0
+              ? Number(it.costPrice)
+              : (Number(o.supplierCost) > 0 && (o.items || []).length === 1
+                ? Math.round((Number(o.supplierCost) / Math.max(1, Number(it.quantity) || 1)) * 100) / 100
+                : 0);
+            return {
+              id: it.id || '',
+              brand: it.brand || '',
+              name: it.name || 'Item',
+              color: it.color || 'Standard',
+              size: it.size || '',
+              option: it.option || '',
+              quantity: Number(it.quantity) || 1,
+              unitCost,
+              image: resolveOrderItemImage(it, catalogProducts)
+            };
+          });
+
+          const computedCost = Number(o.supplierCost) > 0
+            ? Number(o.supplierCost)
+            : Math.round(items.reduce((s, it) => s + (it.unitCost * it.quantity), 0) * 100) / 100;
+
+          const isShipped = Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre';
+          if (!isShipped) toShipCount += 1;
+          if (o.supplierPaid) paidTotal += computedCost;
+          else unpaidTotal += computedCost;
+
+          return {
+            id: o.id,
+            createdAt: o.createdAt,
+            customerName: o.customerName || '',
+            customerPhone: o.customerPhone || '',
+            customerAddress: o.customerAddress || '',
+            customerAddressDetails: o.customerAddressDetails || null,
+            items,
+            supplierCost: Math.round(computedCost * 100) / 100,
+            supplierPaid: Boolean(o.supplierPaid),
+            supplierPaidAt: o.supplierPaidAt || '',
+            westernUnionMtcn: o.westernUnionMtcn || '',
+            status: o.status || 'en_preparation',
+            trackingNumber: o.trackingNumber || '',
+            carrier: o.carrier || '',
+            shippedAt: o.shippedAt || ''
+          };
+        });
+
+        return res.status(200).json({
+          success: true,
+          supplierName: settings.supplierName || 'Supplier',
+          stats: {
+            totalOrders: supplierOrders.length,
+            toShipCount,
+            unpaidTotal: Math.round(unpaidTotal * 100) / 100,
+            paidTotal: Math.round(paidTotal * 100) / 100
+          },
+          orders: supplierOrders
+        });
+      }
+
+      if (req.method === 'POST' && parsedBody.action === 'supplier_set_tracking') {
+        const orderId = String(parsedBody.orderId || '').trim();
+        const trackingNumber = String(parsedBody.trackingNumber || '').trim().slice(0, 100);
+        const carrier = String(parsedBody.carrier || 'Colissimo').trim().slice(0, 50);
+
+        if (!orderId || !trackingNumber) {
+          return res.status(400).json({ success: false, error: 'Order ID and Tracking Number are required.' });
+        }
+
+        const idx = safeOrders.findIndex((o) => o.id === orderId);
+        if (idx === -1) {
+          return res.status(404).json({ success: false, error: 'Order not found.' });
+        }
+
+        const target = safeOrders[idx];
+        target.trackingNumber = trackingNumber;
+        target.carrier = carrier;
+        target.supplierOrdered = true;
+        if (!target.supplierOrderedAt) target.supplierOrderedAt = new Date().toISOString();
+        if (target.status !== 'livre') {
+          target.status = 'expedie';
+          target.statusLabel = 'Expédiée';
+        }
+        target.shippedAt = new Date().toISOString();
+        target.updatedAt = new Date().toISOString();
+        target.updatedBy = 'Supplier Portal';
+
+        await saveOrders(safeOrders, 'Supplier Portal');
+
+        // Notifier automatiquement le client (Email + WhatsApp si configuré)
+        try {
+          if (target.customerEmail) {
+            const html = generateShippingEmailHtml(target);
+            await sendEmailNotification({
+              to: target.customerEmail,
+              subject: `Votre commande ${target.id} a été expédiée — ELS.SHOP`,
+              html
+            });
+          }
+          await sendTrackingMessageToCustomer(target, settings);
+        } catch (notifyErr) {
+          console.error('Supplier tracking notify error:', notifyErr);
+        }
+
+        return res.status(200).json({
+          success: true,
+          message: `Tracking saved for ${orderId} & customer notified.`
+        });
+      }
+
+      return res.status(405).json({ success: false, error: 'Method not allowed' });
+    } catch (supErr) {
+      console.error('Supplier portal error:', supErr);
+      return res.status(500).json({ success: false, error: 'Server error' });
+    }
   }
 
   const admin = requireAdmin(req);
@@ -52,10 +268,7 @@ module.exports = async (req, res) => {
       orders = [];
     }
 
-    let body = req.body;
-    if (typeof body === 'string') {
-      try { body = JSON.parse(body); } catch (e) { body = {}; }
-    }
+    let body = parsedBody;
 
     // -------------------------------------------------------------
     // GET: Liste de toutes les commandes + stats + settings
