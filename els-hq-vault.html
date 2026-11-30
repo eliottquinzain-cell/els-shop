@@ -2196,10 +2196,16 @@
         async function sendTestPush() {
             const token = localStorage.getItem('els_admin_jwt');
             try {
+                let endpoint = '';
+                if ('serviceWorker' in navigator && 'PushManager' in window) {
+                    const reg = await navigator.serviceWorker.ready;
+                    const sub = await reg.pushManager.getSubscription();
+                    if (sub && sub.endpoint) endpoint = sub.endpoint;
+                }
                 const res = await fetch('/api/orders', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                    body: JSON.stringify({ action: 'test_push_notification' })
+                    body: JSON.stringify({ action: 'test_push_notification', endpoint })
                 });
                 const data = await res.json();
                 showToast(data.message || (data.success ? '🔔 Test envoyé !' : 'Échec du test.'));
