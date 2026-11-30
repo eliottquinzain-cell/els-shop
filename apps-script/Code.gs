@@ -686,7 +686,8 @@ function syncVestePaysDepuisDrive() {
   const sheet = getCatalogSheet_();
   const data = [
     {
-      match: /algerie/i,
+      name: 'Veste Algérie',
+      match: /alg[eé]rie/i,
       mainId: '1bZvKX-7BigfLJe_9ywf0XZ1mUay6uqKS',
       colors: [
         { name: 'Noir', id: '14zhopiwdB0QVP9XEGUTapy7SaFBf0ORB' },
@@ -698,6 +699,7 @@ function syncVestePaysDepuisDrive() {
       ]
     },
     {
+      name: 'Veste Brésil',
       match: /br[eé]sil/i,
       mainId: '1AFXD8nciVza5uJaeIpI5L9qTM6kGkxNn',
       colors: [
@@ -709,6 +711,7 @@ function syncVestePaysDepuisDrive() {
       ]
     },
     {
+      name: 'Veste Maroc',
       match: /maroc/i,
       mainId: '1Qai8sSSJgs9e7G8uAw5k_8KUpX73LX5Z',
       colors: [
@@ -720,6 +723,7 @@ function syncVestePaysDepuisDrive() {
       ]
     },
     {
+      name: 'Veste Norvège',
       match: /norv[eè]ge/i,
       mainId: '1T_QH1svbk5bkODYKJHt96oWLDbtMjzDd',
       colors: [
@@ -733,25 +737,52 @@ function syncVestePaysDepuisDrive() {
     }
   ];
 
-  const lastRow = sheet.getLastRow();
-  const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
   let updated = 0;
+  data.forEach(function (item) {
+    const lastRow = sheet.getLastRow();
+    const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
+    let targetRow = 0;
+    for (let r = ELS_CONFIG.HEADER_ROW + 1; r <= lastRow; r++) {
+      const val = String(colB[r - 1][0] || '').trim();
+      if (!val || /articles\)|Ajouter un article/i.test(val)) continue;
+      if (item.match.test(val)) { targetRow = r; break; }
+    }
 
-  for (let r = ELS_CONFIG.HEADER_ROW + 1; r <= lastRow; r++) {
-    const name = String(colB[r - 1][0] || '').trim();
-    if (!name || /articles\)|Ajouter un article/i.test(name)) continue;
-    const item = data.find(function (d) { return d.match.test(name); });
-    if (!item) continue;
+    if (!targetRow) {
+      const brands = scanBrands_(sheet);
+      const vp = brands.find(function (b) { return /veste\s+pays/i.test(b.name); });
+      if (!vp) return;
+      if (vp.buttonRow) {
+        sheet.insertRowBefore(vp.buttonRow);
+        targetRow = vp.buttonRow;
+      } else {
+        const after = vp.lastItemRow || vp.headerRow;
+        sheet.insertRowAfter(after);
+        targetRow = after + 1;
+      }
+      sheet.setRowHeight(targetRow, 76);
+      const rowRange = sheet.getRange(targetRow, ELS_CONFIG.COL_NAME, 1, 11);
+      rowRange.clearDataValidations();
+      rowRange.setBackground('#ffffff').setFontColor('#111111').setFontWeight('normal').setVerticalAlignment('middle');
+      sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(item.name).setWrap(true);
+      sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue('Veste').setHorizontalAlignment('center');
+      sheet.getRange(targetRow, ELS_CONFIG.COL_COST).setValue(30).setNumberFormat('#,##0.00" €"');
+      sheet.getRange(targetRow, ELS_CONFIG.COL_PRICE).setValue(50).setNumberFormat('#,##0.00" €"');
+      sheet.getRange(targetRow, ELS_CONFIG.COL_PROFIT).setFormula('=IF(F' + targetRow + '="","",F' + targetRow + '-E' + targetRow + ')').setNumberFormat('#,##0.00" €"');
+      sheet.getRange(targetRow, ELS_CONFIG.COL_MARGIN).setFormula('=IF(F' + targetRow + '="","",(F' + targetRow + '-E' + targetRow + ')/F' + targetRow + ')').setNumberFormat('0.0%');
+      sheet.getRange(targetRow, ELS_CONFIG.COL_STATUS).setValue('Available').setHorizontalAlignment('center');
+    }
 
-    sheet.getRange(r, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("https://lh3.googleusercontent.com/d/' + item.mainId + '=w400")');
-    sheet.getRange(r, ELS_CONFIG.COL_HD_LINK).setValue('https://drive.google.com/file/d/' + item.mainId + '/view?usp=sharing');
-    sheet.getRange(r, ELS_CONFIG.COL_COLORS).setValue(item.colors.map(function (c) { return c.name; }).join(' / ')).setWrap(true);
-    sheet.getRange(r, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(
+    sheet.getRange(targetRow, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("https://lh3.googleusercontent.com/d/' + item.mainId + '=w400")');
+    sheet.getRange(targetRow, ELS_CONFIG.COL_HD_LINK).setValue('https://drive.google.com/file/d/' + item.mainId + '/view?usp=sharing');
+    sheet.getRange(targetRow, ELS_CONFIG.COL_COLORS).setValue(item.colors.map(function (c) { return c.name; }).join(' / ')).setWrap(true);
+    sheet.getRange(targetRow, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(
       item.colors.map(function (c) { return c.name + ': https://drive.google.com/file/d/' + c.id + '/view?usp=sharing'; }).join('\n')
     ).setWrap(true);
     updated++;
-  }
+  });
 
-  SpreadsheetApp.getUi().alert('✅ ' + updated + ' Vestes Pays mises à jour dans le Sheet (photo principale + tous les coloris Drive) !');
+  updateBrandHeaderCount_(sheet, 'VESTE PAYS');
+  SpreadsheetApp.getUi().alert('✅ ' + updated + ' Vestes Pays synchronisées dans le Sheet (photo principale + tous les coloris Drive) !');
 }
 
