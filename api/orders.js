@@ -20,6 +20,7 @@ const {
   sendTrackingMessageToCustomer,
   formatWhatsAppGroupTicket
 } = require('./lib/notifications');
+const { VAPID_PUBLIC_KEY, sendPushToSubscriptions } = require('../lib/push');
 
 // Rate-limiting anti-bruteforce sur le login fournisseur (max 8 essais / 15 min par IP)
 const supplierLoginAttempts = new Map();
@@ -409,6 +410,7 @@ module.exports = async (req, res) => {
         count: orders.length,
         stats,
         settings,
+        vapidPublicKey: VAPID_PUBLIC_KEY,
         orders
       });
     }
@@ -705,6 +707,55 @@ module.exports = async (req, res) => {
         const promoCodes = (Array.isArray(currentSettings.promoCodes) ? currentSettings.promoCodes : []).filter((p) => p.id !== promoId);
         const saved = await saveSettings({ promoCodes }, admin.displayName || admin.username);
         return res.status(200).json({ success: true, message: 'Code promo supprimé.', promoCodes: saved.settings.promoCodes || [] });
+      }
+
+      // Action 2e: Enregistrer l'abonnement Web Push PWA d'un téléphone Admin (iPhone / Android)
+      if (action === 'save_push_subscription') {
+        const sub = body.subscription;
+        if (!sub || !sub.endpoint) {
+          return res.status(400).json({ success: false, error: 'Abonnement push invalide.' });
+        }
+        const currentSettings = await getSettings();
+        const existing = Array.isArray(currentSettings.pushSubscriptions) ? [...currentSettings.pushSubscriptions] : [];
+        const filtered = existing.filter((s) => (s.subscription ? s.subscription.endpoint : s.endpoint) !== sub.endpoint);
+        filtered.push({
+          user: admin.displayName || admin.username,
+          device: String(body.device || 'Mobile').slice(0, 80),
+          createdAt: new Date().toISOString(),
+          subscription: sub
+        });
+        await saveSettings({ pushSubscriptions: filtered }, admin.displayName || admin.username);
+        return res.status(200).json({
+          success: true,
+          message: '🔔 Notifications push activées sur cet appareil !',
+          count: filtered.length,
+          vapidPublicKey: VAPID_PUBLIC_KEY
+        });
+      }
+
+      // Action 2f: Envoyer une notification Push de test
+      if (action === 'test_push_notification') {
+        const currentSettings = await getSettings();
+        const subs = Array.isArray(currentSettings.pushSubscriptions) ? currentSettings.pushSubscriptions : [];
+        if (subs.length === 0) {
+          return res.status(400).json({ success: false, error: 'Aucun appareil abonné. Activez d\'abord les notifications.' });
+        }
+        const result = await sendPushToSubscriptions(subs, {
+          title: '🛍️ Test ELS HQ — Notifications actives !',
+          body: `Bonjour ${admin.displayName || admin.username}, vous recevrez une alerte ici à chaque nouvelle commande.`,
+          url: '/els-hq-vault',
+          tag: 'els-test-' + Date.now()
+        });
+        // Nettoyer automatiquement les abonnements expirés (410/404)
+        if (result.expiredEndpoints.length > 0) {
+          const alive = subs.filter((s) => !result.expiredEndpoints.includes(s.subscription ? s.subscription.endpoint : s.endpoint));
+          await saveSettings({ pushSubscriptions: alive }, 'Push Cleanup');
+        }
+        return res.status(200).json({
+          success: result.sent > 0,
+          message: result.sent > 0 ? `🔔 Notification test envoyée (${result.sent} appareil${result.sent > 1 ? 's' : ''}) !` : 'Échec de l\'envoi push.',
+          sent: result.sent
+        });
       }
 
       // Action 3: Envoyer / Renvoyer un Ticket de commande sur le Groupe WhatsApp
