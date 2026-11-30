@@ -157,9 +157,13 @@ module.exports = async (req, res) => {
     try {
       const allProducts = await getProducts();
       const prod = allProducts.find(p => p.id === productImg);
-      const rawImg = (prod && prod.rawImageUrl)
+      const colorParam = (searchParams.get('color') || '').trim().toLowerCase();
+      const colorRawImg = (colorParam && prod && prod.rawColorImages && prod.rawColorImages[colorParam])
+        ? prod.rawColorImages[colorParam]
+        : '';
+      const rawImg = colorRawImg || ((prod && prod.rawImageUrl)
         ? prod.rawImageUrl
-        : ((prod && Array.isArray(prod.images) && prod.images[0]) ? prod.images[0] : (prod ? prod.image : ''));
+        : ((prod && Array.isArray(prod.images) && prod.images[0]) ? prod.images[0] : (prod ? prod.image : '')));
       if (rawImg && rawImg.startsWith('data:image/')) {
         const match = rawImg.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
         if (match) {
@@ -279,6 +283,7 @@ module.exports = async (req, res) => {
     const sanitizeForPublic = (p) => {
       const copy = { ...p };
       delete copy.rawImageUrl;
+      delete copy.rawColorImages;
       if (!includeUnpriced) {
         delete copy.costPrice;
       }
