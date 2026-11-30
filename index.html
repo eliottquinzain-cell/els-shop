@@ -988,17 +988,23 @@
                 const mainImg = pImages[0] || p.image;
                 const hasPrice = Number(p.price) > 0 || (p.options && p.options.some(o => Number(o.price) > 0));
 
+                const crop = p.imageCrop || null;
+                const cropFitClass = crop && crop.fit === 'cover' ? 'object-cover' : 'object-contain';
+                const cropStyle = crop
+                    ? `image-rendering: -webkit-optimize-contrast; transform: translate(${Number(crop.x) || 0}%, ${Number(crop.y) || 0}%) scale(${Number(crop.zoom) || 1});`
+                    : 'image-rendering: -webkit-optimize-contrast;';
+
                 return `
                 <div class="group flex flex-col justify-between cursor-pointer" onclick="openQuickView('${p.id}')">
                     
-                    <!-- Product Studio Image (Recadrage propre sans aucune coupure) -->
+                    <!-- Product Studio Image (Recadrage propre ou personnalisé depuis HQ) -->
                     <div class="relative bg-[#050507] aspect-[4/5] overflow-hidden mb-3 border border-ssense-border group-hover:border-zinc-500 transition duration-300 flex items-center justify-center">
                         <img 
                             src="${mainImg}" 
                             alt="${p.name}" 
                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'"
-                            class="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500 ease-out contrast-[1.04] saturate-[1.05]"
-                            style="image-rendering: -webkit-optimize-contrast;"
+                            class="w-full h-full ${cropFitClass} ${crop ? '' : 'group-hover:scale-[1.03]'} transition-transform duration-500 ease-out contrast-[1.04] saturate-[1.05]"
+                            style="${cropStyle}"
                             loading="lazy"
                         >
 
@@ -1128,18 +1134,24 @@
             const currentPrice = selectedOptionModal ? selectedOptionModal.price : p.price;
             const hasValidPrice = Number(currentPrice) > 0;
 
+            const modalCrop = p.imageCrop || null;
+            const modalCropFit = modalCrop && modalCrop.fit === 'cover' ? 'object-cover' : 'object-contain';
+            const modalCropStyle = modalCrop
+                ? `image-rendering: -webkit-optimize-contrast; transform: translate(${Number(modalCrop.x) || 0}%, ${Number(modalCrop.y) || 0}%) scale(${Number(modalCrop.zoom) || 1});`
+                : 'image-rendering: -webkit-optimize-contrast;';
+
             const content = document.getElementById('quickViewContent');
             content.innerHTML = `
                 <div class="grid md:grid-cols-2 gap-6 md:gap-12">
                     
-                    <!-- Left: Multi-Photo Studio Gallery (Recadrage intégral sans coupure) -->
+                    <!-- Left: Multi-Photo Studio Gallery (Recadrage intégral ou personnalisé) -->
                     <div class="space-y-2.5">
                         <div 
                             class="relative bg-[#050507] border border-ssense-border aspect-[4/5] overflow-hidden max-h-[65vh] sm:max-h-[75vh] select-none flex items-center justify-center"
                             ontouchstart="handleModalTouchStart(event)"
                             ontouchend="handleModalTouchEnd(event)"
                         >
-                            <img id="modalMainImg" src="${currentModalGallery[0]}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-contain transition-all duration-200 contrast-[1.04] saturate-[1.05]" style="image-rendering: -webkit-optimize-contrast;">
+                            <img id="modalMainImg" src="${currentModalGallery[0]}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full ${modalCropFit} transition-all duration-200 contrast-[1.04] saturate-[1.05]" style="${modalCropStyle}">
                             ${currentModalGallery.length > 1 ? `
                                 <button type="button" onclick="stepModalPhoto(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/80 hover:bg-white text-white hover:text-black border border-zinc-700 flex items-center justify-center transition cursor-pointer shadow-lg">
                                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
