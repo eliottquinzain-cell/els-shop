@@ -126,6 +126,10 @@
                 </nav>
 
                 <div class="flex items-center gap-2">
+                    <a href="/supplier" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold transition" title="Ouvrir le Portail Fournisseur">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span>Portail Fournisseur</span>
+                    </a>
                     <button onclick="refreshAllData()" class="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer" title="Actualiser">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                     </button>
@@ -1224,42 +1228,56 @@
                         </div>
                     </div>
 
-                    <!-- Customer + Items -->
+                    <!-- Customer + Items + Prix Fournisseur clair -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800/80 space-y-1.5">
+                        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800/80 space-y-2">
+                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80">
+                                <span class="text-[11px] font-bold uppercase text-zinc-400">À payer au fournisseur</span>
+                                <span class="px-2.5 py-1 rounded-lg font-mono font-black text-xs ${o.supplierPaid ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/35' : 'bg-amber-500/15 text-amber-300 border border-amber-500/35'}">
+                                    ${fmtEur(f.suppCost)} ${o.supplierPaid ? '• Payé WU ✓' : '• À payer'}
+                                </span>
+                            </div>
                             <div class="flex items-center justify-between">
                                 <span class="font-bold text-white">👤 ${escHtml(o.customerName)}</span>
-                                <button onclick="copyOrderAddress('${o.id}')" class="text-[10px] text-sky-400 hover:underline font-bold cursor-pointer">📋 Copier adresse</button>
+                                <button onclick="copyOrderAddress('${o.id}')" class="text-[10px] text-sky-400 hover:underline font-bold cursor-pointer">📋 Copier</button>
                             </div>
                             <div class="font-mono text-emerald-400">📞 ${escHtml(o.customerPhone || 'Non renseigné')}</div>
                             <div class="text-zinc-300 leading-snug">📍 ${escHtml(o.customerAddress || 'Non renseignée')}</div>
-                            ${o.westernUnionMtcn ? `<div class="text-[10px] text-sky-300 font-mono pt-1">💸 WU MTCN : ${escHtml(o.westernUnionMtcn)} • Coût : ${fmtEur(f.suppCost)} + Frais WU : ${fmtEur(f.wuFee)}</div>` : `<div class="text-[10px] text-zinc-500 font-mono pt-1">Coût fourn. : ${fmtEur(f.suppCost)} • Frais WU : ${fmtEur(f.wuFee)} • Stripe : ${fmtEur(f.stripeFee)}</div>`}
+                            ${o.westernUnionMtcn ? `<div class="text-[10px] text-sky-300 font-mono pt-1">💸 WU MTCN : ${escHtml(o.westernUnionMtcn)} • Frais WU : ${fmtEur(f.wuFee)}</div>` : `<div class="text-[10px] text-zinc-500 font-mono pt-1">Frais WU : ${fmtEur(f.wuFee)} • Stripe : ${fmtEur(f.stripeFee)}</div>`}
                         </div>
 
                         <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800/80 space-y-2">
                             ${(o.items || []).map((it) => {
-                                const imgUrl = it.id ? `/api/products?productImg=${encodeURIComponent(it.id)}` : (it.image || '');
+                                const prodMatch = allProducts.find((p) => p.id === it.id);
+                                let imgUrl = it.id ? `/api/products?productImg=${encodeURIComponent(it.id)}` : (it.image || '');
+                                if (prodMatch && prodMatch.colorImages && it.color) {
+                                    const mk = Object.keys(prodMatch.colorImages).find((k) => k.toLowerCase() === String(it.color).toLowerCase());
+                                    if (mk && prodMatch.colorImages[mk]) imgUrl = prodMatch.colorImages[mk];
+                                }
                                 return `
                                 <div class="flex items-center gap-2.5">
-                                    ${imgUrl ? `<img src="${imgUrl}" onerror="this.style.display='none'" class="w-11 h-11 rounded-lg object-cover border border-zinc-800 shrink-0 bg-black">` : ''}
+                                    ${imgUrl ? `<img src="${imgUrl}" onerror="this.style.display='none'" class="w-12 h-14 rounded-lg object-contain border border-zinc-800 shrink-0 bg-[#050507]">` : ''}
                                     <div class="min-w-0 flex-1">
                                         <div class="font-bold text-white truncate">${it.quantity || 1}x ${escHtml(it.brand)} ${escHtml(it.name)}</div>
-                                        <div class="text-[10px] text-zinc-400">Taille <strong class="text-white">${escHtml(it.size)}</strong> • Coloris ${escHtml(it.color || 'Standard')}</div>
+                                        <div class="text-[10px] text-zinc-400">Taille <strong class="text-white">${escHtml(it.size)}</strong> • Coloris <strong class="text-white">${escHtml(it.color || 'Standard')}</strong></div>
                                     </div>
-                                    <div class="font-mono font-bold text-white shrink-0">${fmtEur((parseFloat(it.price) || 0) * (parseInt(it.quantity, 10) || 1))}</div>
+                                    <div class="text-right shrink-0 font-mono">
+                                        <div class="font-bold text-white">${fmtEur((parseFloat(it.price) || 0) * (parseInt(it.quantity, 10) || 1))}</div>
+                                        ${Number(it.costPrice) > 0 ? `<div class="text-[10px] text-amber-400">Fourn. ${fmtEur(Number(it.costPrice) * (parseInt(it.quantity, 10) || 1))}</div>` : ''}
+                                    </div>
                                 </div>`;
                             }).join('')}
                         </div>
                     </div>
 
-                    <!-- Action Bar (1-Click Supplier WA, WU Payment, Tracking) -->
+                    <!-- Action Bar Simplifiée -->
                     <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <button onclick="sendToSupplierWhatsApp('${o.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs flex items-center gap-1.5 transition cursor-pointer">
-                            <span>📲 Envoyer au Fournisseur (WhatsApp)</span>
+                        <button onclick="openSingleWuModal('${o.id}')" class="px-3.5 py-2 rounded-xl ${o.supplierPaid ? 'bg-zinc-900 border border-emerald-500/40 text-emerald-400' : 'bg-sky-400 hover:bg-sky-300 text-black font-black'} text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                            <span>💸 ${o.supplierPaid ? 'Payé WU ✓ (Modifier)' : 'Marquer Payé WU + MTCN'}</span>
                         </button>
 
-                        <button onclick="openSingleWuModal('${o.id}')" class="px-3.5 py-2 rounded-xl ${o.supplierPaid ? 'bg-zinc-900 border border-emerald-500/40 text-emerald-400' : 'bg-sky-400 hover:bg-sky-300 text-black font-black'} text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                            <span>💸 ${o.supplierPaid ? 'Modifier WU / Coût' : 'Marquer Payé Western Union'}</span>
+                        <button onclick="sendToSupplierWhatsApp('${o.id}')" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                            <span>📲 WhatsApp Fournisseur</span>
                         </button>
 
                         ${o.status !== 'livre' ? `
