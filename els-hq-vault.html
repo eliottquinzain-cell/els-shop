@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ELS HQ — Tableau de Bord Eliott & Ilies</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="manifest" href="/els-hq-manifest.json">
+    <link rel="manifest" href="/manifest-hq.json">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ELS HQ">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#050507">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,6 +128,13 @@
                 </nav>
 
                 <div class="flex items-center gap-2">
+                    <button id="pushNotifBtn" onclick="enablePushNotifications()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[11px] font-bold transition cursor-pointer" title="Activer les notifications de commandes sur ce téléphone">
+                        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                        <span id="pushNotifBtnLabel">Activer Notifs</span>
+                    </button>
+                    <button id="pushTestBtn" onclick="sendTestPush()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-[11px] font-bold transition cursor-pointer" title="Envoyer une notification test">
+                        <span>Test 🔔</span>
+                    </button>
                     <a href="/supplier" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold transition" title="Ouvrir le Portail Fournisseur">
                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         <span>Portail Fournisseur</span>
@@ -2082,10 +2091,128 @@
             if (data.success) { sysSettings.promoCodes = data.promoCodes || []; renderPromosAndOffers(); showToast('Code promo supprimé.'); }
         }
 
+        // ==========================================
+        // NOTIFICATIONS PUSH PWA (IPHONE & ANDROID)
+        // ==========================================
+        let vapidPublicKeyCache = 'BM5b5Kwdx2IvWcd8sSxB4b5nxFdUhiOyTLDpL8gap3XvmPCnkZxnEkWKSbgVt9VGlWLZpQe2-xwiY7ROYNZAqu8';
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        function setPushUiActive(isActive) {
+            const btn = document.getElementById('pushNotifBtn');
+            const lbl = document.getElementById('pushNotifBtnLabel');
+            const testBtn = document.getElementById('pushTestBtn');
+            if (!btn || !lbl) return;
+            if (isActive) {
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold transition cursor-pointer';
+                lbl.innerText = 'Notifs ON';
+                if (testBtn) testBtn.classList.remove('hidden');
+            } else {
+                btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[11px] font-bold transition cursor-pointer';
+                lbl.innerText = 'Activer Notifs';
+            }
+        }
+
+        async function initPushNotifications() {
+            if (!('serviceWorker' in navigator)) return;
+            try {
+                const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                if ('PushManager' in window) {
+                    const existing = await reg.pushManager.getSubscription();
+                    setPushUiActive(Boolean(existing && Notification.permission === 'granted'));
+                }
+            } catch (err) {
+                console.warn('SW register error:', err);
+            }
+        }
+
+        async function enablePushNotifications() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            if (isIOS && !isStandalone) {
+                alert('📱 Sur iPhone :\n1. Appuie sur le bouton Partager (⬆️) en bas de Safari\n2. Choisis « Sur l\'écran d\'accueil »\n3. Ouvre l\'icône « ELS HQ » depuis ton écran d\'accueil, puis appuie à nouveau sur « Activer Notifs » !');
+                return;
+            }
+
+            if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+                alert('Votre navigateur ne supporte pas les notifications push. Ajoutez la page sur votre écran d\'accueil (Safari sur iOS 16.4+ ou Chrome sur Android).');
+                return;
+            }
+
+            const lbl = document.getElementById('pushNotifBtnLabel');
+            if (lbl) lbl.innerText = 'Activation...';
+
+            try {
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') {
+                    setPushUiActive(false);
+                    alert('Permission refusée. Autorisez les notifications dans les réglages de votre téléphone.');
+                    return;
+                }
+
+                const reg = await navigator.serviceWorker.ready;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(vapidPublicKeyCache)
+                    });
+                }
+
+                const token = localStorage.getItem('els_admin_jwt');
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        action: 'save_push_subscription',
+                        device: isIOS ? 'iPhone PWA' : 'Android/Desktop',
+                        subscription: sub.toJSON ? sub.toJSON() : sub
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    setPushUiActive(true);
+                    showToast('🔔 Notifications activées ! Vous serez alerté à chaque commande.');
+                } else {
+                    setPushUiActive(false);
+                    alert(data.error || 'Erreur activation notifications.');
+                }
+            } catch (err) {
+                setPushUiActive(false);
+                alert('Erreur activation Push : ' + err.message);
+            }
+        }
+
+        async function sendTestPush() {
+            const token = localStorage.getItem('els_admin_jwt');
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ action: 'test_push_notification' })
+                });
+                const data = await res.json();
+                showToast(data.message || (data.success ? '🔔 Test envoyé !' : 'Échec du test.'));
+            } catch (err) {
+                showToast('Erreur réseau test notif.');
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             initIcons();
             initCropDrag();
             toggleOfferConditionFields();
+            initPushNotifications();
             checkAuth();
         });
     </script>
