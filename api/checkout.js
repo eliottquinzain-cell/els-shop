@@ -203,7 +203,11 @@ const handler = async (req, res) => {
     const safeCustName = sanitizeString(rawFullName, 80);
     const safeCustPhone = sanitizeString(customer?.phone || '', 35);
     const safeCountry = sanitizeString(customer?.country || 'France', 60) || 'France';
-    const safeStreet = sanitizeString(customer?.street || '', 160);
+    const safeStreetNumber = sanitizeString(customer?.streetNumber || '', 25);
+    const rawSafeStreet = sanitizeString(customer?.street || '', 160);
+    const safeStreet = (safeStreetNumber && rawSafeStreet && !rawSafeStreet.toLowerCase().startsWith(safeStreetNumber.toLowerCase() + ' '))
+      ? sanitizeString(`${safeStreetNumber} ${rawSafeStreet}`, 160)
+      : (rawSafeStreet || safeStreetNumber);
     const safeComplement = sanitizeString(customer?.complement || '', 120);
     const safePostalCode = sanitizeString(customer?.postalCode || '', 25);
     const safeCity = sanitizeString(customer?.city || '', 80);
@@ -227,6 +231,9 @@ const handler = async (req, res) => {
     }
     if (!safeCustPhone || safeCustPhone.replace(/\D/g, '').length < 8) {
       return res.status(400).json({ success: false, error: 'Veuillez renseigner un numéro de téléphone valide pour recevoir votre numéro de suivi.' });
+    }
+    if (!safeStreet || !/\d/.test(safeStreet)) {
+      return res.status(400).json({ success: false, error: 'Veuillez indiquer votre numéro de rue (ex: 12, 15 bis...) ainsi que le nom de votre voie.' });
     }
     if (!safeAddress || safeAddress.length < 5) {
       return res.status(400).json({ success: false, error: 'Veuillez renseigner votre adresse complète de livraison (Rue, Code Postal, Ville, Pays).' });
