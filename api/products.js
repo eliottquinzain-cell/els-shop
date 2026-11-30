@@ -197,7 +197,7 @@ module.exports = async (req, res) => {
           return req.method === 'HEAD' ? res.status(200).end() : res.status(200).send(buf);
         }
       }
-      if (rawImg && /^https?:\/\/docs\.google\.com\/sheets-images-rt\//i.test(rawImg)) {
+      if (rawImg && /^https?:\/\/(docs\.google\.com\/sheets-images-rt\/|lh3\.googleusercontent\.com\/|drive\.google\.com\/)/i.test(rawImg)) {
         const gsRes = await fetch(rawImg, {
           headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ELS-Shop-ImageProxy/1.0)' }
         });
