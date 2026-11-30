@@ -2,7 +2,7 @@
 <html lang="fr" class="dark scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ELS.SHOP — Designers & Streetwear Qualité 1:1</title>
     <meta name="description" content="Plateforme éditoriale de streetwear haut de gamme. Canada Goose, Corteiz, Arc'teryx, Moncler, Stüssy, Jordan. Sélection curatée en Qualité 1:1 Miroir.">
 
@@ -44,12 +44,19 @@
     </script>
 
     <style>
-        body {
+        html, body {
             background-color: #08080a;
             color: #f4f4f5;
             font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            overflow-x: hidden;
+            overflow-x: clip;
+            max-width: 100%;
             -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (max-width: 640px) {
+            input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select, textarea {
+                font-size: 16px !important;
+            }
         }
 
         /* Minimalist scrollbars */
@@ -189,12 +196,12 @@
                     <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
                         Découvre nos offres exclusives, nos lots à prix réduit et nos pièces sélectionnées avec contrôle qualité avant chaque envoi.
                     </p>
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <button type="button" onclick="navigateTo('shop')" class="px-6 py-3 rounded-full bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer shadow-lg">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
+                        <button type="button" onclick="navigateTo('shop')" class="px-6 py-3.5 sm:py-3 rounded-full bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer shadow-lg">
                             <span>Découvrir la Boutique</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
-                        <a href="#homeOffersSection" class="px-5 py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white text-xs sm:text-sm font-medium transition">
+                        <a href="#homeOffersSection" class="px-5 py-3.5 sm:py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white text-xs sm:text-sm font-medium text-center transition">
                             Voir les Offres &amp; Lots
                         </a>
                     </div>
@@ -209,7 +216,7 @@
                     <div class="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">Offres &amp; Packs</div>
                     <h2 class="font-display font-semibold text-2xl sm:text-3xl text-white tracking-tight">Offres du moment</h2>
                 </div>
-                <button type="button" onclick="navigateTo('shop')" class="text-xs font-medium text-zinc-400 hover:text-white transition cursor-pointer">
+                <button type="button" onclick="navigateTo('shop')" class="text-xs font-medium text-zinc-400 hover:text-white transition cursor-pointer shrink-0">
                     Tous les produits →
                 </button>
             </div>
@@ -226,12 +233,12 @@
                     <div class="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Nouveautés</div>
                     <h2 class="font-display font-semibold text-2xl sm:text-3xl text-white tracking-tight">Pièces en vedette</h2>
                 </div>
-                <button type="button" onclick="navigateTo('shop')" class="px-4 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-white transition cursor-pointer">
-                    Voir toute la boutique →
+                <button type="button" onclick="navigateTo('shop')" class="px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-white transition cursor-pointer shrink-0">
+                    Toute la boutique →
                 </button>
             </div>
 
-            <div id="homeFeaturedGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-6">
+            <div id="homeFeaturedGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
                 <!-- Populated dynamically -->
             </div>
         </section>
@@ -241,7 +248,7 @@
     <!-- ============================================================== -->
     <!-- 4. PAGE BOUTIQUE / PRODUITS (SEPARÉE DE L'ACCUEIL)             -->
     <!-- ============================================================== -->
-    <main id="catalogue" class="hidden max-w-[1380px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-5">
+    <main id="catalogue" class="hidden max-w-[1380px] mx-auto px-4 sm:px-6 py-5 sm:py-8 flex-1 w-full space-y-4 sm:space-y-5">
 
         <!-- Header Boutique + Quick Brand Pills -->
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-white/[0.06]">
@@ -249,8 +256,8 @@
                 <h1 class="font-display font-semibold text-2xl sm:text-3xl text-white tracking-tight">Boutique</h1>
                 <p class="text-xs text-zinc-400">Clique sur un article pour choisir ta couleur et ta taille.</p>
             </div>
-            <div id="heroQuickBrands" class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
-                <button onclick="setCategory('all'); setBrand('all');" class="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition cursor-pointer">
+            <div id="heroQuickBrands" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-1 sm:pb-0 sm:flex-wrap text-xs font-medium">
+                <button onclick="setCategory('all'); setBrand('all');" class="shrink-0 px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition cursor-pointer">
                     Tout voir
                 </button>
             </div>
@@ -456,7 +463,7 @@
     <!-- 6. SSENSE SLIDE-OVER CART DRAWER                               -->
     <!-- ============================================================== -->
     <div id="cartDrawerBackdrop" onclick="closeCart()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden transition-opacity"></div>
-    <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-black border-l border-ssense-border z-50 translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <aside id="cartDrawer" class="fixed top-0 right-0 h-[100dvh] w-full sm:w-[440px] bg-black border-l border-ssense-border z-50 translate-x-full transition-transform duration-300 flex flex-col shadow-2xl overflow-x-hidden">
         
         <!-- Cart Header -->
         <div class="p-6 border-b border-ssense-border flex items-center justify-between">
@@ -716,17 +723,26 @@
     <!-- 7. SSENSE STUDIO PRODUCT DETAIL MODAL (QUICK VIEW)             -->
     <!-- ============================================================== -->
     <div id="quickViewBackdrop" onclick="closeQuickView()" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden transition-opacity"></div>
-    <div id="quickViewModal" class="fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:w-[90%] max-w-4xl bg-black border-t sm:border border-ssense-border rounded-t-2xl sm:rounded-none z-50 hidden max-h-[92vh] overflow-y-auto shadow-2xl p-4 sm:p-10">
-        <button onclick="closeQuickView()" class="sticky sm:absolute top-2 sm:top-5 float-right sm:float-none right-4 sm:right-5 z-20 p-2 bg-zinc-900/90 border border-zinc-700 rounded-full sm:rounded-none text-zinc-300 hover:text-white transition">
-            <i data-lucide="x" class="w-5 h-5"></i>
+    <div id="quickViewModal" class="fixed inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:w-[92%] max-w-4xl bg-[#09090d] border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-2xl z-50 hidden max-h-[92dvh] overflow-y-auto overflow-x-hidden shadow-2xl">
+        <!-- Mobile Sticky Handle & Close Bar -->
+        <div class="sticky top-0 z-30 flex sm:hidden items-center justify-between px-4 pt-3 pb-2 bg-[#09090d]/95 backdrop-blur-md border-b border-white/[0.06]">
+            <div class="w-8"></div>
+            <div class="w-10 h-1 rounded-full bg-white/20"></div>
+            <button type="button" onclick="closeQuickView()" class="w-8 h-8 rounded-full bg-white/[0.08] border border-white/10 text-zinc-200 flex items-center justify-center active:scale-95 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <!-- Desktop Close Button -->
+        <button type="button" onclick="closeQuickView()" class="hidden sm:flex absolute top-5 right-5 z-20 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white hover:text-black border border-white/10 text-zinc-300 items-center justify-center transition cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
         </button>
-        <div id="quickViewContent">
+        <div id="quickViewContent" class="p-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 w-full min-w-0 max-w-full overflow-x-hidden">
             <!-- Populated dynamically -->
         </div>
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="fixed bottom-6 right-6 bg-black border border-white text-white px-5 py-3 z-50 text-xs font-bold uppercase tracking-wider shadow-2xl translate-y-24 opacity-0 transition-all duration-300">
+    <div id="toast" class="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 bg-[#111116] border border-white/20 text-white px-5 py-3 rounded-xl z-50 text-xs font-semibold tracking-wide text-center shadow-2xl translate-y-24 opacity-0 transition-all duration-300">
         Article ajouté au panier
     </div>
 
@@ -1010,13 +1026,13 @@
             const heroBrandsEl = document.getElementById('heroQuickBrands');
             if (heroBrandsEl) {
                 heroBrandsEl.innerHTML = `
-                    <button onclick="setCategory('all'); setBrand('all');" class="px-3 py-1.5 border ${activeBrand === 'all' ? 'border-white bg-white text-black' : 'border-ssense-border hover:border-white text-zinc-300 hover:text-white'} transition cursor-pointer">
-                        Tous les articles
+                    <button onclick="setCategory('all'); setBrand('all');" class="shrink-0 px-3.5 py-1.5 rounded-full border ${activeBrand === 'all' ? 'border-white bg-white text-black font-semibold' : 'border-white/[0.1] bg-white/[0.04] hover:border-white/30 text-zinc-300 hover:text-white'} transition cursor-pointer">
+                        Tout voir
                     </button>
                     ${brands.map(b => {
                         const safeAttr = b.replace(/"/g, '&quot;');
                         const isActive = activeBrand.toLowerCase() === b.toLowerCase();
-                        return `<button data-brand="${safeAttr}" onclick="setBrand(this.getAttribute('data-brand'))" class="px-3 py-1.5 border ${isActive ? 'border-white bg-white text-black' : 'border-ssense-border hover:border-white text-zinc-300 hover:text-white'} transition cursor-pointer">${b}</button>`;
+                        return `<button data-brand="${safeAttr}" onclick="setBrand(this.getAttribute('data-brand'))" class="shrink-0 px-3.5 py-1.5 rounded-full border ${isActive ? 'border-white bg-white text-black font-semibold' : 'border-white/[0.1] bg-white/[0.04] hover:border-white/30 text-zinc-300 hover:text-white'} transition cursor-pointer">${b}</button>`;
                     }).join('')}
                 `;
             }
@@ -1315,10 +1331,16 @@
             if (counter) counter.innerText = `${currentModalPhotoIdx + 1} / ${currentModalGallery.length}`;
             document.querySelectorAll('.modal-thumb-btn').forEach((btn, i) => {
                 if (i === currentModalPhotoIdx) {
-                    btn.className = 'modal-thumb-btn w-14 h-16 rounded-xl ring-2 ring-white overflow-hidden bg-[#050507] shrink-0 transition cursor-pointer';
+                    btn.className = 'modal-thumb-btn w-12 h-14 sm:w-14 sm:h-16 rounded-xl ring-2 ring-white overflow-hidden bg-[#050507] shrink-0 snap-center transition cursor-pointer';
+                    try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
                 } else {
-                    btn.className = 'modal-thumb-btn w-14 h-16 rounded-xl border border-white/10 opacity-60 hover:opacity-100 overflow-hidden bg-[#050507] shrink-0 transition cursor-pointer';
+                    btn.className = 'modal-thumb-btn w-12 h-14 sm:w-14 sm:h-16 rounded-xl border border-white/10 opacity-55 hover:opacity-100 overflow-hidden bg-[#050507] shrink-0 snap-center transition cursor-pointer';
                 }
+            });
+            document.querySelectorAll('.modal-dot-btn').forEach((dot, i) => {
+                dot.className = i === currentModalPhotoIdx
+                    ? 'modal-dot-btn h-1.5 w-5 rounded-full bg-white transition-all duration-200 cursor-pointer'
+                    : 'modal-dot-btn h-1.5 w-1.5 rounded-full bg-white/25 hover:bg-white/50 transition-all duration-200 cursor-pointer';
             });
             if (!skipColorSync) {
                 syncColorButtonFromPhoto(currentUrl);
@@ -1384,37 +1406,45 @@
 
             const content = document.getElementById('quickViewContent');
             content.innerHTML = `
-                <div class="grid md:grid-cols-2 gap-6 md:gap-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-9 w-full min-w-0 max-w-full">
                     
-                    <!-- Left: Multi-Photo Studio Gallery -->
-                    <div class="space-y-3">
+                    <!-- Left: Multi-Photo Studio Gallery (strictly bounded for mobile) -->
+                    <div class="space-y-2.5 w-full min-w-0 max-w-full overflow-hidden">
                         <div 
-                            class="relative bg-[#050507] border border-white/[0.08] rounded-2xl aspect-[4/5] overflow-hidden max-h-[60vh] sm:max-h-[72vh] select-none flex items-center justify-center touch-pan-y overscroll-contain"
+                            class="relative w-full bg-[#050507] border border-white/[0.08] rounded-2xl aspect-square sm:aspect-[4/5] max-h-[46vh] sm:max-h-[70vh] overflow-hidden select-none flex items-center justify-center touch-pan-y overscroll-contain"
                             ontouchstart="handleModalTouchStart(event)"
                             ontouchmove="handleModalTouchMove(event)"
                             ontouchend="handleModalTouchEnd(event)"
                         >
                             <img id="modalMainImg" src="${currentModalGallery[0]}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full ${modalCropFit} transition-all duration-200 contrast-[1.03] saturate-[1.04]" style="${modalCropStyle}">
                             ${currentModalGallery.length > 1 ? `
-                                <button type="button" onclick="stepModalPhoto(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 backdrop-blur-md hover:bg-white text-white hover:text-black border border-white/15 flex items-center justify-center transition cursor-pointer shadow-lg">
-                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                <button type="button" onclick="stepModalPhoto(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 backdrop-blur-md hover:bg-white text-white hover:text-black border border-white/15 flex items-center justify-center transition cursor-pointer shadow-lg">
+                                    <i data-lucide="chevron-left" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 </button>
-                                <button type="button" onclick="stepModalPhoto(1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 backdrop-blur-md hover:bg-white text-white hover:text-black border border-white/15 flex items-center justify-center transition cursor-pointer shadow-lg">
-                                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                <button type="button" onclick="stepModalPhoto(1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 backdrop-blur-md hover:bg-white text-white hover:text-black border border-white/15 flex items-center justify-center transition cursor-pointer shadow-lg">
+                                    <i data-lucide="chevron-right" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 </button>
-                                <span id="modalPhotoCounter" class="absolute bottom-3 right-3 rounded-full bg-black/75 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white">
+                                <span id="modalPhotoCounter" class="absolute bottom-2.5 right-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white">
                                     1 / ${currentModalGallery.length}
                                 </span>
                             ` : ''}
                         </div>
 
                         ${currentModalGallery.length > 1 ? `
-                            <div id="modalThumbsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <!-- Pagination dots (mobile-friendly quick overview) -->
+                            <div id="modalPhotoDots" class="flex items-center justify-center gap-1.5 pt-0.5">
+                                ${currentModalGallery.map((_, idx) => `
+                                    <button type="button" onclick="selectModalPhoto(${idx})" aria-label="Photo ${idx + 1}" class="${idx === 0 ? 'modal-dot-btn h-1.5 w-5 rounded-full bg-white transition-all duration-200 cursor-pointer' : 'modal-dot-btn h-1.5 w-1.5 rounded-full bg-white/25 hover:bg-white/50 transition-all duration-200 cursor-pointer'}"></button>
+                                `).join('')}
+                            </div>
+
+                            <!-- Strictly bounded horizontal thumbnail strip -->
+                            <div id="modalThumbsContainer" class="w-full max-w-full flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 scroll-smooth snap-x">
                                 ${currentModalGallery.map((imgUrl, idx) => `
                                     <button 
                                         type="button" 
                                         onclick="selectModalPhoto(${idx})" 
-                                        class="modal-thumb-btn w-14 h-16 rounded-xl ${idx === 0 ? 'ring-2 ring-white' : 'border border-white/10 opacity-60 hover:opacity-100'} overflow-hidden bg-[#050507] shrink-0 transition cursor-pointer"
+                                        class="modal-thumb-btn w-12 h-14 sm:w-14 sm:h-16 rounded-xl ${idx === 0 ? 'ring-2 ring-white' : 'border border-white/10 opacity-55 hover:opacity-100'} overflow-hidden bg-[#050507] shrink-0 snap-center transition cursor-pointer"
                                     >
                                         <img src="${imgUrl}" alt="Miniature ${idx + 1}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-contain bg-[#050507]">
                                     </button>
@@ -1424,17 +1454,17 @@
                     </div>
 
                     <!-- Right: Product Details -->
-                    <div class="space-y-5 flex flex-col justify-between">
+                    <div class="space-y-4 sm:space-y-5 flex flex-col justify-between min-w-0 max-w-full">
                         
                         <div class="space-y-3">
                             <div class="space-y-1">
                                 <div class="text-xs font-medium text-zinc-400">
                                     ${p.brand}
                                 </div>
-                                <h2 class="font-display font-semibold text-2xl text-white tracking-tight">
+                                <h2 class="font-display font-semibold text-xl sm:text-2xl text-white tracking-tight leading-snug">
                                     ${p.name}
                                 </h2>
-                                <div id="modalProductPrice" class="font-display text-xl font-bold text-white pt-0.5">
+                                <div id="modalProductPrice" class="font-display text-lg sm:text-xl font-bold text-white pt-0.5">
                                     ${hasValidPrice ? `${currentPrice} €` : '<span class="text-sm text-zinc-400">Prix bientôt disponible</span>'}
                                 </div>
                             </div>
@@ -1444,7 +1474,7 @@
                                 <span>Certifié ${p.conditionGrade || 'Qualité 1:1 Miroir'}</span>
                             </div>
 
-                            <div class="text-xs text-zinc-400 leading-relaxed max-h-36 overflow-y-auto pr-2 border-t border-b border-white/[0.07] py-3 whitespace-pre-line">
+                            <div class="text-xs text-zinc-400 leading-relaxed max-h-32 sm:max-h-36 overflow-y-auto pr-2 border-t border-b border-white/[0.07] py-3 whitespace-pre-line">
                                 ${p.description}
                             </div>
                         </div>
