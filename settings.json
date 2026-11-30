@@ -2,6 +2,8 @@
   "paymentProvider": "stripe",
   "shippingCost": 5,
   "supplierWhatsAppPhone": "+86 198 7593 6882",
+  "supplierName": "Fournisseur Principal",
+  "westernUnionDefaultFee": 4.9,
   "greenApiInstanceId": "710722784164",
   "greenApiToken": "1c715abb7f30457d8c243884b60280ac310bd2096cf14f38bf",
   "greenApiHost": "https://api.green-api.com",
@@ -12,6 +14,25 @@
   "customWebhookUrl": "",
   "autoSendTrackingWhatsApp": true,
   "autoSendTrackingSms": true,
-  "updatedAt": "2026-10-28T23:35:15.046Z",
-  "updatedBy": "Eliott"
+  "updatedAt": "2026-11-30T17:05:28.204Z",
+  "updatedBy": "Ilies",
+  "offers": [
+    {
+      "id": "offer-1796058328081",
+      "title": "-15% sur toute la boutique",
+      "subtitle": "",
+      "badge": "-15%",
+      "discountType": "percent",
+      "discountValue": 15,
+      "conditionType": "all",
+      "bundleCatA": "doudoune",
+      "bundleCatB": "vestes",
+      "minItems": 2,
+      "minAmount": 100,
+      "expiresAt": "2026-12-21",
+      "accent": "rose",
+      "active": true,
+      "createdAt": "2026-11-30T17:05:28.081Z"
+    }
+  ]
 }
