@@ -5,6 +5,7 @@
 
 const { getProducts, saveProducts, getSettings } = require('./lib/storage');
 const { requireAdmin } = require('./lib/auth');
+const { getActiveOffers } = require('../lib/promos');
 
 // Catalogue de démonstration 1:1 de secours
 const DEMO_PRODUCTS = [
@@ -323,6 +324,7 @@ module.exports = async (req, res) => {
       pricedOnly: !includeUnpriced,
       count: filtered.length,
       brands: uniqueBrands,
+      offers: getActiveOffers(settings),
       products: filtered.map(sanitizeForPublic)
     });
   }
