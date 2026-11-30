@@ -549,6 +549,50 @@
         </div>
     </div>
 
+    <!-- MODAL RECADRAGE PHOTO EN DIRECT SUR LE SITE -->
+    <div id="cropModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-black uppercase text-white">✂️ Recadrer la photo</h3>
+                    <p id="cropModalTitle" class="text-[11px] text-zinc-400 truncate"></p>
+                </div>
+                <button type="button" onclick="closeCropModal()" class="text-zinc-500 hover:text-white cursor-pointer shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Aperçu exact 4:5 identique au site -->
+            <div class="flex justify-center">
+                <div id="cropStage" class="relative w-60 aspect-[4/5] bg-[#050507] border border-zinc-700 rounded-xl overflow-hidden select-none cursor-grab active:cursor-grabbing flex items-center justify-center touch-none">
+                    <img id="cropPreviewImg" src="" alt="" draggable="false" class="w-full h-full object-contain pointer-events-none select-none">
+                    <div class="pointer-events-none absolute inset-0 border border-white/10 rounded-xl"></div>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="cropFitContainBtn" onclick="setCropFit('contain')" class="flex-1 py-2 rounded-xl border border-white bg-white text-black font-bold cursor-pointer">Sans couper</button>
+                    <button type="button" id="cropFitCoverBtn" onclick="setCropFit('cover')" class="flex-1 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 font-bold cursor-pointer">Remplir le cadre</button>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] text-zinc-400">
+                        <span>Zoom</span>
+                        <span id="cropZoomLabel" class="font-mono text-white">1.00×</span>
+                    </div>
+                    <input type="range" id="cropZoomSlider" min="0.5" max="3" step="0.02" value="1" oninput="updateCropFromInputs()" class="w-full accent-emerald-400">
+                </div>
+                <p class="text-[11px] text-zinc-500 text-center">Glisse la photo dans le cadre pour ajuster sa position. L'aperçu correspond exactement au rendu sur le site.</p>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between gap-2 border-t border-zinc-900">
+                <button type="button" onclick="saveCropToSite(true)" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">Réinitialiser</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeCropModal()" class="px-3 py-2 text-zinc-400 text-xs font-bold cursor-pointer">Annuler</button>
+                    <button type="button" id="cropSaveBtn" onclick="saveCropToSite(false)" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black uppercase cursor-pointer">Enregistrer sur le site</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 bg-zinc-900 border border-emerald-500/60 text-white px-4 py-3 rounded-xl text-xs font-bold shadow-2xl translate-y-24 opacity-0 transition-all duration-300 pointer-events-none"></div>
 
@@ -1432,22 +1476,32 @@
                 const hasPrice = Number(p.price) > 0;
                 const cost = Number(p.costPrice) || 0;
                 const unitProfit = hasPrice && cost > 0 ? (Number(p.price) - cost) : null;
+                const c = p.imageCrop || null;
+                const thumbFit = c && c.fit === 'cover' ? 'object-cover' : 'object-contain';
+                const thumbStyle = c ? `transform: translate(${Number(c.x) || 0}%, ${Number(c.y) || 0}%) scale(${Number(c.zoom) || 1});` : '';
                 return `
                 <div class="p-3 rounded-2xl bg-els-card border border-els-border flex items-center gap-3">
-                    <img src="${escHtml(p.image)}" loading="lazy" onerror="this.style.display='none'" class="w-16 h-16 rounded-xl object-cover bg-black border border-zinc-800 shrink-0">
+                    <div class="w-16 h-20 rounded-xl bg-[#050507] border border-zinc-800 overflow-hidden shrink-0 flex items-center justify-center">
+                        <img src="${escHtml(p.image)}" loading="lazy" onerror="this.style.display='none'" class="w-full h-full ${thumbFit}" style="${thumbStyle}">
+                    </div>
                     <div class="min-w-0 flex-1 space-y-0.5">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] font-black uppercase text-zinc-400 truncate">${escHtml(p.brand)} • ${escHtml(p.sheetCategory || p.category)}</span>
                             <span class="text-[9px] font-mono text-zinc-500">L.${p.sheetRow || '-'}</span>
                         </div>
                         <div class="text-xs font-bold text-white truncate">${escHtml(p.name)}</div>
-                        <div class="flex items-center gap-2 pt-1 font-mono text-[11px]">
-                            ${hasPrice
-                                ? `<span class="text-white font-black">${p.price} €</span>`
-                                : `<span class="text-amber-400 text-[10px] font-sans font-bold">⏳ Prix à saisir dans le Sheet</span>`
-                            }
-                            ${cost > 0 ? `<span class="text-zinc-500">Achat ${cost} €</span>` : ''}
-                            ${unitProfit !== null ? `<span class="text-emerald-400 font-bold">+${unitProfit.toFixed(0)} €</span>` : ''}
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <div class="flex items-center gap-2 font-mono text-[11px] min-w-0">
+                                ${hasPrice
+                                    ? `<span class="text-white font-black">${p.price} €</span>`
+                                    : `<span class="text-amber-400 text-[10px] font-sans font-bold truncate">⏳ Sans prix</span>`
+                                }
+                                ${cost > 0 ? `<span class="text-zinc-500">Achat ${cost} €</span>` : ''}
+                                ${unitProfit !== null ? `<span class="text-emerald-400 font-bold">+${unitProfit.toFixed(0)} €</span>` : ''}
+                            </div>
+                            <button type="button" onclick="openCropModal('${escHtml(p.id)}')" class="px-2.5 py-1 rounded-lg ${c ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300' : 'bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200'} text-[10px] font-bold shrink-0 cursor-pointer">
+                                ✂️ ${c ? 'Recadré' : 'Recadrer'}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1455,8 +1509,133 @@
             }).join('');
         }
 
+        // ==========================================
+        // LIVE VISUAL PHOTO CROPPER (SYNCED TO SITE)
+        // ==========================================
+        let cropState = { productId: '', zoom: 1, x: 0, y: 0, fit: 'contain', dragging: false, startX: 0, startY: 0, baseX: 0, baseY: 0 };
+
+        function openCropModal(productId) {
+            const p = allProducts.find((item) => item.id === productId);
+            if (!p) return;
+            const existing = p.imageCrop || { zoom: 1, x: 0, y: 0, fit: 'contain' };
+            cropState = {
+                productId: p.id,
+                zoom: Number(existing.zoom) || 1,
+                x: Number(existing.x) || 0,
+                y: Number(existing.y) || 0,
+                fit: existing.fit === 'cover' ? 'cover' : 'contain',
+                dragging: false,
+                startX: 0,
+                startY: 0,
+                baseX: 0,
+                baseY: 0
+            };
+            document.getElementById('cropModalTitle').innerText = `${p.brand} — ${p.name}`;
+            document.getElementById('cropPreviewImg').src = p.image;
+            document.getElementById('cropZoomSlider').value = cropState.zoom;
+            applyCropPreview();
+            document.getElementById('cropModalBackdrop').classList.remove('hidden');
+            initIcons();
+        }
+
+        function closeCropModal() {
+            document.getElementById('cropModalBackdrop').classList.add('hidden');
+        }
+
+        function setCropFit(fit) {
+            cropState.fit = fit === 'cover' ? 'cover' : 'contain';
+            cropState.x = 0;
+            cropState.y = 0;
+            cropState.zoom = 1;
+            document.getElementById('cropZoomSlider').value = 1;
+            applyCropPreview();
+        }
+
+        function updateCropFromInputs() {
+            cropState.zoom = parseFloat(document.getElementById('cropZoomSlider').value) || 1;
+            applyCropPreview();
+        }
+
+        function applyCropPreview() {
+            const img = document.getElementById('cropPreviewImg');
+            img.className = `w-full h-full ${cropState.fit === 'cover' ? 'object-cover' : 'object-contain'} pointer-events-none select-none`;
+            img.style.transform = `translate(${cropState.x}%, ${cropState.y}%) scale(${cropState.zoom})`;
+            document.getElementById('cropZoomLabel').innerText = `${cropState.zoom.toFixed(2)}×`;
+
+            const bContain = document.getElementById('cropFitContainBtn');
+            const bCover = document.getElementById('cropFitCoverBtn');
+            if (cropState.fit === 'cover') {
+                bCover.className = 'flex-1 py-2 rounded-xl border border-white bg-white text-black font-bold cursor-pointer';
+                bContain.className = 'flex-1 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 font-bold cursor-pointer';
+            } else {
+                bContain.className = 'flex-1 py-2 rounded-xl border border-white bg-white text-black font-bold cursor-pointer';
+                bCover.className = 'flex-1 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 font-bold cursor-pointer';
+            }
+        }
+
+        function initCropDrag() {
+            const stage = document.getElementById('cropStage');
+            if (!stage) return;
+            stage.addEventListener('pointerdown', (e) => {
+                cropState.dragging = true;
+                cropState.startX = e.clientX;
+                cropState.startY = e.clientY;
+                cropState.baseX = cropState.x;
+                cropState.baseY = cropState.y;
+                stage.setPointerCapture(e.pointerId);
+            });
+            stage.addEventListener('pointermove', (e) => {
+                if (!cropState.dragging) return;
+                const rect = stage.getBoundingClientRect();
+                const dxPct = ((e.clientX - cropState.startX) / rect.width) * 100;
+                const dyPct = ((e.clientY - cropState.startY) / rect.height) * 100;
+                cropState.x = Math.min(60, Math.max(-60, Math.round((cropState.baseX + dxPct) * 10) / 10));
+                cropState.y = Math.min(60, Math.max(-60, Math.round((cropState.baseY + dyPct) * 10) / 10));
+                applyCropPreview();
+            });
+            stage.addEventListener('pointerup', () => { cropState.dragging = false; });
+        }
+
+        async function saveCropToSite(reset = false) {
+            const btn = document.getElementById('cropSaveBtn');
+            btn.disabled = true;
+            btn.innerText = 'Enregistrement...';
+            const token = localStorage.getItem('els_admin_jwt');
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        action: 'save_image_crop',
+                        productId: cropState.productId,
+                        reset,
+                        zoom: cropState.zoom,
+                        x: cropState.x,
+                        y: cropState.y,
+                        fit: cropState.fit
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const target = allProducts.find((item) => item.id === cropState.productId);
+                    if (target) target.imageCrop = data.imageCrop || null;
+                    renderCatalogList();
+                    closeCropModal();
+                    showToast(`✂️ ${data.message}`);
+                } else {
+                    alert(data.error || 'Erreur lors de la sauvegarde.');
+                }
+            } catch (e) {
+                alert('Erreur réseau.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Enregistrer sur le site';
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             initIcons();
+            initCropDrag();
             checkAuth();
         });
     </script>
