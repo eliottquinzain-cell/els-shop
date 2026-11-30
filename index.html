@@ -1370,6 +1370,22 @@
             });
             btn.className = 'modal-col-btn px-3 py-2 border border-white bg-white text-black text-xs font-bold transition flex items-center gap-2';
             document.getElementById('modalSelectedColorText').innerText = color;
+
+            // Basculer automatiquement la photo sur celle du coloris choisi si disponible
+            const p = PRODUCTS.find(it => it.id === currentQuickViewProductId);
+            if (p && p.colorImages) {
+                const matchedKey = Object.keys(p.colorImages).find(k => k.toLowerCase() === String(color || '').toLowerCase());
+                const colorImgUrl = matchedKey ? p.colorImages[matchedKey] : '';
+                if (colorImgUrl) {
+                    const idx = currentModalGallery.indexOf(colorImgUrl);
+                    if (idx !== -1) {
+                        selectModalPhoto(idx);
+                    } else {
+                        const mainImg = document.getElementById('modalMainImg');
+                        if (mainImg) mainImg.src = colorImgUrl;
+                    }
+                }
+            }
         }
 
         function selectModalSize(size, btn) {
@@ -1439,13 +1455,18 @@
             if (existing) {
                 existing.quantity += 1;
             } else {
+                let chosenImg = p.image;
+                if (p.colorImages) {
+                    const mk = Object.keys(p.colorImages).find(k => k.toLowerCase() === String(chosenColor || '').toLowerCase());
+                    if (mk && p.colorImages[mk]) chosenImg = p.colorImages[mk];
+                }
                 cart.push({
                     id: p.id,
                     name: p.name,
                     brand: p.brand,
                     price: chosenPrice,
                     costPrice: chosenCost,
-                    image: p.image,
+                    image: chosenImg,
                     size: chosenSize,
                     color: chosenColor,
                     option: chosenOption,
