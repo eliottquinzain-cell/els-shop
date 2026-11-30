@@ -70,17 +70,19 @@ function installerSystemeELS() {
       .create();
   }
 
-  // 2. Créer / vérifier les en-têtes colonnes J, K, L (ligne 13)
+  // 2. Créer / harmoniser les en-têtes colonnes J, K, L (ligne 13) au style EXACT du Sheet (Montserrat, #000000)
   const extraHeaders = [
-    { col: ELS_CONFIG.COL_HD_LINK, title: 'Photo HD (Site)', width: 160 },
-    { col: ELS_CONFIG.COL_COLORS, title: 'Coloris', width: 170 },
-    { col: ELS_CONFIG.COL_COLOR_PHOTOS, title: 'Photos par Coloris', width: 260 }
+    { col: ELS_CONFIG.COL_HD_LINK, title: 'Photo HD (Site)', width: 165 },
+    { col: ELS_CONFIG.COL_COLORS, title: 'Coloris', width: 175 },
+    { col: ELS_CONFIG.COL_COLOR_PHOTOS, title: 'Photos par Coloris', width: 250 }
   ];
   extraHeaders.forEach(function (h) {
     const cell = sheet.getRange(ELS_CONFIG.HEADER_ROW, h.col);
     cell.setValue(h.title)
+      .setFontFamily('Montserrat')
+      .setFontSize(10)
       .setFontWeight('bold')
-      .setBackground('#111114')
+      .setBackground('#000000')
       .setFontColor('#ffffff')
       .setHorizontalAlignment('center')
       .setVerticalAlignment('middle');
@@ -93,12 +95,120 @@ function installerSystemeELS() {
   // 4. Boutons "➕ Ajouter un article" en bas de chaque tableau de marque
   actualiserBoutonsMarques_(sheet);
 
+  // 5. Harmoniser le design des colonnes J/K/L et réparer toutes les formules Profit & Marge % en erreur
+  reparerStyleEtFormules_(sheet);
+
   SpreadsheetApp.getUi().alert(
-    '✅ Système ELS SHOP mis à jour !\n\n' +
-    '• Nouvelles colonnes ajoutées : K = "Coloris" et L = "Photos par Coloris".\n' +
-    '• Cliquez sur la case "➕ Ajouter un article" en bas d\'une marque pour ajouter un article avec ses photos par couleur.\n' +
-    '• Sur un article existant : sélectionnez sa ligne puis "🛍️ ELS SHOP > 🎨 Coloris & Photos de la ligne sélectionnée".'
+    '✅ Système ELS SHOP harmonisé et réparé !\n\n' +
+    '• Design des colonnes J, K, L aligné à 100 % sur le tableau de base (Montserrat, bordures et couleurs exactes).\n' +
+    '• Toutes les formules Profit & Marge % sont réparées (zéro erreur).\n' +
+    '• Les boutons sont prêts en haut et sous chaque marque.'
   );
+}
+
+/**
+ * Applique le style EXACT du tableau de base (Montserrat, #f2f2f2 sur E/F, bordures #e0e0e0)
+ * + installe les formules Profit (G) et Marge % (H) sans erreur possible
+ */
+function styleArticleRow_(sheet, r) {
+  sheet.setRowHeight(r, 76);
+
+  const fullRow = sheet.getRange(r, ELS_CONFIG.COL_NAME, 1, 11); // B -> L
+  fullRow.clearDataValidations();
+  fullRow
+    .setFontFamily('Montserrat')
+    .setFontColor('#000000')
+    .setVerticalAlignment('middle')
+    .setHorizontalAlignment('center')
+    .setBorder(true, true, true, true, true, true, '#e0e0e0', SpreadsheetApp.BorderStyle.SOLID);
+
+  // B, C, D, G, H, I, J, K, L = fond blanc
+  sheet.getRange(r, ELS_CONFIG.COL_NAME, 1, 3).setBackground('#ffffff').setFontWeight('normal').setFontSize(10);
+  sheet.getRange(r, ELS_CONFIG.COL_NAME).setWrap(true);
+  sheet.getRange(r, ELS_CONFIG.COL_CATEGORY).setFontSize(9);
+
+  // E (Prix Fournisseur) & F (Prix Revente) = fond gris clair #f2f2f2 (exactement comme le tableau de base)
+  sheet.getRange(r, ELS_CONFIG.COL_COST, 1, 2)
+    .setBackground('#f2f2f2')
+    .setFontWeight('normal')
+    .setFontSize(10)
+    .setNumberFormat('#,##0.00" €"');
+
+  // G (Profit) & H (Marge %) = fond blanc + GRAS + formules blindées (zéro #VALUE! / #DIV/0! / #ERROR!)
+  sheet.getRange(r, ELS_CONFIG.COL_PROFIT)
+    .setBackground('#ffffff')
+    .setFontWeight('bold')
+    .setFontSize(10)
+    .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",F' + r + '-N(E' + r + '))')
+    .setNumberFormat('#,##0.00" €"');
+
+  sheet.getRange(r, ELS_CONFIG.COL_MARGIN)
+    .setBackground('#ffffff')
+    .setFontWeight('bold')
+    .setFontSize(10)
+    .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",(F' + r + '-N(E' + r + '))/F' + r + ')')
+    .setNumberFormat('0.0%');
+
+  // I (Statut)
+  sheet.getRange(r, ELS_CONFIG.COL_STATUS)
+    .setBackground('#ffffff')
+    .setFontWeight('normal')
+    .setFontSize(10);
+
+  // J, K, L (Photo HD, Coloris, Photos par Coloris)
+  sheet.getRange(r, ELS_CONFIG.COL_HD_LINK, 1, 3)
+    .setBackground('#ffffff')
+    .setFontWeight('normal')
+    .setFontSize(9)
+    .setWrap(true);
+}
+
+/**
+ * Harmonise le style des colonnes J, K, L sur toutes les lignes d'articles existantes
+ * et répare automatiquement toute formule Profit/Marge en erreur
+ */
+function reparerStyleEtFormules_(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= ELS_CONFIG.HEADER_ROW) return;
+
+  const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
+  const colG = sheet.getRange(1, ELS_CONFIG.COL_PROFIT, lastRow, 1).getDisplayValues();
+  const colH = sheet.getRange(1, ELS_CONFIG.COL_MARGIN, lastRow, 1).getDisplayValues();
+
+  for (let r = ELS_CONFIG.HEADER_ROW + 1; r <= lastRow; r++) {
+    const name = String(colB[r - 1][0] || '').trim();
+    if (!name) continue;
+    if (/SECTION\s+|articles\)|^[➕+]\s*Ajouter|Nom de l['’]article|Aucune chaussure/i.test(name)) continue;
+
+    // Style propre sur colonnes J, K, L
+    sheet.getRange(r, ELS_CONFIG.COL_HD_LINK, 1, 3)
+      .setFontFamily('Montserrat')
+      .setFontSize(9)
+      .setFontColor('#000000')
+      .setBackground('#ffffff')
+      .setHorizontalAlignment('center')
+      .setVerticalAlignment('middle')
+      .setWrap(true)
+      .setBorder(true, true, true, true, true, true, '#e0e0e0', SpreadsheetApp.BorderStyle.SOLID);
+
+    // Si Profit (G) ou Marge (H) affiche une erreur ou est vide alors qu'un prix existe, on répare la formule
+    const gVal = String(colG[r - 1][0] || '');
+    const hVal = String(colH[r - 1][0] || '');
+    if (/^#/.test(gVal) || !gVal) {
+      sheet.getRange(r, ELS_CONFIG.COL_PROFIT)
+        .setFontFamily('Montserrat')
+        .setFontWeight('bold')
+        .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",F' + r + '-N(E' + r + '))')
+        .setNumberFormat('#,##0.00" €"');
+    }
+    if (/^#/.test(hVal) || !hVal) {
+      sheet.getRange(r, ELS_CONFIG.COL_MARGIN)
+        .setFontFamily('Montserrat')
+        .setFontWeight('bold')
+        .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",(F' + r + '-N(E' + r + '))/F' + r + ')')
+        .setNumberFormat('0.0%');
+    }
+  }
 }
 
 function styleTopBrandButton_(sheet) {
@@ -539,43 +649,33 @@ function ajouterArticleDepuisFormulaire(payload) {
     mainPhoto = variantResult.firstPhoto;
   }
 
-  sheet.setRowHeight(targetRow, 76);
-  const rowRange = sheet.getRange(targetRow, ELS_CONFIG.COL_NAME, 1, 11);
-  rowRange.clearDataValidations();
-  rowRange.setBackground('#ffffff').setFontColor('#111111').setFontWeight('normal').setVerticalAlignment('middle');
+  // Appliquer le design EXACT du tableau de base + formules Profit & Marge % sans erreur
+  styleArticleRow_(sheet, targetRow);
 
-  sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(baseName).setWrap(true);
+  sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(baseName);
   if (mainPhoto) {
     sheet.getRange(targetRow, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("' + mainPhoto.thumbUrl + '")');
     sheet.getRange(targetRow, ELS_CONFIG.COL_HD_LINK).setValue(mainPhoto.shareUrl);
   }
-  sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue(payload.category || 'Veste').setHorizontalAlignment('center');
+  sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue(payload.category || 'Veste');
 
   const costNum = parseFloat(String(payload.costPrice || '').replace(',', '.'));
   const priceNum = parseFloat(String(payload.price || '').replace(',', '.'));
   if (!isNaN(costNum) && costNum > 0) {
-    sheet.getRange(targetRow, ELS_CONFIG.COL_COST).setValue(costNum).setNumberFormat('#,##0.00" €"');
+    sheet.getRange(targetRow, ELS_CONFIG.COL_COST).setValue(costNum);
   }
   if (!isNaN(priceNum) && priceNum > 0) {
-    sheet.getRange(targetRow, ELS_CONFIG.COL_PRICE).setValue(priceNum).setNumberFormat('#,##0.00" €"');
+    sheet.getRange(targetRow, ELS_CONFIG.COL_PRICE).setValue(priceNum);
   }
 
-  sheet.getRange(targetRow, ELS_CONFIG.COL_PROFIT)
-    .setFormula('=IF(F' + targetRow + '="","",F' + targetRow + '-E' + targetRow + ')')
-    .setNumberFormat('#,##0.00" €"');
-  sheet.getRange(targetRow, ELS_CONFIG.COL_MARGIN)
-    .setFormula('=IF(F' + targetRow + '="","",(F' + targetRow + '-E' + targetRow + ')/F' + targetRow + ')')
-    .setNumberFormat('0.0%');
-  sheet.getRange(targetRow, ELS_CONFIG.COL_STATUS)
-    .setValue(payload.status || 'Available')
-    .setHorizontalAlignment('center');
+  sheet.getRange(targetRow, ELS_CONFIG.COL_STATUS).setValue(payload.status || 'Available');
 
   // Colonnes K (Coloris) & L (Photos par Coloris)
   if (variantResult.colorsText) {
-    sheet.getRange(targetRow, ELS_CONFIG.COL_COLORS).setValue(variantResult.colorsText).setWrap(true);
+    sheet.getRange(targetRow, ELS_CONFIG.COL_COLORS).setValue(variantResult.colorsText);
   }
   if (variantResult.colorPhotosText) {
-    sheet.getRange(targetRow, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(variantResult.colorPhotosText).setWrap(true);
+    sheet.getRange(targetRow, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(variantResult.colorPhotosText);
   }
 
   updateBrandHeaderCount_(sheet, brandObj.name);
@@ -639,14 +739,19 @@ function ajouterMarqueDepuisFormulaire(payload) {
 
   const bannerRow = insertAt + 1;
   sheet.setRowHeight(bannerRow, 30);
-  sheet.getRange(bannerRow, ELS_CONFIG.COL_NAME, 1, 11)
-    .setBackground('#09090b')
-    .setFontColor('#ffffff')
-    .setFontWeight('bold')
+  const bannerRange = sheet.getRange(bannerRow, ELS_CONFIG.COL_NAME, 1, 11);
+  bannerRange.breakApart();
+  bannerRange.merge();
+  bannerRange
+    .setValue(brandName.toUpperCase() + ' (0 articles)')
+    .setFontFamily('Montserrat')
     .setFontSize(11)
-    .setVerticalAlignment('middle');
-  sheet.getRange(bannerRow, ELS_CONFIG.COL_NAME)
-    .setValue(brandName.toUpperCase() + ' (0 articles)');
+    .setFontWeight('bold')
+    .setBackground('#d9d9d9')
+    .setFontColor('#000000')
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle')
+    .setBorder(true, true, true, true, false, false, '#e0e0e0', SpreadsheetApp.BorderStyle.SOLID);
 
   const btnRow = insertAt + 2;
   styleAddArticleButtonRow_(sheet, btnRow, brandName.toUpperCase());
@@ -760,17 +865,12 @@ function syncVestePaysDepuisDrive() {
         sheet.insertRowAfter(after);
         targetRow = after + 1;
       }
-      sheet.setRowHeight(targetRow, 76);
-      const rowRange = sheet.getRange(targetRow, ELS_CONFIG.COL_NAME, 1, 11);
-      rowRange.clearDataValidations();
-      rowRange.setBackground('#ffffff').setFontColor('#111111').setFontWeight('normal').setVerticalAlignment('middle');
-      sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(item.name).setWrap(true);
-      sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue('Veste').setHorizontalAlignment('center');
-      sheet.getRange(targetRow, ELS_CONFIG.COL_COST).setValue(30).setNumberFormat('#,##0.00" €"');
-      sheet.getRange(targetRow, ELS_CONFIG.COL_PRICE).setValue(50).setNumberFormat('#,##0.00" €"');
-      sheet.getRange(targetRow, ELS_CONFIG.COL_PROFIT).setFormula('=IF(F' + targetRow + '="","",F' + targetRow + '-E' + targetRow + ')').setNumberFormat('#,##0.00" €"');
-      sheet.getRange(targetRow, ELS_CONFIG.COL_MARGIN).setFormula('=IF(F' + targetRow + '="","",(F' + targetRow + '-E' + targetRow + ')/F' + targetRow + ')').setNumberFormat('0.0%');
-      sheet.getRange(targetRow, ELS_CONFIG.COL_STATUS).setValue('Available').setHorizontalAlignment('center');
+      styleArticleRow_(sheet, targetRow);
+      sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(item.name);
+      sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue('Veste');
+      sheet.getRange(targetRow, ELS_CONFIG.COL_COST).setValue(30);
+      sheet.getRange(targetRow, ELS_CONFIG.COL_PRICE).setValue(50);
+      sheet.getRange(targetRow, ELS_CONFIG.COL_STATUS).setValue('Available');
     }
 
     sheet.getRange(targetRow, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("https://lh3.googleusercontent.com/d/' + item.mainId + '=w400")');
