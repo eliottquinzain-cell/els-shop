@@ -74,9 +74,40 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Opening Splash & Smooth Page Reveal */
+        @keyframes splashLogoIn {
+            0% { opacity: 0; transform: translateY(14px) scale(0.96); letter-spacing: 0.22em; }
+            100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.06em; }
+        }
+        @keyframes splashBar {
+            0% { transform: scaleX(0); opacity: 0.4; }
+            100% { transform: scaleX(1); opacity: 1; }
+        }
+        @keyframes fadeUpIn {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-splash-logo { animation: splashLogoIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .animate-splash-bar { animation: splashBar 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards; transform-origin: left; }
+        .animate-fade-up { animation: fadeUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        #elsSplash.splash-hide { opacity: 0; pointer-events: none; transition: opacity 0.45s ease; }
     </style>
 </head>
 <body class="selection:bg-white selection:text-black min-h-screen flex flex-col justify-between text-[13px]">
+
+    <!-- ============================================================== -->
+    <!-- 0. OPENING SPLASH ANIMATION (SMOOTH & NON-BLOCKING)            -->
+    <!-- ============================================================== -->
+    <div id="elsSplash" class="fixed inset-0 z-[100] bg-[#050507] flex flex-col items-center justify-center gap-4">
+        <div class="animate-splash-logo font-display font-bold text-3xl sm:text-5xl text-white uppercase">
+            ELS<span class="text-zinc-500">.</span>SHOP
+        </div>
+        <div class="w-36 h-[2px] bg-white/10 rounded-full overflow-hidden">
+            <div class="animate-splash-bar w-full h-full bg-gradient-to-r from-zinc-400 via-white to-emerald-400"></div>
+        </div>
+        <div class="text-[10px] font-medium tracking-[0.25em] uppercase text-zinc-500">Collection 2026</div>
+    </div>
 
     <!-- ============================================================== -->
     <!-- 1. TOP ANNOUNCEMENT BAR (LIGHT & MOBILE-FRIENDLY)              -->
@@ -89,47 +120,49 @@
     </div>
 
     <!-- ============================================================== -->
-    <!-- 2. MODERN MINIMALIST NAVBAR                                    -->
+    <!-- 2. MODERN MINIMALIST NAVBAR (ACCUEIL / BOUTIQUE / PANIER)      -->
     <!-- ============================================================== -->
     <header class="bg-[#08080a]/85 backdrop-blur-xl border-b border-white/[0.07] sticky top-0 z-40">
-        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
             
             <!-- Left: Brand Wordmark -->
-            <a href="/" class="flex items-center gap-1 group shrink-0">
-                <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-white group-hover:opacity-80 transition">
+            <button type="button" onclick="navigateTo('home')" class="flex items-center gap-1 group shrink-0 cursor-pointer">
+                <span class="font-display font-bold text-lg sm:text-2xl tracking-tight text-white group-hover:opacity-80 transition">
                     ELS<span class="text-zinc-500">.</span>SHOP
                 </span>
-            </a>
+            </button>
 
-            <!-- Center: Clean Desktop Nav -->
-            <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-400">
-                <a href="#catalogue" onclick="setCategory('all')" class="hover:text-white transition">Tout voir</a>
-                <a href="#catalogue" onclick="setCategory('vestes')" class="hover:text-white transition">Vestes</a>
-                <a href="#catalogue" onclick="setCategory('sweats')" class="hover:text-white transition">Sweats</a>
-                <a href="#catalogue" onclick="setCategory('chaussures')" class="hover:text-white transition">Chaussures</a>
-                <a href="#catalogue" onclick="setCategory('accessoires')" class="hover:text-white transition">Accessoires</a>
+            <!-- Center: Main Page Switcher (Visible Mobile + Desktop) -->
+            <nav class="flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] p-1 rounded-full text-xs font-medium">
+                <button type="button" onclick="navigateTo('home')" id="navHomeBtn" class="px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-black font-semibold transition cursor-pointer">
+                    Accueil
+                </button>
+                <button type="button" onclick="navigateTo('shop')" id="navShopBtn" class="px-3.5 sm:px-4 py-1.5 rounded-full text-zinc-300 hover:text-white transition cursor-pointer">
+                    Boutique
+                </button>
             </nav>
 
             <!-- Right: Search (desktop) & Cart Pill -->
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <div class="relative hidden sm:flex items-center">
+                <div class="relative hidden md:flex items-center">
                     <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 pointer-events-none"></i>
                     <input 
                         type="text" 
                         id="searchInput" 
                         placeholder="Rechercher..." 
                         oninput="handleSearch(this.value)"
+                        onfocus="if(currentPage==='home') navigateTo('shop')"
                         class="bg-white/[0.04] border border-white/[0.08] hover:border-white/20 focus:border-white/40 rounded-full py-1.5 pl-8 pr-3.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition w-44 lg:w-52"
                     >
                 </div>
 
                 <button 
                     onclick="openCart()" 
-                    class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white text-black hover:bg-zinc-200 transition flex items-center gap-2 cursor-pointer text-xs font-semibold shadow-sm"
+                    class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white text-black hover:bg-zinc-200 transition flex items-center gap-1.5 sm:gap-2 cursor-pointer text-xs font-semibold shadow-sm"
                 >
                     <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                    <span>Panier</span>
-                    <span id="cartCountBadge" class="font-mono text-[11px] text-zinc-600">(0)</span>
+                    <span class="hidden sm:inline">Panier</span>
+                    <span id="cartCountBadge" class="font-mono text-[11px] text-zinc-700">(0)</span>
                 </button>
             </div>
 
@@ -137,43 +170,96 @@
     </header>
 
     <!-- ============================================================== -->
-    <!-- 3. COMPACT MODERN HERO (PRODUCTS VISIBLE RIGHT AWAY ON MOBILE) -->
+    <!-- 3. PAGE D'ACCUEIL DÉDIÉE (HERO + OFFRES & LOTS + APERÇU)       -->
     <!-- ============================================================== -->
-    <section class="border-b border-white/[0.06] bg-gradient-to-b from-[#0d0d12] to-[#08080a] py-6 sm:py-10">
-        <div class="max-w-[1380px] mx-auto px-4 sm:px-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div class="space-y-2 max-w-xl">
-                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-medium text-zinc-300">
-                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
+    <div id="homeView" class="flex-1 w-full">
+
+        <!-- Hero Accueil -->
+        <section class="relative overflow-hidden border-b border-white/[0.06] bg-gradient-to-b from-[#111118] via-[#0a0a0e] to-[#08080a] py-12 sm:py-20">
+            <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[260px] bg-emerald-500/10 blur-[110px] rounded-full"></div>
+            <div class="max-w-[1380px] mx-auto px-4 sm:px-6 relative z-10">
+                <div class="max-w-2xl space-y-5 animate-fade-up">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.1] text-[11px] font-medium text-zinc-200">
+                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
                         <span>Collection 2026 • Qualité 1:1 Miroir</span>
                     </div>
-                    <h1 class="font-display font-semibold text-2xl sm:text-4xl text-white tracking-tight leading-tight">
-                        Sélection Streetwear &amp; Pièces de Marque
+                    <h1 class="font-display font-bold text-3xl sm:text-5xl md:text-6xl text-white tracking-tight leading-[1.08]">
+                        Streetwear &amp; Pièces de Marque, <span class="text-zinc-400">au meilleur prix.</span>
                     </h1>
-                    <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                        Finitions fidèles, contrôle qualité avant envoi et paiement 100 % sécurisé Stripe.
+                    <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+                        Découvre nos offres exclusives, nos lots à prix réduit et nos pièces sélectionnées avec contrôle qualité avant chaque envoi.
                     </p>
-                </div>
-
-                <!-- Quick Brand Pills (Populated dynamically from priced Sheet brands) -->
-                <div id="heroQuickBrands" class="flex flex-wrap items-center gap-2 text-xs font-medium">
-                    <button onclick="setCategory('all'); setBrand('all');" class="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition">
-                        Tout voir
-                    </button>
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button type="button" onclick="navigateTo('shop')" class="px-6 py-3 rounded-full bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer shadow-lg">
+                            <span>Découvrir la Boutique</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <a href="#homeOffersSection" class="px-5 py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white text-xs sm:text-sm font-medium transition">
+                            Voir les Offres &amp; Lots
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <!-- Section Offres & Lots du moment (pilotée par l'Admin HQ) -->
+        <section id="homeOffersSection" class="max-w-[1380px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
+            <div class="flex items-end justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">Offres &amp; Packs</div>
+                    <h2 class="font-display font-semibold text-2xl sm:text-3xl text-white tracking-tight">Offres du moment</h2>
+                </div>
+                <button type="button" onclick="navigateTo('shop')" class="text-xs font-medium text-zinc-400 hover:text-white transition cursor-pointer">
+                    Tous les produits →
+                </button>
+            </div>
+
+            <div id="homeOffersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically from /api/products offers -->
+            </div>
+        </section>
+
+        <!-- Aperçu Sélection du moment -->
+        <section class="max-w-[1380px] mx-auto px-4 sm:px-6 pb-12 space-y-6">
+            <div class="flex items-end justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Nouveautés</div>
+                    <h2 class="font-display font-semibold text-2xl sm:text-3xl text-white tracking-tight">Pièces en vedette</h2>
+                </div>
+                <button type="button" onclick="navigateTo('shop')" class="px-4 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-white transition cursor-pointer">
+                    Voir toute la boutique →
+                </button>
+            </div>
+
+            <div id="homeFeaturedGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-6">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+    </div>
 
     <!-- ============================================================== -->
-    <!-- 4. CLEAN FULL-WIDTH CATALOGUE (MOBILE-FIRST)                   -->
+    <!-- 4. PAGE BOUTIQUE / PRODUITS (SEPARÉE DE L'ACCUEIL)             -->
     <!-- ============================================================== -->
-    <main id="catalogue" class="max-w-[1380px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-5">
+    <main id="catalogue" class="hidden max-w-[1380px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-5">
+
+        <!-- Header Boutique + Quick Brand Pills -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-white/[0.06]">
+            <div class="space-y-1">
+                <h1 class="font-display font-semibold text-2xl sm:text-3xl text-white tracking-tight">Boutique</h1>
+                <p class="text-xs text-zinc-400">Clique sur un article pour choisir ta couleur et ta taille.</p>
+            </div>
+            <div id="heroQuickBrands" class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+                <button onclick="setCategory('all'); setBrand('all');" class="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition cursor-pointer">
+                    Tout voir
+                </button>
+            </div>
+        </div>
 
         <!-- Mobile Search + Category Pills + Controls -->
         <div class="space-y-3">
             <!-- Mobile Search Bar -->
-            <div class="relative sm:hidden">
+            <div class="relative md:hidden">
                 <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input 
                     type="text" 
@@ -195,7 +281,7 @@
                     <button onclick="setCategory('accessoires')" data-cat="accessoires" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Accessoires</button>
                 </div>
 
-                <!-- Right Controls: Filter drawer toggle, Sort, Grid switcher -->
+                <!-- Right Controls: Filter drawer toggle, CUSTOM STYLED Sort Dropdown, Grid switcher -->
                 <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
                     <div class="flex items-center gap-2">
                         <button onclick="toggleMobileFilters()" id="mobileFiltersToggleBtn" class="py-1.5 px-3 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
@@ -203,16 +289,37 @@
                             <span id="mobileFiltersBtnText">Filtres</span>
                         </button>
 
-                        <select 
-                            id="sortSelect" 
-                            onchange="handleSort(this.value)"
-                            class="bg-white/[0.04] border border-white/[0.08] hover:border-white/20 rounded-full text-zinc-200 text-xs py-1.5 px-3 focus:outline-none transition cursor-pointer font-medium"
-                        >
-                            <option value="featured" class="bg-zinc-950">Vedettes</option>
-                            <option value="price-asc" class="bg-zinc-950">Prix croissant</option>
-                            <option value="price-desc" class="bg-zinc-950">Prix décroissant</option>
-                            <option value="brand" class="bg-zinc-950">Marque (A-Z)</option>
-                        </select>
+                        <!-- Custom Modern Sort Dropdown -->
+                        <div class="relative" id="sortDropdownWrap">
+                            <button 
+                                type="button" 
+                                id="sortDropdownBtn"
+                                onclick="toggleSortDropdown(event)"
+                                class="py-1.5 px-3.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-zinc-100 text-xs font-medium flex items-center gap-2 transition cursor-pointer"
+                            >
+                                <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+                                <span id="sortCurrentLabel">En vedette</span>
+                                <i data-lucide="chevron-down" id="sortChevron" class="w-3.5 h-3.5 text-zinc-400 transition-transform duration-200"></i>
+                            </button>
+                            <div id="sortDropdownMenu" class="hidden absolute right-0 sm:right-0 left-0 sm:left-auto mt-2 w-52 rounded-2xl bg-[#121218]/95 backdrop-blur-xl border border-white/[0.12] shadow-2xl p-1.5 z-30 space-y-0.5">
+                                <button type="button" onclick="selectSortOption('featured', 'En vedette')" data-sort="featured" class="sort-opt-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-white text-black flex items-center justify-between transition cursor-pointer">
+                                    <span>En vedette</span>
+                                    <span class="sort-check text-[11px]">✓</span>
+                                </button>
+                                <button type="button" onclick="selectSortOption('price-asc', 'Prix croissant')" data-sort="price-asc" class="sort-opt-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.07] hover:text-white flex items-center justify-between transition cursor-pointer">
+                                    <span>Prix croissant</span>
+                                    <span class="sort-check text-[11px] opacity-0">✓</span>
+                                </button>
+                                <button type="button" onclick="selectSortOption('price-desc', 'Prix décroissant')" data-sort="price-desc" class="sort-opt-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.07] hover:text-white flex items-center justify-between transition cursor-pointer">
+                                    <span>Prix décroissant</span>
+                                    <span class="sort-check text-[11px] opacity-0">✓</span>
+                                </button>
+                                <button type="button" onclick="selectSortOption('brand', 'Marque (A-Z)')" data-sort="brand" class="sort-opt-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.07] hover:text-white flex items-center justify-between transition cursor-pointer">
+                                    <span>Marque (A-Z)</span>
+                                    <span class="sort-check text-[11px] opacity-0">✓</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Mobile 1/2 col switcher -->
@@ -628,13 +735,16 @@
     <!-- ============================================================== -->
     <script>
         let PRODUCTS = [];
+        let ACTIVE_OFFERS = [];
         let cart = JSON.parse(localStorage.getItem('els_cart') || '[]');
         let activeCategory = 'all';
         let activeBrand = 'all';
         let searchQuery = '';
         let currentSort = 'featured';
+        let currentPage = 'home'; // 'home' | 'shop'
         let appliedPromo = null;
-        let gridCols = 4; // Default 4 columns like SSENSE
+        let appliedPromoObj = null;
+        let gridCols = 4;
 
         let selectedColorModal = null;
         let selectedSizeModal = null;
@@ -645,15 +755,193 @@
             if (window.lucide) lucide.createIcons();
         }
 
+        // Fermeture fluide de l'animation d'ouverture
+        function dismissSplash() {
+            const splash = document.getElementById('elsSplash');
+            if (!splash) return;
+            setTimeout(() => {
+                splash.classList.add('splash-hide');
+                setTimeout(() => splash.remove(), 500);
+            }, 800);
+        }
+
+        // Navigation entre Accueil et Boutique
+        function navigateTo(page) {
+            currentPage = page === 'shop' ? 'shop' : 'home';
+            const homeView = document.getElementById('homeView');
+            const shopView = document.getElementById('catalogue');
+            const navHome = document.getElementById('navHomeBtn');
+            const navShop = document.getElementById('navShopBtn');
+
+            if (homeView) homeView.classList.toggle('hidden', currentPage !== 'home');
+            if (shopView) shopView.classList.toggle('hidden', currentPage !== 'shop');
+
+            if (navHome && navShop) {
+                if (currentPage === 'home') {
+                    navHome.className = 'px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-black font-semibold transition cursor-pointer';
+                    navShop.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-zinc-300 hover:text-white transition cursor-pointer';
+                } else {
+                    navShop.className = 'px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-black font-semibold transition cursor-pointer';
+                    navHome.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-zinc-300 hover:text-white transition cursor-pointer';
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            initIcons();
+        }
+
+        // Custom Sort Dropdown
+        function toggleSortDropdown(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('sortDropdownMenu');
+            const chev = document.getElementById('sortChevron');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            if (chev) chev.style.transform = willOpen ? 'rotate(180deg)' : '';
+        }
+
+        function selectSortOption(val, label) {
+            currentSort = val;
+            const lbl = document.getElementById('sortCurrentLabel');
+            if (lbl) lbl.innerText = label;
+            document.querySelectorAll('.sort-opt-btn').forEach(btn => {
+                const isActive = btn.dataset.sort === val;
+                btn.className = isActive
+                    ? 'sort-opt-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold bg-white text-black flex items-center justify-between transition cursor-pointer'
+                    : 'sort-opt-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-white/[0.07] hover:text-white flex items-center justify-between transition cursor-pointer';
+                const chk = btn.querySelector('.sort-check');
+                if (chk) chk.style.opacity = isActive ? '1' : '0';
+            });
+            document.getElementById('sortDropdownMenu')?.classList.add('hidden');
+            const chev = document.getElementById('sortChevron');
+            if (chev) chev.style.transform = '';
+            renderProducts();
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('sortDropdownWrap');
+            if (wrap && !wrap.contains(e.target)) {
+                document.getElementById('sortDropdownMenu')?.classList.add('hidden');
+                const chev = document.getElementById('sortChevron');
+                if (chev) chev.style.transform = '';
+            }
+        });
+
+        function formatOfferCountdown(expiresAt) {
+            if (!expiresAt) return '';
+            let target = Date.parse(expiresAt);
+            if (!Number.isFinite(target)) return '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(String(expiresAt).trim())) {
+                target += 24 * 60 * 60 * 1000 - 1000;
+            }
+            const diff = target - Date.now();
+            if (diff <= 0) return 'Expirée';
+            const days = Math.floor(diff / (24 * 3600 * 1000));
+            const hrs = Math.floor((diff % (24 * 3600 * 1000)) / (3600 * 1000));
+            if (days > 0) return `Encore ${days}j ${hrs}h`;
+            const mins = Math.floor((diff % (3600 * 1000)) / 60000);
+            return `Plus que ${hrs}h ${mins}m`;
+        }
+
+        function renderHomeOffers() {
+            const grid = document.getElementById('homeOffersGrid');
+            if (!grid) return;
+
+            const accentStyles = {
+                emerald: { border: 'border-emerald-500/30', bg: 'from-emerald-500/15 via-[#101015] to-[#0b0b0f]', badge: 'bg-emerald-400 text-black' },
+                amber:   { border: 'border-amber-400/35',   bg: 'from-amber-400/15 via-[#101015] to-[#0b0b0f]',   badge: 'bg-amber-400 text-black' },
+                violet:  { border: 'border-violet-400/35',  bg: 'from-violet-500/15 via-[#101015] to-[#0b0b0f]',  badge: 'bg-violet-400 text-black' },
+                rose:    { border: 'border-rose-400/35',    bg: 'from-rose-500/15 via-[#101015] to-[#0b0b0f]',    badge: 'bg-rose-400 text-black' }
+            };
+
+            const cards = [];
+            (ACTIVE_OFFERS || []).forEach(o => {
+                const st = accentStyles[o.accent] || accentStyles.emerald;
+                const countdown = formatOfferCountdown(o.expiresAt);
+                const valTxt = o.discountType === 'fixed' ? `-${o.discountValue} €` : `-${o.discountValue}%`;
+                cards.push(`
+                    <div class="relative overflow-hidden rounded-2xl border ${st.border} bg-gradient-to-br ${st.bg} p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-white/30 transition">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-full ${st.badge} text-[11px] font-bold tracking-wide">${o.badge || valTxt}</span>
+                                ${countdown ? `<span class="text-[11px] font-mono text-zinc-300 bg-black/50 border border-white/10 px-2.5 py-0.5 rounded-full">⏳ ${countdown}</span>` : `<span class="text-[11px] text-zinc-400">Automatique au panier</span>`}
+                            </div>
+                            <h3 class="font-display font-semibold text-lg sm:text-xl text-white leading-snug">${o.title}</h3>
+                            ${o.subtitle ? `<p class="text-xs text-zinc-400 leading-relaxed">${o.subtitle}</p>` : ''}
+                        </div>
+                        <button type="button" onclick="navigateTo('shop')" class="w-full py-2.5 px-4 rounded-full bg-white hover:bg-zinc-200 text-black text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <span>Profiter de l'offre</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `);
+            });
+
+            // Carte permanente Livraison offerte + Sans taxes (toujours visible sur l'Accueil)
+            cards.push(`
+                <div class="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-white/[0.06] via-[#101015] to-[#0b0b0f] p-5 sm:p-6 flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-white text-black text-[11px] font-bold">LIVRAISON OFFERTE</span>
+                            <span class="text-[11px] text-emerald-400 font-medium">Sans taxes</span>
+                        </div>
+                        <h3 class="font-display font-semibold text-lg sm:text-xl text-white leading-snug">Offerte dès 100 € ou 10 articles</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">Sinon seulement 5 € de livraison. Période actuelle sans frais de douane ni taxes supplémentaires.</p>
+                    </div>
+                    <button type="button" onclick="navigateTo('shop')" class="w-full py-2.5 px-4 rounded-full bg-white/[0.08] hover:bg-white hover:text-black text-white border border-white/15 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <span>Explorer le catalogue</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `);
+
+            grid.innerHTML = cards.join('');
+            initIcons();
+        }
+
+        function renderHomeFeatured() {
+            const grid = document.getElementById('homeFeaturedGrid');
+            if (!grid) return;
+            const featured = PRODUCTS.slice(0, 4);
+            grid.innerHTML = featured.map(p => {
+                const pColors = Array.isArray(p.colors) && p.colors.length > 0 ? p.colors : [];
+                const pImages = Array.isArray(p.images) && p.images.filter(Boolean).length > 0 ? p.images.filter(Boolean) : [p.image];
+                const mainImg = pImages[0] || p.image;
+                const crop = p.imageCrop || null;
+                const cropFitClass = crop && crop.fit === 'cover' ? 'object-cover' : 'object-contain';
+                const cropStyle = crop
+                    ? `image-rendering: -webkit-optimize-contrast; transform: translate(${Number(crop.x) || 0}%, ${Number(crop.y) || 0}%) scale(${Number(crop.zoom) || 1});`
+                    : 'image-rendering: -webkit-optimize-contrast;';
+                return `
+                <div class="group flex flex-col justify-between cursor-pointer" onclick="openQuickView('${p.id}')">
+                    <div class="relative bg-[#050507] aspect-[4/5] rounded-2xl overflow-hidden mb-2.5 border border-white/[0.07] group-hover:border-white/25 transition duration-300 flex items-center justify-center">
+                        <img src="${mainImg}" alt="${p.name}" loading="lazy" class="w-full h-full ${cropFitClass} ${crop ? '' : 'group-hover:scale-[1.03]'} transition-transform duration-500 ease-out" style="${cropStyle}">
+                    </div>
+                    <div class="px-0.5 space-y-1">
+                        <div class="text-[11px] font-medium text-zinc-500 truncate">${p.brand}</div>
+                        <div class="font-display text-sm font-medium text-white truncate">${p.name}</div>
+                        <div class="flex items-center justify-between pt-0.5">
+                            <div class="flex items-center gap-1">
+                                ${pColors.slice(0, 4).map(c => `<span class="w-2.5 h-2.5 rounded-full ring-1 ring-white/15 ${getColorDotClass(c)}"></span>`).join('')}
+                            </div>
+                            <div class="font-display text-sm font-semibold text-white">${p.price} €</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
         function getColorDotClass(name) {
             const n = (name || '').toLowerCase();
-            if (n.includes('noir') || n.includes('black')) return 'bg-zinc-700 border border-zinc-500';
+            if (n.includes('noir') || n.includes('black')) return 'bg-zinc-800 border border-zinc-500';
             if (n.includes('blanc') || n.includes('white') || n.includes('sail')) return 'bg-white border border-zinc-400';
             if (n.includes('gris') || n.includes('grey') || n.includes('graphite')) return 'bg-zinc-400';
-            if (n.includes('bleu') || n.includes('blue') || n.includes('marine') || n.includes('navy')) return 'bg-sky-500';
-            if (n.includes('kaki') || n.includes('vert') || n.includes('green') || n.includes('olive')) return 'bg-emerald-600';
+            if (n.includes('bleu fonc') || n.includes('marine') || n.includes('navy')) return 'bg-blue-900 border border-blue-400/50';
+            if (n.includes('bleu') || n.includes('blue')) return 'bg-sky-500';
+            if (n.includes('kaki') || n.includes('vert') || n.includes('green') || n.includes('olive')) return 'bg-emerald-500';
             if (n.includes('beige') || n.includes('crème') || n.includes('cream')) return 'bg-amber-200';
-            if (n.includes('rouge') || n.includes('red') || n.includes('bordeaux')) return 'bg-rose-500';
+            if (n.includes('rose') || n.includes('pink')) return 'bg-pink-400';
+            if (n.includes('rouge') || n.includes('red') || n.includes('bordeaux')) return 'bg-rose-600';
             if (n.includes('jaune') || n.includes('yellow')) return 'bg-yellow-400';
             if (n.includes('orange')) return 'bg-orange-500';
             return 'bg-white';
@@ -665,15 +953,22 @@
                 const data = await res.json();
                 if (data.success && Array.isArray(data.products)) {
                     PRODUCTS = data.products.filter(p => Number(p.price) > 0);
+                    ACTIVE_OFFERS = Array.isArray(data.offers) ? data.offers : [];
                 } else {
                     PRODUCTS = [];
+                    ACTIVE_OFFERS = [];
                 }
             } catch (err) {
                 console.warn('API fetch error, using fallback:', err);
                 PRODUCTS = [];
+                ACTIVE_OFFERS = [];
             }
             updateBrandSidebar();
+            renderHomeOffers();
+            renderHomeFeatured();
             renderProducts();
+            updateCartUI();
+            dismissSplash();
         }
 
         // Populate Left Sidebar Brands (SSENSE A-Z Designers List)
@@ -992,12 +1287,30 @@
         let currentModalGallery = [];
         let currentModalPhotoIdx = 0;
         let modalTouchStartX = 0;
+        let modalTouchStartY = 0;
 
-        function selectModalPhoto(idx) {
+        function syncColorButtonFromPhoto(imgUrl) {
+            const p = PRODUCTS.find(it => it.id === currentQuickViewProductId);
+            if (!p || !p.colorImages || !imgUrl) return;
+            const matchedColor = Object.keys(p.colorImages).find(c => p.colorImages[c] === imgUrl);
+            if (!matchedColor) return;
+            selectedColorModal = matchedColor;
+            const lbl = document.getElementById('modalSelectedColorText');
+            if (lbl) lbl.innerText = matchedColor;
+            document.querySelectorAll('.modal-col-btn').forEach(b => {
+                const isMatch = (b.dataset.color || '').toLowerCase() === matchedColor.toLowerCase();
+                b.className = isMatch
+                    ? 'modal-col-btn px-3.5 py-2 rounded-full border border-white bg-white text-black text-xs font-semibold transition flex items-center gap-2 cursor-pointer'
+                    : 'modal-col-btn px-3.5 py-2 rounded-full border border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/30 text-xs font-medium transition flex items-center gap-2 cursor-pointer';
+            });
+        }
+
+        function selectModalPhoto(idx, skipColorSync = false) {
             if (!currentModalGallery || currentModalGallery.length === 0) return;
             currentModalPhotoIdx = (idx + currentModalGallery.length) % currentModalGallery.length;
+            const currentUrl = currentModalGallery[currentModalPhotoIdx];
             const mainImg = document.getElementById('modalMainImg');
-            if (mainImg) mainImg.src = currentModalGallery[currentModalPhotoIdx];
+            if (mainImg) mainImg.src = currentUrl;
             const counter = document.getElementById('modalPhotoCounter');
             if (counter) counter.innerText = `${currentModalPhotoIdx + 1} / ${currentModalGallery.length}`;
             document.querySelectorAll('.modal-thumb-btn').forEach((btn, i) => {
@@ -1007,6 +1320,9 @@
                     btn.className = 'modal-thumb-btn w-14 h-16 rounded-xl border border-white/10 opacity-60 hover:opacity-100 overflow-hidden bg-[#050507] shrink-0 transition cursor-pointer';
                 }
             });
+            if (!skipColorSync) {
+                syncColorButtonFromPhoto(currentUrl);
+            }
         }
 
         function stepModalPhoto(delta) {
@@ -1016,6 +1332,18 @@
         function handleModalTouchStart(e) {
             if (e.touches && e.touches.length > 0) {
                 modalTouchStartX = e.touches[0].clientX;
+                modalTouchStartY = e.touches[0].clientY;
+            }
+        }
+
+        function handleModalTouchMove(e) {
+            if (!currentModalGallery || currentModalGallery.length <= 1) return;
+            if (e.touches && e.touches.length > 0) {
+                const dx = Math.abs(e.touches[0].clientX - modalTouchStartX);
+                const dy = Math.abs(e.touches[0].clientY - modalTouchStartY);
+                if (dx > dy && dx > 8) {
+                    e.preventDefault();
+                }
             }
         }
 
@@ -1023,7 +1351,8 @@
             if (!currentModalGallery || currentModalGallery.length <= 1) return;
             if (e.changedTouches && e.changedTouches.length > 0) {
                 const diffX = e.changedTouches[0].clientX - modalTouchStartX;
-                if (Math.abs(diffX) > 40) {
+                const diffY = e.changedTouches[0].clientY - modalTouchStartY;
+                if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY)) {
                     stepModalPhoto(diffX < 0 ? 1 : -1);
                 }
             }
@@ -1033,6 +1362,7 @@
             const p = PRODUCTS.find(it => it.id === id);
             if (!p) return;
 
+            document.body.style.overflow = 'hidden';
             currentQuickViewProductId = id;
             const colors = Array.isArray(p.colors) && p.colors.length > 0 ? p.colors : (p.color ? [p.color] : ['Unique']);
             selectedColorModal = colors[0];
@@ -1059,8 +1389,9 @@
                     <!-- Left: Multi-Photo Studio Gallery -->
                     <div class="space-y-3">
                         <div 
-                            class="relative bg-[#050507] border border-white/[0.08] rounded-2xl aspect-[4/5] overflow-hidden max-h-[60vh] sm:max-h-[72vh] select-none flex items-center justify-center"
+                            class="relative bg-[#050507] border border-white/[0.08] rounded-2xl aspect-[4/5] overflow-hidden max-h-[60vh] sm:max-h-[72vh] select-none flex items-center justify-center touch-pan-y overscroll-contain"
                             ontouchstart="handleModalTouchStart(event)"
+                            ontouchmove="handleModalTouchMove(event)"
                             ontouchend="handleModalTouchEnd(event)"
                         >
                             <img id="modalMainImg" src="${currentModalGallery[0]}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full ${modalCropFit} transition-all duration-200 contrast-[1.03] saturate-[1.04]" style="${modalCropStyle}">
@@ -1291,7 +1622,7 @@
                 if (colorImgUrl) {
                     const idx = currentModalGallery.indexOf(colorImgUrl);
                     if (idx !== -1) {
-                        selectModalPhoto(idx);
+                        selectModalPhoto(idx, true);
                     } else {
                         const mainImg = document.getElementById('modalMainImg');
                         if (mainImg) mainImg.src = colorImgUrl;
@@ -1348,6 +1679,7 @@
         }
 
         function closeQuickView() {
+            document.body.style.overflow = '';
             document.getElementById('quickViewBackdrop').classList.add('hidden');
             document.getElementById('quickViewModal').classList.add('hidden');
         }
@@ -1451,13 +1783,35 @@
             `).join('');
 
             const subtotal = cart.reduce((acc, it) => acc + (it.price * it.quantity), 0);
-            let discount = 0;
-            if (appliedPromo === 'ELS10') {
-                discount = subtotal * 0.10;
-                document.getElementById('cartDiscountRow').classList.remove('hidden');
-                document.getElementById('cartDiscountAmount').innerText = `- ${(discount).toFixed(2)} €`;
+
+            // 1. Évaluation automatique de la meilleure offre / lot actif
+            const bestOffer = evaluateClientBestOffer(cart, subtotal);
+            const offerDiscount = bestOffer ? bestOffer.discountAmount : 0;
+            const afterOffer = Math.max(0, subtotal - offerDiscount);
+
+            // 2. Code promo validé via API
+            let promoDiscount = 0;
+            if (appliedPromo && appliedPromoObj) {
+                if (appliedPromoObj.combinable === false && offerDiscount > 0) {
+                    promoDiscount = 0;
+                } else if (appliedPromoObj.discountType === 'fixed') {
+                    promoDiscount = Math.min(afterOffer, Number(appliedPromoObj.discountValue) || 0);
+                } else {
+                    promoDiscount = Math.round(afterOffer * ((Number(appliedPromoObj.discountValue) || 0) / 100) * 100) / 100;
+                }
+            }
+
+            const discount = Math.min(subtotal, Math.round((offerDiscount + promoDiscount) * 100) / 100);
+            const discountRow = document.getElementById('cartDiscountRow');
+            if (discount > 0) {
+                const labels = [];
+                if (bestOffer && offerDiscount > 0) labels.push(bestOffer.offer.badge || bestOffer.offer.title);
+                if (appliedPromo && promoDiscount > 0) labels.push(`Code ${appliedPromo}`);
+                discountRow.classList.remove('hidden');
+                discountRow.firstElementChild.innerText = `Réduction (${labels.join(' + ')})`;
+                document.getElementById('cartDiscountAmount').innerText = `- ${discount.toFixed(2)} €`;
             } else {
-                document.getElementById('cartDiscountRow').classList.add('hidden');
+                discountRow.classList.add('hidden');
             }
 
             const discountedSubtotal = subtotal - discount;
@@ -1509,6 +1863,47 @@
             initIcons();
         }
 
+        function clientItemMatchesRule(item, ruleVal) {
+            const target = String(ruleVal || '').trim().toLowerCase();
+            if (!target || target === 'any' || target === 'all') return true;
+            const prod = PRODUCTS.find(p => p.id === item.id) || {};
+            const cat = String(prod.category || item.category || '').toLowerCase();
+            const sheetCat = String(prod.sheetCategory || '').toLowerCase();
+            const name = String(item.name || prod.name || '').toLowerCase();
+            if (target === 'doudoune' || target === 'doudounes') return /doudoune|parka/.test(sheetCat) || /doudoune|parka/.test(name);
+            if (target === 'veste' || target === 'vestes') return cat === 'vestes' || /veste|blouson|manteau/.test(sheetCat) || /veste/.test(name);
+            return cat === target || sheetCat.includes(target) || name.includes(target);
+        }
+
+        function evaluateClientBestOffer(items, subtotal) {
+            if (!Array.isArray(ACTIVE_OFFERS) || ACTIVE_OFFERS.length === 0 || !items.length || subtotal <= 0) return null;
+            const totalQty = items.reduce((s, it) => s + (Number(it.quantity) || 1), 0);
+            let best = null;
+            ACTIVE_OFFERS.forEach(o => {
+                if (!o || o.active === false) return;
+                let ok = false;
+                if (o.conditionType === 'min_items') ok = totalQty >= (Number(o.minItems) || 2);
+                else if (o.conditionType === 'min_amount') ok = subtotal >= (Number(o.minAmount) || 100);
+                else if (o.conditionType === 'bundle_categories') {
+                    const a = String(o.bundleCatA || '').toLowerCase();
+                    const b = String(o.bundleCatB || '').toLowerCase();
+                    if (a && b && a === b) {
+                        const qtyMatch = items.reduce((s, it) => s + (clientItemMatchesRule(it, a) ? (Number(it.quantity) || 1) : 0), 0);
+                        ok = qtyMatch >= 2;
+                    } else {
+                        ok = (!a || items.some(it => clientItemMatchesRule(it, a))) && (!b || items.some(it => clientItemMatchesRule(it, b))) && totalQty >= 2;
+                    }
+                } else ok = true;
+                if (!ok) return;
+                const val = Number(o.discountValue) || 0;
+                const disc = o.discountType === 'fixed' ? Math.min(subtotal, val) : Math.round(subtotal * (val / 100) * 100) / 100;
+                if (disc > 0 && (!best || disc > best.discountAmount)) {
+                    best = { offer: o, discountAmount: disc };
+                }
+            });
+            return best;
+        }
+
         function changeQty(idx, delta) {
             cart[idx].quantity += delta;
             if (cart[idx].quantity <= 0) cart.splice(idx, 1);
@@ -1531,15 +1926,43 @@
             document.getElementById('cartDrawer').classList.add('translate-x-full');
         }
 
-        function applyPromoCode() {
-            const code = (document.getElementById('cartPromoInput').value || '').trim().toUpperCase();
-            if (code === 'ELS10') {
-                appliedPromo = 'ELS10';
-                document.getElementById('promoSuccessNotice').classList.remove('hidden');
-                showToast('Code promo -10% appliqué');
-                updateCartUI();
-            } else {
-                alert('Code promo invalide. Utilisez ELS10');
+        async function applyPromoCode() {
+            const input = document.getElementById('cartPromoInput');
+            const code = (input?.value || '').trim().toUpperCase();
+            if (!code) return;
+            try {
+                const res = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'validate_promo',
+                        promoCode: code,
+                        items: cart.map(it => {
+                            const p = PRODUCTS.find(x => x.id === it.id) || {};
+                            return { ...it, category: p.category || '', sheetCategory: p.sheetCategory || '' };
+                        })
+                    })
+                });
+                const data = await res.json();
+                const notice = document.getElementById('promoSuccessNotice');
+                if (data.success && data.promo) {
+                    appliedPromo = data.promo.code;
+                    appliedPromoObj = data.promo;
+                    if (notice) {
+                        notice.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> Code ${data.promo.code} appliqué (${data.promo.label})`;
+                        notice.classList.remove('hidden');
+                    }
+                    showToast(`🎟️ Code ${data.promo.code} (${data.promo.label}) appliqué !`);
+                    updateCartUI();
+                } else {
+                    appliedPromo = null;
+                    appliedPromoObj = null;
+                    if (notice) notice.classList.add('hidden');
+                    showToast(data.error || 'Code promo invalide.');
+                    updateCartUI();
+                }
+            } catch (err) {
+                showToast('Impossible de vérifier le code promo.');
             }
         }
 
