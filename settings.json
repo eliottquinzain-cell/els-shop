@@ -14,7 +14,7 @@
   "customWebhookUrl": "",
   "autoSendTrackingWhatsApp": true,
   "autoSendTrackingSms": true,
-  "updatedAt": "2026-11-30T17:46:59.798Z",
+  "updatedAt": "2026-11-30T19:33:17.875Z",
   "updatedBy": "Ilies",
   "offers": [],
   "pushSubscriptions": [
@@ -43,5 +43,13 @@
         }
       }
     }
-  ]
+  ],
+  "imageCrops": {
+    "gs-veste-pays-veste-algerie": {
+      "zoom": 1.24,
+      "x": 0,
+      "y": 0,
+      "fit": "contain"
+    }
+  }
 }
