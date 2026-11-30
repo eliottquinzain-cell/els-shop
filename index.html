@@ -6,10 +6,10 @@
     <title>ELS.SHOP — Designers & Streetwear Qualité 1:1</title>
     <meta name="description" content="Plateforme éditoriale de streetwear haut de gamme. Canada Goose, Corteiz, Arc'teryx, Moncler, Stüssy, Jordan. Sélection curatée en Qualité 1:1 Miroir.">
 
-    <!-- Fonts: Inter (Body) & Space Grotesk (Editorial Headers) -->
+    <!-- Fonts: Plus Jakarta Sans (Body) & Outfit (Modern Display) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -23,20 +23,20 @@
                 extend: {
                     colors: {
                         ssense: {
-                            black: '#000000',
-                            bg: '#0a0a0d',
-                            card: '#111115',
-                            cardHover: '#16161b',
-                            border: '#1f1f26',
-                            borderLight: '#2e2e38',
-                            muted: '#8b8b94',
+                            black: '#050507',
+                            bg: '#08080a',
+                            card: '#101014',
+                            cardHover: '#15151b',
+                            border: 'rgba(255,255,255,0.08)',
+                            borderLight: 'rgba(255,255,255,0.16)',
+                            muted: '#8e8e98',
                             subtle: '#52525c',
                             accent: '#ffffff'
                         }
                     },
                     fontFamily: {
-                        sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                        display: ['"Space Grotesk"', 'sans-serif']
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        display: ['"Outfit"', '-apple-system', 'sans-serif']
                     }
                 }
             }
@@ -45,28 +45,27 @@
 
     <style>
         body {
-            background-color: #0a0a0d;
-            color: #ffffff;
-            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: #08080a;
+            color: #f4f4f5;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
         /* Minimalist scrollbars */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: #0a0a0d; }
-        ::-webkit-scrollbar-thumb { background: #22222a; border-radius: 2px; }
+        ::-webkit-scrollbar-track { background: #08080a; }
+        ::-webkit-scrollbar-thumb { background: #262630; border-radius: 99px; }
         ::-webkit-scrollbar-thumb:hover { background: #444452; }
 
-        /* SSENSE Typography details */
         .editorial-caps {
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
         }
         .ssense-brand-title {
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            font-weight: 700;
+            font-weight: 600;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -80,55 +79,57 @@
 <body class="selection:bg-white selection:text-black min-h-screen flex flex-col justify-between text-[13px]">
 
     <!-- ============================================================== -->
-    <!-- 1. TOP ANNOUNCEMENT TICKER (DISCREET SSENSE EDITORIAL NOTICE)  -->
+    <!-- 1. TOP ANNOUNCEMENT BAR (LIGHT & MOBILE-FRIENDLY)              -->
     <!-- ============================================================== -->
-    <div class="bg-black border-b border-ssense-border py-1.5 px-4 text-center text-[10px] tracking-widest font-semibold uppercase text-zinc-400">
-        LIVRAISON OFFERTE DÈS 100 € (OU 10 ARTICLES) • SINON 5 € • PÉRIODE SANS TAXES NI DOUANES • PAIEMENT SÉCURISÉ STRIPE
+    <div class="bg-[#050507] border-b border-white/[0.06] py-2 px-3 text-center text-[11px] font-medium text-zinc-400">
+        <span class="text-emerald-400 font-semibold">Livraison offerte dès 100 €</span>
+        <span class="mx-1.5 text-zinc-600">•</span>
+        <span>Sinon 5 €</span>
+        <span class="hidden sm:inline"><span class="mx-1.5 text-zinc-600">•</span>Période sans taxes ni douanes<span class="mx-1.5 text-zinc-600">•</span>Paiement Stripe</span>
     </div>
 
     <!-- ============================================================== -->
-    <!-- 2. SSENSE SIGNATURE NAVBAR                                      -->
+    <!-- 2. MODERN MINIMALIST NAVBAR                                    -->
     <!-- ============================================================== -->
-    <header class="bg-ssense-bg/95 backdrop-blur-md border-b border-ssense-border sticky top-0 z-40">
-        <div class="max-w-[1560px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-6">
+    <header class="bg-[#08080a]/85 backdrop-blur-xl border-b border-white/[0.07] sticky top-0 z-40">
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
             
-            <!-- Left: Departments / Sections -->
-            <nav class="hidden md:flex items-center gap-6 text-[11px] font-bold editorial-caps text-zinc-400">
+            <!-- Left: Brand Wordmark -->
+            <a href="/" class="flex items-center gap-1 group shrink-0">
+                <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-white group-hover:opacity-80 transition">
+                    ELS<span class="text-zinc-500">.</span>SHOP
+                </span>
+            </a>
+
+            <!-- Center: Clean Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-400">
                 <a href="#catalogue" onclick="setCategory('all')" class="hover:text-white transition">Tout voir</a>
-                <a href="#catalogue" onclick="setCategory('vestes')" class="hover:text-white transition">Vestes & Manteaux</a>
+                <a href="#catalogue" onclick="setCategory('vestes')" class="hover:text-white transition">Vestes</a>
                 <a href="#catalogue" onclick="setCategory('sweats')" class="hover:text-white transition">Sweats</a>
                 <a href="#catalogue" onclick="setCategory('chaussures')" class="hover:text-white transition">Chaussures</a>
                 <a href="#catalogue" onclick="setCategory('accessoires')" class="hover:text-white transition">Accessoires</a>
             </nav>
 
-            <!-- Center: Bold Stark SSENSE Wordmark -->
-            <a href="/" class="flex items-center group">
-                <span class="font-display font-black text-2xl tracking-tighter text-white uppercase group-hover:opacity-80 transition">
-                    ELS<span class="text-zinc-600">.</span>SHOP
-                </span>
-            </a>
-
-            <!-- Right: Search, Suivi, Cart -->
-            <div class="flex items-center gap-4 sm:gap-6 text-[11px] font-bold editorial-caps">
-                <!-- Search Button / Quick input -->
-                <div class="relative flex items-center">
-                    <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 pointer-events-none"></i>
+            <!-- Right: Search (desktop) & Cart Pill -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="relative hidden sm:flex items-center">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 pointer-events-none"></i>
                     <input 
                         type="text" 
                         id="searchInput" 
-                        placeholder="RECHERCHER..." 
+                        placeholder="Rechercher..." 
                         oninput="handleSearch(this.value)"
-                        class="bg-transparent border border-ssense-border hover:border-zinc-500 focus:border-white rounded-none py-1.5 pl-8 pr-3 text-[11px] text-white placeholder-zinc-500 focus:outline-none transition w-28 sm:w-44 uppercase font-medium"
+                        class="bg-white/[0.04] border border-white/[0.08] hover:border-white/20 focus:border-white/40 rounded-full py-1.5 pl-8 pr-3.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition w-44 lg:w-52"
                     >
                 </div>
 
-                <!-- Cart Button -->
                 <button 
                     onclick="openCart()" 
-                    class="hover:text-zinc-300 transition flex items-center gap-1.5 cursor-pointer text-white"
+                    class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white text-black hover:bg-zinc-200 transition flex items-center gap-2 cursor-pointer text-xs font-semibold shadow-sm"
                 >
-                    <span>PANIER</span>
-                    <span id="cartCountBadge" class="font-mono text-zinc-400">(0)</span>
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                    <span>Panier</span>
+                    <span id="cartCountBadge" class="font-mono text-[11px] text-zinc-600">(0)</span>
                 </button>
             </div>
 
@@ -136,286 +137,209 @@
     </header>
 
     <!-- ============================================================== -->
-    <!-- 3. EDITORIAL HERO (SSENSE MAGAZINE-STYLE "ABOVE THE FOLD")     -->
+    <!-- 3. COMPACT MODERN HERO (PRODUCTS VISIBLE RIGHT AWAY ON MOBILE) -->
     <!-- ============================================================== -->
-    <section class="border-b border-ssense-border bg-gradient-to-b from-black to-ssense-bg py-10 sm:py-16">
-        <div class="max-w-[1560px] mx-auto px-4 sm:px-8">
-            <div class="max-w-4xl space-y-4">
-                
-                <div class="text-[10px] tracking-widest font-black uppercase text-zinc-500 flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
-                    <span>AUTOMNE / HIVER 2026 — CURATION STREETWEAR</span>
+    <section class="border-b border-white/[0.06] bg-gradient-to-b from-[#0d0d12] to-[#08080a] py-6 sm:py-10">
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-2 max-w-xl">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-medium text-zinc-300">
+                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
+                        <span>Collection 2026 • Qualité 1:1 Miroir</span>
+                    </div>
+                    <h1 class="font-display font-semibold text-2xl sm:text-4xl text-white tracking-tight leading-tight">
+                        Sélection Streetwear &amp; Pièces de Marque
+                    </h1>
+                    <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                        Finitions fidèles, contrôle qualité avant envoi et paiement 100 % sécurisé Stripe.
+                    </p>
                 </div>
 
-                <h1 class="font-display font-black text-3xl sm:text-5xl md:text-6xl text-white tracking-tight leading-[1.05] uppercase">
-                    Sélection Éditoriale <br class="hidden sm:inline">Qualité 1:1 Miroir.
-                </h1>
-
-                <p class="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed font-normal">
-                    Une curation rigoureuse des pièces de marque les plus convoitées — Moncler, Canada Goose, Stone Island, Burberry, On Cloud, CP Company, Veste Pays. Confectionnées dans les matières d'origine, coupes fidèles, étiquettes et finitions 1:1 certifiées.
-                </p>
-
-                <!-- Quick Filters Bar (Populated dynamically from priced Sheet brands) -->
-                <div id="heroQuickBrands" class="pt-2 flex flex-wrap items-center gap-2 text-[10px] uppercase font-bold tracking-wider">
-                    <button onclick="setCategory('all'); setBrand('all');" class="px-3 py-1.5 border border-white bg-white text-black hover:bg-zinc-200 transition">
-                        Tous les articles
+                <!-- Quick Brand Pills (Populated dynamically from priced Sheet brands) -->
+                <div id="heroQuickBrands" class="flex flex-wrap items-center gap-2 text-xs font-medium">
+                    <button onclick="setCategory('all'); setBrand('all');" class="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition">
+                        Tout voir
                     </button>
                 </div>
-
             </div>
         </div>
     </section>
 
     <!-- ============================================================== -->
-    <!-- 4. MAIN SSENSE CATALOGUE (SIDEBAR FILTER + MULTI-COL GRID)     -->
+    <!-- 4. CLEAN FULL-WIDTH CATALOGUE (MOBILE-FIRST)                   -->
     <!-- ============================================================== -->
-    <main id="catalogue" class="max-w-[1560px] mx-auto px-4 sm:px-8 py-8 flex-1 w-full">
-        
-        <div class="flex flex-col lg:flex-row gap-8 lg:gap-12">
-            
-            <!-- ========================================================== -->
-            <!-- ========================================================== -->
-            <!-- 4.0 MOBILE QUICK FILTER BAR (VISIBLE ONLY ON MOBILE < LG)  -->
-            <!-- ========================================================== -->
-            <div class="lg:hidden space-y-3 -mb-4">
-                <!-- Horizontal Category Pills -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="mobileCategoryPills">
-                    <button onclick="setCategory('all')" data-cat="all" class="mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-white bg-white text-black transition">Tout</button>
-                    <button onclick="setCategory('vestes')" data-cat="vestes" class="mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-zinc-800 bg-zinc-950 text-zinc-400 transition">Vestes</button>
-                    <button onclick="setCategory('sweats')" data-cat="sweats" class="mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-zinc-800 bg-zinc-950 text-zinc-400 transition">Sweats</button>
-                    <button onclick="setCategory('chaussures')" data-cat="chaussures" class="mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-zinc-800 bg-zinc-950 text-zinc-400 transition">Sneakers</button>
-                    <button onclick="setCategory('t-shirts')" data-cat="t-shirts" class="mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-zinc-800 bg-zinc-950 text-zinc-400 transition">T-Shirts</button>
-                    <button onclick="setCategory('pantalons')" data-cat="pantalons" class="mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-zinc-800 bg-zinc-950 text-zinc-400 transition">Pantalons</button>
-                    <button onclick="setCategory('accessoires')" data-cat="accessoires" class="mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-zinc-800 bg-zinc-950 text-zinc-400 transition">Accessoires</button>
+    <main id="catalogue" class="max-w-[1380px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-5">
+
+        <!-- Mobile Search + Category Pills + Controls -->
+        <div class="space-y-3">
+            <!-- Mobile Search Bar -->
+            <div class="relative sm:hidden">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input 
+                    type="text" 
+                    placeholder="Rechercher un article, un pays..." 
+                    oninput="handleSearch(this.value)"
+                    class="w-full bg-white/[0.04] border border-white/[0.08] focus:border-white/30 rounded-full py-2.5 pl-10 pr-4 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
+                >
+            </div>
+
+            <!-- Horizontal Category Pills (Mobile + Desktop) -->
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full" id="mobileCategoryPills">
+                    <button onclick="setCategory('all')" data-cat="all" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition cursor-pointer">Tout</button>
+                    <button onclick="setCategory('vestes')" data-cat="vestes" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Vestes</button>
+                    <button onclick="setCategory('sweats')" data-cat="sweats" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Sweats</button>
+                    <button onclick="setCategory('chaussures')" data-cat="chaussures" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Sneakers</button>
+                    <button onclick="setCategory('t-shirts')" data-cat="t-shirts" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">T-Shirts</button>
+                    <button onclick="setCategory('pantalons')" data-cat="pantalons" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Pantalons</button>
+                    <button onclick="setCategory('accessoires')" data-cat="accessoires" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Accessoires</button>
                 </div>
 
-                <!-- Mobile Filter & Sort Row -->
-                <div class="flex items-center justify-between gap-2">
-                    <button onclick="toggleMobileFilters()" id="mobileFiltersToggleBtn" class="flex-1 py-2 px-3 bg-zinc-950 border border-zinc-800 text-white text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-2">
-                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                        <span id="mobileFiltersBtnText">Filtrer par marque / Trier</span>
-                    </button>
-                    <div class="flex items-center border border-zinc-800 bg-zinc-950">
-                        <button onclick="setMobileGridCols(1)" id="btnMobGrid1" class="px-2.5 py-2 text-[10px] font-mono text-zinc-500">1 COL</button>
-                        <button onclick="setMobileGridCols(2)" id="btnMobGrid2" class="px-2.5 py-2 text-[10px] font-mono bg-white text-black font-bold">2 COL</button>
+                <!-- Right Controls: Filter drawer toggle, Sort, Grid switcher -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleMobileFilters()" id="mobileFiltersToggleBtn" class="py-1.5 px-3 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                            <span id="mobileFiltersBtnText">Filtres</span>
+                        </button>
+
+                        <select 
+                            id="sortSelect" 
+                            onchange="handleSort(this.value)"
+                            class="bg-white/[0.04] border border-white/[0.08] hover:border-white/20 rounded-full text-zinc-200 text-xs py-1.5 px-3 focus:outline-none transition cursor-pointer font-medium"
+                        >
+                            <option value="featured" class="bg-zinc-950">Vedettes</option>
+                            <option value="price-asc" class="bg-zinc-950">Prix croissant</option>
+                            <option value="price-desc" class="bg-zinc-950">Prix décroissant</option>
+                            <option value="brand" class="bg-zinc-950">Marque (A-Z)</option>
+                        </select>
+                    </div>
+
+                    <!-- Mobile 1/2 col switcher -->
+                    <div class="flex sm:hidden items-center rounded-full border border-white/[0.08] bg-white/[0.03] p-0.5">
+                        <button onclick="setMobileGridCols(1)" id="btnMobGrid1" class="px-2.5 py-1 rounded-full text-[10px] font-medium text-zinc-400">1</button>
+                        <button onclick="setMobileGridCols(2)" id="btnMobGrid2" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-black">2</button>
+                    </div>
+
+                    <!-- Desktop 3/4 col switcher -->
+                    <div class="hidden sm:flex items-center rounded-full border border-white/[0.08] bg-white/[0.03] p-0.5">
+                        <button onclick="setGridColumns(3)" id="btnGrid3" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-zinc-400 hover:text-white transition cursor-pointer">3</button>
+                        <button onclick="setGridColumns(4)" id="btnGrid4" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-black transition cursor-pointer">4</button>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- 4.1 LEFT SIDEBAR: DESIGNERS (A-Z) & CATEGORIES             -->
-            <!-- ========================================================== -->
-            <aside id="catalogSidebar" class="hidden lg:block w-full lg:w-60 shrink-0 space-y-6 bg-zinc-950 lg:bg-transparent p-4 lg:p-0 border border-zinc-800 lg:border-0">
-                
-                <!-- Active Filters / Reset -->
-                <div id="activeFilterSummary" class="hidden pb-4 border-b border-ssense-border space-y-2">
-                    <div class="flex items-center justify-between text-[11px] uppercase font-bold text-zinc-400">
-                        <span>Filtre actif :</span>
-                        <button onclick="resetFilters()" class="text-zinc-500 hover:text-white underline text-[10px]">
-                            Effacer tout
-                        </button>
-                    </div>
-                    <div id="activeFilterBadgeContainer" class="flex flex-wrap gap-1.5">
-                        <!-- Populated dynamically -->
-                    </div>
-                </div>
+        <!-- Collapsible Clean Filter Panel (Brands & Active Filters) -->
+        <aside id="catalogSidebar" class="hidden rounded-2xl bg-[#101014] border border-white/[0.08] p-4 sm:p-5 space-y-4">
+            <div id="activeFilterSummary" class="hidden pb-3 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+                <div id="activeFilterBadgeContainer" class="flex flex-wrap gap-1.5"></div>
+                <button onclick="resetFilters()" class="text-xs text-zinc-400 hover:text-white underline cursor-pointer">
+                    Effacer les filtres
+                </button>
+            </div>
 
-                <!-- DESIGNERS (A-Z) FILTER LIST -->
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-zinc-300 pb-2 border-b border-ssense-border">
-                        <span>Designers & Marques</span>
-                        <span id="sidebarBrandCount" class="font-mono text-[10px] text-zinc-500"></span>
+            <div class="grid sm:grid-cols-2 gap-5">
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between text-xs font-semibold text-zinc-300">
+                        <span>Marques</span>
+                        <span id="sidebarBrandCount" class="font-mono text-[11px] text-zinc-500"></span>
                     </div>
-
-                    <div id="sidebarBrandList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1 text-xs">
+                    <div id="sidebarBrandList" class="flex flex-wrap gap-1.5 text-xs">
                         <!-- Populated by JS -->
                     </div>
                 </div>
 
-                <!-- CATEGORIES FILTER LIST -->
-                <div class="space-y-3">
-                    <div class="text-[11px] font-black uppercase tracking-widest text-zinc-300 pb-2 border-b border-ssense-border">
-                        Catégories
-                    </div>
-
-                    <div class="space-y-1.5 text-xs font-medium" id="sidebarCategoryList">
-                        <button onclick="setCategory('all')" class="sidebar-cat-btn block w-full text-left py-1 text-white font-bold transition" data-cat="all">
-                            Toutes les catégories
-                        </button>
-                        <button onclick="setCategory('vestes')" class="sidebar-cat-btn block w-full text-left py-1 text-zinc-400 hover:text-white transition" data-cat="vestes">
-                            Vestes & Manteaux
-                        </button>
-                        <button onclick="setCategory('sweats')" class="sidebar-cat-btn block w-full text-left py-1 text-zinc-400 hover:text-white transition" data-cat="sweats">
-                            Sweats & Hoodies
-                        </button>
-                        <button onclick="setCategory('chaussures')" class="sidebar-cat-btn block w-full text-left py-1 text-zinc-400 hover:text-white transition" data-cat="chaussures">
-                            Chaussures & Sneakers
-                        </button>
-                        <button onclick="setCategory('t-shirts')" class="sidebar-cat-btn block w-full text-left py-1 text-zinc-400 hover:text-white transition" data-cat="t-shirts">
-                            T-Shirts
-                        </button>
-                        <button onclick="setCategory('pantalons')" class="sidebar-cat-btn block w-full text-left py-1 text-zinc-400 hover:text-white transition" data-cat="pantalons">
-                            Pantalons & Cargos
-                        </button>
-                        <button onclick="setCategory('accessoires')" class="sidebar-cat-btn block w-full text-left py-1 text-zinc-400 hover:text-white transition" data-cat="accessoires">
-                            Accessoires
-                        </button>
+                <div class="space-y-2.5">
+                    <div class="text-xs font-semibold text-zinc-300">Catégories</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs" id="sidebarCategoryList">
+                        <button onclick="setCategory('all')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white text-black font-semibold transition cursor-pointer" data-cat="all">Toutes</button>
+                        <button onclick="setCategory('vestes')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="vestes">Vestes</button>
+                        <button onclick="setCategory('sweats')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="sweats">Sweats</button>
+                        <button onclick="setCategory('chaussures')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="chaussures">Chaussures</button>
+                        <button onclick="setCategory('t-shirts')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="t-shirts">T-Shirts</button>
+                        <button onclick="setCategory('pantalons')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="pantalons">Pantalons</button>
+                        <button onclick="setCategory('accessoires')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="accessoires">Accessoires</button>
                     </div>
                 </div>
-
-                <!-- SORT OPTIONS -->
-                <div class="space-y-3">
-                    <div class="text-[11px] font-black uppercase tracking-widest text-zinc-300 pb-2 border-b border-ssense-border">
-                        Trier par
-                    </div>
-                    <select 
-                        id="sortSelect" 
-                        onchange="handleSort(this.value)"
-                        class="w-full bg-black border border-ssense-border text-white text-xs py-2 px-3 focus:outline-none focus:border-white transition cursor-pointer font-medium uppercase"
-                    >
-                        <option value="featured">✨ Pièces vedettes</option>
-                        <option value="price-asc">Prix : du - cher au + cher</option>
-                        <option value="price-desc">Prix : du + cher au - cher</option>
-                        <option value="brand">Designer (A-Z)</option>
-                    </select>
-                </div>
-
-                <!-- SSENSE QUALITY PROMISE -->
-                <div class="p-4 border border-ssense-border bg-black/40 space-y-2 text-[11px] text-zinc-400">
-                    <div class="font-bold text-white uppercase text-[10px] tracking-wider flex items-center gap-1.5">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-zinc-300"></i>
-                        <span>Norme 1:1 Miroir</span>
-                    </div>
-                    <p class="leading-relaxed text-[11px]">
-                        Chaque vêtement sélectionné reproduit fidèlement la coupe, le grammage du coton et les étiquettes originales.
-                    </p>
-                </div>
-
-            </aside>
-
-            <!-- ========================================================== -->
-            <!-- 4.2 RIGHT: SSENSE PRODUCT GRID                             -->
-            <!-- ========================================================== -->
-            <div class="flex-1 space-y-6">
-                
-                <!-- Grid Status Bar: Title, Count, and Column Switcher -->
-                <div class="flex items-center justify-between pb-3 border-b border-ssense-border text-xs">
-                    
-                    <div class="flex items-center gap-3">
-                        <span id="catalogCurrentTitle" class="font-bold uppercase tracking-wider text-white">
-                            TOUT LE CATALOGUE
-                        </span>
-                        <span class="text-zinc-600">|</span>
-                        <span id="catalogTotalCount" class="font-mono text-zinc-400 text-[11px]">
-                            0 pièces
-                        </span>
-                    </div>
-
-                    <!-- Column View Switcher (Like SSENSE desktop) -->
-                    <div class="hidden sm:flex items-center gap-2 text-zinc-500">
-                        <span class="text-[10px] uppercase font-bold">Affichage :</span>
-                        <button onclick="setGridColumns(3)" id="btnGrid3" class="px-2 py-0.5 border border-ssense-border hover:border-white text-zinc-400 hover:text-white text-[10px] font-mono transition">
-                            3 COL
-                        </button>
-                        <button onclick="setGridColumns(4)" id="btnGrid4" class="px-2 py-0.5 border border-white bg-white text-black text-[10px] font-mono transition">
-                            4 COL
-                        </button>
-                    </div>
-
-                </div>
-
-                <!-- Products Grid -->
-                <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10">
-                    <!-- Populated dynamically -->
-                </div>
-
-                <!-- Empty State -->
-                <div id="noProductsFound" class="hidden py-24 text-center space-y-4 border border-ssense-border bg-black/40">
-                    <div class="w-10 h-10 border border-zinc-800 rounded-none flex items-center justify-center mx-auto text-zinc-600">
-                        <i data-lucide="package" class="w-5 h-5"></i>
-                    </div>
-                    <div class="space-y-1">
-                        <h3 class="font-bold text-sm text-white uppercase tracking-wider" id="emptyTitle">
-                            Aucun article correspondant
-                        </h3>
-                        <p class="text-xs text-zinc-500 max-w-md mx-auto" id="emptySubtitle">
-                            Aucune pièce ne correspond à votre sélection. Essayez un autre designer ou réinitialisez les filtres.
-                        </p>
-                    </div>
-                    <button onclick="resetFilters()" class="px-4 py-2 bg-white text-black text-xs font-bold uppercase tracking-wider hover:bg-zinc-200 transition">
-                        Afficher tout le catalogue
-                    </button>
-                </div>
-
             </div>
+        </aside>
 
+        <!-- Minimal Status Bar -->
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+            <div class="flex items-center gap-2">
+                <span id="catalogCurrentTitle" class="font-display font-semibold text-sm text-white">Tout le catalogue</span>
+                <span class="text-zinc-700">•</span>
+                <span id="catalogTotalCount" class="text-zinc-400">0 pièces</span>
+            </div>
+        </div>
+
+        <!-- Products Grid (Full Width, Airy Spacing) -->
+        <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="noProductsFound" class="hidden py-20 text-center space-y-4 rounded-2xl border border-white/[0.08] bg-[#101014]">
+            <div class="w-11 h-11 rounded-full bg-white/[0.05] flex items-center justify-center mx-auto text-zinc-500">
+                <i data-lucide="package" class="w-5 h-5"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-display font-semibold text-base text-white" id="emptyTitle">
+                    Aucun article correspondant
+                </h3>
+                <p class="text-xs text-zinc-400 max-w-md mx-auto" id="emptySubtitle">
+                    Essayez un autre filtre ou réinitialisez la recherche.
+                </p>
+            </div>
+            <button onclick="resetFilters()" class="px-5 py-2 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">
+                Afficher tout le catalogue
+            </button>
         </div>
 
     </main>
 
     <!-- ============================================================== -->
-    <!-- 5. SSENSE MINIMALIST FOOTER                                    -->
+    <!-- 5. LIGHTWEIGHT MODERN FOOTER                                   -->
     <!-- ============================================================== -->
-    <footer class="border-t border-ssense-border bg-black text-zinc-400 py-16 text-xs mt-20">
-        <div class="max-w-[1560px] mx-auto px-4 sm:px-8 space-y-12">
+    <footer class="border-t border-white/[0.07] bg-[#050507] text-zinc-400 py-10 sm:py-12 text-xs mt-12">
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-6 space-y-8">
             
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
                 
                 <!-- Col 1: Brand -->
-                <div class="space-y-3">
-                    <div class="font-display font-black text-xl text-white tracking-tighter">ELS.SHOP</div>
-                    <p class="text-[11px] text-zinc-500 leading-relaxed max-w-xs">
-                        Boutique streetwear de marque inspirée de l'esthétique éditoriale internationale. Reproductions fidèles en Qualité 1:1 Miroir.
+                <div class="space-y-2.5">
+                    <div class="font-display font-bold text-lg text-white tracking-tight">ELS<span class="text-zinc-500">.</span>SHOP</div>
+                    <p class="text-xs text-zinc-500 leading-relaxed max-w-xs">
+                        Sélection streetwear Qualité 1:1 Miroir, contrôle qualité individuel avant chaque expédition.
                     </p>
                 </div>
 
-                <!-- Col 2: Designers -->
-                <div class="space-y-2 text-[11px]">
-                    <div class="font-bold uppercase tracking-wider text-white text-[10px]">Designers Principaux</div>
-                    <ul class="space-y-1.5 text-zinc-400">
-                        <li><button onclick="setBrand('Moncler')" class="hover:text-white transition">Moncler</button></li>
-                        <li><button onclick="setBrand('Canada Goose')" class="hover:text-white transition">Canada Goose</button></li>
-                        <li><button onclick="setBrand('Stone Island')" class="hover:text-white transition">Stone Island</button></li>
-                        <li><button onclick="setBrand('Burberry')" class="hover:text-white transition">Burberry</button></li>
-                        <li><button onclick="setBrand('On Cloud')" class="hover:text-white transition">On Cloud</button></li>
-                        <li><button onclick="setBrand('CP Company')" class="hover:text-white transition">CP Company</button></li>
-                        <li><button onclick="setBrand('Veste Pays')" class="hover:text-white transition">Veste Pays</button></li>
+                <!-- Col 2: Livraison & Taxes -->
+                <div class="space-y-2">
+                    <div class="font-semibold text-white text-xs">Livraison &amp; Taxes</div>
+                    <ul class="space-y-1.5 text-zinc-400 text-xs">
+                        <li><span class="text-emerald-400 font-medium">Livraison offerte dès 100 €</span> (ou 10 articles) — sinon 5,00 €</li>
+                        <li>Période actuelle sans frais de douane ni taxes</li>
+                        <li>Zones éloignées / inaccessibles : nous vous prévenons à l'avance</li>
                     </ul>
                 </div>
 
-                <!-- Col 3: Service -->
-                <div class="space-y-2 text-[11px]">
-                    <div class="font-bold uppercase tracking-wider text-white text-[10px]">Service Client & Livraison</div>
-                    <ul class="space-y-1.5 text-zinc-400">
-                        <li><span class="text-emerald-400 font-semibold">Livraison offerte dès 100 €</span> (ou 10 articles) — sinon 5,00 €</li>
-                        <li>Sans frais de douane ni taxes actuellement (période exonérée)</li>
-                        <li>Zones éloignées / inaccessibles : nous vous prévenons avant expédition</li>
-                        <li>N° de suivi envoyé par message (SMS/WhatsApp) • Paiement Stripe</li>
-                    </ul>
-                </div>
-
-                <!-- Col 4: Engagement & Authenticité -->
-                <div class="space-y-2 text-[11px]">
-                    <div class="font-bold uppercase tracking-wider text-white text-[10px]">Engagement 1:1</div>
-                    <ul class="space-y-1.5 text-zinc-400">
-                        <li>Finition Miroir Certifiée 1:1</li>
-                        <li>Matières & zips d'origine conformes</li>
-                        <li>Contrôle qualité individuel avant envoi</li>
-                        <li>Paiements 100% sécurisés SSL</li>
+                <!-- Col 3: Paiement & Suivi -->
+                <div class="space-y-2">
+                    <div class="font-semibold text-white text-xs">Paiement &amp; Suivi</div>
+                    <ul class="space-y-1.5 text-zinc-400 text-xs">
+                        <li>Paiement 100 % sécurisé Stripe (CB, Apple Pay, Google Pay)</li>
+                        <li>Numéro de suivi envoyé directement par SMS / WhatsApp</li>
+                        <li>Contact : contact@els.shop</li>
                     </ul>
                 </div>
 
             </div>
 
-            <!-- Bottom Line -->
-            <div class="border-t border-zinc-900 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] uppercase tracking-wider text-zinc-600">
+            <div class="border-t border-white/[0.06] pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-600">
                 <div>© 2026 ELS.SHOP — Tous droits réservés.</div>
-                <div class="flex items-center gap-4">
-                    <span>Authenticité 1:1 Miroir</span>
-                    <span>•</span>
-                    <span>Stripe Checkout</span>
-                    <span>•</span>
-                    <span>Livraison 24/48h</span>
-                </div>
+                <div>Qualité 1:1 Miroir • Stripe Checkout</div>
             </div>
 
         </div>
@@ -817,7 +741,7 @@
             if (!sidebar) return;
             sidebar.classList.toggle('hidden');
             const isOpen = !sidebar.classList.contains('hidden');
-            if (btnText) btnText.innerText = isOpen ? 'Fermer les filtres' : 'Filtrer par marque / Trier';
+            if (btnText) btnText.innerText = isOpen ? 'Fermer' : 'Filtres';
         }
 
         function setMobileGridCols(n) {
@@ -826,13 +750,13 @@
             const b2 = document.getElementById('btnMobGrid2');
             if (!grid) return;
             if (n === 1) {
-                grid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10';
-                if (b1) b1.className = 'px-2.5 py-2 text-[10px] font-mono bg-white text-black font-bold';
-                if (b2) b2.className = 'px-2.5 py-2 text-[10px] font-mono text-zinc-500';
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6';
+                if (b1) b1.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-black';
+                if (b2) b2.className = 'px-2.5 py-1 rounded-full text-[10px] font-medium text-zinc-400';
             } else {
-                grid.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10';
-                if (b2) b2.className = 'px-2.5 py-2 text-[10px] font-mono bg-white text-black font-bold';
-                if (b1) b1.className = 'px-2.5 py-2 text-[10px] font-mono text-zinc-500';
+                grid.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6';
+                if (b2) b2.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-black';
+                if (b1) b1.className = 'px-2.5 py-1 rounded-full text-[10px] font-medium text-zinc-400';
             }
         }
 
@@ -840,16 +764,16 @@
             activeCategory = cat;
             document.querySelectorAll('.sidebar-cat-btn').forEach(btn => {
                 if (btn.dataset.cat === cat) {
-                    btn.className = 'sidebar-cat-btn block w-full text-left py-1 text-white font-bold transition';
+                    btn.className = 'sidebar-cat-btn px-3 py-1 rounded-full bg-white text-black font-semibold transition cursor-pointer';
                 } else {
-                    btn.className = 'sidebar-cat-btn block w-full text-left py-1 text-zinc-400 hover:text-white transition';
+                    btn.className = 'sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer';
                 }
             });
             document.querySelectorAll('.mobile-cat-pill').forEach(pill => {
                 if (pill.dataset.cat === cat) {
-                    pill.className = 'mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-white bg-white text-black transition';
+                    pill.className = 'mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition cursor-pointer';
                 } else {
-                    pill.className = 'mobile-cat-pill shrink-0 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border border-zinc-800 bg-zinc-950 text-zinc-400 transition';
+                    pill.className = 'mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer';
                 }
             });
             updateActiveFilterSummary();
@@ -874,13 +798,13 @@
             const btn4 = document.getElementById('btnGrid4');
 
             if (n === 3) {
-                grid.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-12';
-                btn3.className = 'px-2 py-0.5 border border-white bg-white text-black text-[10px] font-mono transition';
-                btn4.className = 'px-2 py-0.5 border border-ssense-border hover:border-white text-zinc-400 hover:text-white text-[10px] font-mono transition';
+                grid.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-7';
+                btn3.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-black transition cursor-pointer';
+                btn4.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium text-zinc-400 hover:text-white transition cursor-pointer';
             } else {
-                grid.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10';
-                btn4.className = 'px-2 py-0.5 border border-white bg-white text-black text-[10px] font-mono transition';
-                btn3.className = 'px-2 py-0.5 border border-ssense-border hover:border-white text-zinc-400 hover:text-white text-[10px] font-mono transition';
+                grid.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6';
+                btn4.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-black transition cursor-pointer';
+                btn3.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium text-zinc-400 hover:text-white transition cursor-pointer';
             }
         }
 
@@ -1003,73 +927,55 @@
                 return `
                 <div class="group flex flex-col justify-between cursor-pointer" onclick="openQuickView('${p.id}')">
                     
-                    <!-- Product Studio Image (Recadrage propre ou personnalisé depuis HQ) -->
-                    <div class="relative bg-[#050507] aspect-[4/5] overflow-hidden mb-3 border border-ssense-border group-hover:border-zinc-500 transition duration-300 flex items-center justify-center">
+                    <!-- Product Studio Image -->
+                    <div class="relative bg-[#050507] aspect-[4/5] rounded-2xl overflow-hidden mb-2.5 border border-white/[0.07] group-hover:border-white/25 transition duration-300 flex items-center justify-center">
                         <img 
                             src="${mainImg}" 
                             alt="${p.name}" 
                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'"
-                            class="w-full h-full ${cropFitClass} ${crop ? '' : 'group-hover:scale-[1.03]'} transition-transform duration-500 ease-out contrast-[1.04] saturate-[1.05]"
+                            class="w-full h-full ${cropFitClass} ${crop ? '' : 'group-hover:scale-[1.03]'} transition-transform duration-500 ease-out contrast-[1.03] saturate-[1.04]"
                             style="${cropStyle}"
                             loading="lazy"
                         >
 
                         ${pImages.length > 1 ? `
-                            <div class="absolute top-2 right-2">
-                                <span class="bg-black/80 backdrop-blur-sm border border-zinc-700/80 px-1.5 py-0.5 text-[9px] font-mono text-white flex items-center gap-1">
-                                    <span>📸</span>
-                                    <span>${pImages.length}</span>
+                            <div class="absolute top-2.5 right-2.5">
+                                <span class="bg-black/75 backdrop-blur-md border border-white/10 rounded-full px-2 py-0.5 text-[10px] font-medium text-zinc-200 flex items-center gap-1">
+                                    <span>${pImages.length} photos</span>
                                 </span>
                             </div>
                         ` : ''}
                     </div>
 
-                    <!-- Product Meta (SSENSE Editorial Hierarchy) -->
-                    <div class="space-y-1">
-                        <!-- 1. DESIGNER BRAND NAME + CATEGORY TAG -->
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="ssense-brand-title text-xs text-white truncate">
-                                ${p.brand}
-                            </div>
-                            ${p.badge ? `
-                                <span class="text-[9px] font-mono tracking-wider uppercase text-zinc-400 border border-zinc-800 px-1.5 py-0.5 shrink-0">
-                                    ${p.badge}
-                                </span>
-                            ` : ''}
+                    <!-- Product Meta (Clean & Lightweight) -->
+                    <div class="px-0.5 space-y-1">
+                        <div class="text-[11px] font-medium text-zinc-500 truncate">
+                            ${p.brand}
                         </div>
 
-                        <!-- 2. PRODUCT NAME -->
-                        <div class="text-xs text-zinc-400 group-hover:text-white transition line-clamp-1">
+                        <div class="font-display text-sm font-medium text-white group-hover:text-zinc-200 transition line-clamp-1">
                             ${p.name}
                         </div>
 
-                        <!-- 3. MULTI-COLOR INDICATION -->
-                        ${pColors.length > 0 ? `
-                            <div class="flex items-center gap-1.5 pt-0.5 text-[11px] text-zinc-500">
-                                <div class="flex items-center gap-1">
-                                    ${pColors.slice(0, 3).map(c => `
-                                        <span class="w-2 h-2 rounded-full ${getColorDotClass(c)}" title="${c}"></span>
-                                    `).join('')}
-                                    ${pColors.length > 3 ? `<span class="text-[9px] font-mono text-zinc-500">+${pColors.length - 3}</span>` : ''}
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            ${pColors.length > 0 ? `
+                                <div class="flex items-center gap-1 text-[11px] text-zinc-500 min-w-0">
+                                    <div class="flex items-center gap-1">
+                                        ${pColors.slice(0, 4).map(c => `
+                                            <span class="w-2.5 h-2.5 rounded-full ring-1 ring-white/15 ${getColorDotClass(c)}" title="${c}"></span>
+                                        `).join('')}
+                                        ${pColors.length > 4 ? `<span class="text-[10px] text-zinc-500">+${pColors.length - 4}</span>` : ''}
+                                    </div>
                                 </div>
-                                <span>${pColors.length} coloris</span>
-                            </div>
-                        ` : ''}
+                            ` : '<div></div>'}
 
-                        <!-- 4. PRICE -->
-                        <div class="flex items-baseline justify-between pt-1">
                             ${hasPrice ? `
-                                <div class="text-xs font-semibold text-white">
+                                <div class="font-display text-sm font-semibold text-white shrink-0">
                                     ${p.options && p.options.length > 0 ? `Dès ${Math.min(...p.options.map(o => o.price))} €` : `${p.price} €`}
                                 </div>
                             ` : `
-                                <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 border border-zinc-800 bg-zinc-950 px-2 py-0.5">
-                                    Prix bientôt disponible
-                                </div>
+                                <div class="text-[10px] text-zinc-400">Bientôt</div>
                             `}
-                            ${p.options && p.options.length > 0 ? `
-                                <span class="text-[9px] font-mono text-sky-400 bg-sky-500/10 border border-sky-500/30 px-1 rounded">${p.options.length} options</span>
-                            ` : ''}
                         </div>
                     </div>
 
@@ -1096,9 +1002,9 @@
             if (counter) counter.innerText = `${currentModalPhotoIdx + 1} / ${currentModalGallery.length}`;
             document.querySelectorAll('.modal-thumb-btn').forEach((btn, i) => {
                 if (i === currentModalPhotoIdx) {
-                    btn.className = 'modal-thumb-btn w-14 h-14 sm:w-16 sm:h-16 border-2 border-white overflow-hidden bg-zinc-950 shrink-0 transition cursor-pointer';
+                    btn.className = 'modal-thumb-btn w-14 h-16 rounded-xl ring-2 ring-white overflow-hidden bg-[#050507] shrink-0 transition cursor-pointer';
                 } else {
-                    btn.className = 'modal-thumb-btn w-14 h-14 sm:w-16 sm:h-16 border border-zinc-800 opacity-60 hover:opacity-100 overflow-hidden bg-zinc-950 shrink-0 transition cursor-pointer';
+                    btn.className = 'modal-thumb-btn w-14 h-16 rounded-xl border border-white/10 opacity-60 hover:opacity-100 overflow-hidden bg-[#050507] shrink-0 transition cursor-pointer';
                 }
             });
         }
@@ -1148,36 +1054,36 @@
 
             const content = document.getElementById('quickViewContent');
             content.innerHTML = `
-                <div class="grid md:grid-cols-2 gap-6 md:gap-12">
+                <div class="grid md:grid-cols-2 gap-6 md:gap-10">
                     
-                    <!-- Left: Multi-Photo Studio Gallery (Recadrage intégral ou personnalisé) -->
-                    <div class="space-y-2.5">
+                    <!-- Left: Multi-Photo Studio Gallery -->
+                    <div class="space-y-3">
                         <div 
-                            class="relative bg-[#050507] border border-ssense-border aspect-[4/5] overflow-hidden max-h-[65vh] sm:max-h-[75vh] select-none flex items-center justify-center"
+                            class="relative bg-[#050507] border border-white/[0.08] rounded-2xl aspect-[4/5] overflow-hidden max-h-[60vh] sm:max-h-[72vh] select-none flex items-center justify-center"
                             ontouchstart="handleModalTouchStart(event)"
                             ontouchend="handleModalTouchEnd(event)"
                         >
-                            <img id="modalMainImg" src="${currentModalGallery[0]}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full ${modalCropFit} transition-all duration-200 contrast-[1.04] saturate-[1.05]" style="${modalCropStyle}">
+                            <img id="modalMainImg" src="${currentModalGallery[0]}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full ${modalCropFit} transition-all duration-200 contrast-[1.03] saturate-[1.04]" style="${modalCropStyle}">
                             ${currentModalGallery.length > 1 ? `
-                                <button type="button" onclick="stepModalPhoto(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/80 hover:bg-white text-white hover:text-black border border-zinc-700 flex items-center justify-center transition cursor-pointer shadow-lg">
+                                <button type="button" onclick="stepModalPhoto(-1)" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 backdrop-blur-md hover:bg-white text-white hover:text-black border border-white/15 flex items-center justify-center transition cursor-pointer shadow-lg">
                                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
                                 </button>
-                                <button type="button" onclick="stepModalPhoto(1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 bg-black/80 hover:bg-white text-white hover:text-black border border-zinc-700 flex items-center justify-center transition cursor-pointer shadow-lg">
+                                <button type="button" onclick="stepModalPhoto(1)" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 backdrop-blur-md hover:bg-white text-white hover:text-black border border-white/15 flex items-center justify-center transition cursor-pointer shadow-lg">
                                     <i data-lucide="chevron-right" class="w-5 h-5"></i>
                                 </button>
-                                <span id="modalPhotoCounter" class="absolute bottom-2.5 right-2.5 bg-black/85 border border-zinc-700 px-2 py-0.5 text-[10px] font-mono text-white">
+                                <span id="modalPhotoCounter" class="absolute bottom-3 right-3 rounded-full bg-black/75 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white">
                                     1 / ${currentModalGallery.length}
                                 </span>
                             ` : ''}
                         </div>
 
                         ${currentModalGallery.length > 1 ? `
-                            <div id="modalThumbsContainer" class="flex items-center gap-2 overflow-x-auto pb-1">
+                            <div id="modalThumbsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                                 ${currentModalGallery.map((imgUrl, idx) => `
                                     <button 
                                         type="button" 
                                         onclick="selectModalPhoto(${idx})" 
-                                        class="modal-thumb-btn w-14 h-14 sm:w-16 sm:h-16 ${idx === 0 ? 'border-2 border-white' : 'border border-zinc-800 opacity-60 hover:opacity-100'} overflow-hidden bg-zinc-950 shrink-0 transition cursor-pointer"
+                                        class="modal-thumb-btn w-14 h-16 rounded-xl ${idx === 0 ? 'ring-2 ring-white' : 'border border-white/10 opacity-60 hover:opacity-100'} overflow-hidden bg-[#050507] shrink-0 transition cursor-pointer"
                                     >
                                         <img src="${imgUrl}" alt="Miniature ${idx + 1}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-contain bg-[#050507]">
                                     </button>
@@ -1186,47 +1092,47 @@
                         ` : ''}
                     </div>
 
-                    <!-- Right: Designer & Technical Details -->
-                    <div class="space-y-6 flex flex-col justify-between">
+                    <!-- Right: Product Details -->
+                    <div class="space-y-5 flex flex-col justify-between">
                         
                         <div class="space-y-3">
                             <div class="space-y-1">
-                                <div class="font-display font-black text-xl text-white uppercase tracking-wider">
+                                <div class="text-xs font-medium text-zinc-400">
                                     ${p.brand}
                                 </div>
-                                <h2 class="text-sm font-medium text-zinc-300">
+                                <h2 class="font-display font-semibold text-2xl text-white tracking-tight">
                                     ${p.name}
                                 </h2>
-                                <div id="modalProductPrice" class="text-lg font-black text-white pt-1">
-                                    ${hasValidPrice ? `${currentPrice} €` : '<span class="text-sm font-mono uppercase text-zinc-400">Prix bientôt disponible</span>'}
+                                <div id="modalProductPrice" class="font-display text-xl font-bold text-white pt-0.5">
+                                    ${hasValidPrice ? `${currentPrice} €` : '<span class="text-sm text-zinc-400">Prix bientôt disponible</span>'}
                                 </div>
                             </div>
 
-                            <div class="inline-block px-2.5 py-1 bg-zinc-900 border border-zinc-700 text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold">
-                                Certifié ${p.conditionGrade || 'Qualité 1:1 Miroir'}
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span>Certifié ${p.conditionGrade || 'Qualité 1:1 Miroir'}</span>
                             </div>
 
-                            <!-- Editorial description -->
-                            <div class="text-xs text-zinc-400 leading-relaxed max-h-40 overflow-y-auto pr-2 border-t border-b border-ssense-border py-3 whitespace-pre-line">
+                            <div class="text-xs text-zinc-400 leading-relaxed max-h-36 overflow-y-auto pr-2 border-t border-b border-white/[0.07] py-3 whitespace-pre-line">
                                 ${p.description}
                             </div>
                         </div>
 
                         <!-- 1. COLOR SELECTION -->
-                        <div class="space-y-2">
+                        <div class="space-y-2.5">
                             <div class="flex items-center justify-between text-xs">
-                                <label class="font-bold text-zinc-300 uppercase text-[10px] tracking-wider">1. Choisir un coloris :</label>
-                                <span id="modalSelectedColorText" class="font-bold text-white text-[11px]">${selectedColorModal}</span>
+                                <label class="font-medium text-zinc-400">Coloris</label>
+                                <span id="modalSelectedColorText" class="font-semibold text-white">${selectedColorModal}</span>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 ${colors.map((c, idx) => `
                                     <button 
                                         type="button" 
                                         onclick="selectModalColor('${c.replace(/'/g, "\\'")}', this)" 
-                                        class="modal-col-btn px-3 py-2 border text-xs font-medium transition flex items-center gap-2 ${idx === 0 ? 'border-white bg-white text-black font-bold' : 'border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-500'}"
+                                        class="modal-col-btn px-3.5 py-2 rounded-full border text-xs font-medium transition flex items-center gap-2 cursor-pointer ${idx === 0 ? 'border-white bg-white text-black font-semibold' : 'border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/30'}"
                                         data-color="${c}"
                                     >
-                                        <span class="w-2.5 h-2.5 rounded-full ${getColorDotClass(c)}"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full ring-1 ring-black/20 ${getColorDotClass(c)}"></span>
                                         <span>${c}</span>
                                     </button>
                                 `).join('')}
@@ -1372,9 +1278,9 @@
         function selectModalColor(color, btn) {
             selectedColorModal = color;
             document.querySelectorAll('.modal-col-btn').forEach(b => {
-                b.className = 'modal-col-btn px-3 py-2 border border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-500 text-xs font-medium transition flex items-center gap-2';
+                b.className = 'modal-col-btn px-3.5 py-2 rounded-full border border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/30 text-xs font-medium transition flex items-center gap-2 cursor-pointer';
             });
-            btn.className = 'modal-col-btn px-3 py-2 border border-white bg-white text-black text-xs font-bold transition flex items-center gap-2';
+            btn.className = 'modal-col-btn px-3.5 py-2 rounded-full border border-white bg-white text-black text-xs font-semibold transition flex items-center gap-2 cursor-pointer';
             document.getElementById('modalSelectedColorText').innerText = color;
 
             // Basculer automatiquement la photo sur celle du coloris choisi si disponible
