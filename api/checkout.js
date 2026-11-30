@@ -5,8 +5,9 @@
  * - POST /api/stripe-webhook (rewrité ici) -> Reçoit les webhooks Stripe signés (HMAC-SHA256)
  */
 
-const { getProducts } = require('./lib/storage');
+const { getProducts, getSettings } = require('./lib/storage');
 const { sanitizeString, validateEmail } = require('./lib/security');
+const { evaluateBestOffer, validatePromoCode } = require('../lib/promos');
 const {
   FIXED_SHIPPING_COST,
   calculateShippingCost,
@@ -170,6 +171,28 @@ const handler = async (req, res) => {
     }
 
     // =========================================================================
+    // ACTION 1b : VALIDATION D'UN CODE PROMO EN TEMPS RÉEL (POUR LE PANIER)
+    // =========================================================================
+    if (action === 'validate_promo') {
+      const settings = await getSettings();
+      const cartItems = Array.isArray(items) ? items : [];
+      const subtotal = Math.round(
+        cartItems.reduce((acc, it) => acc + ((Number(it.price) || 0) * (Number(it.quantity) || 1)), 0) * 100
+      ) / 100;
+      const bestOffer = evaluateBestOffer(cartItems, subtotal, settings);
+      const afterOfferSubtotal = Math.max(0, Math.round((subtotal - bestOffer.discountAmount) * 100) / 100);
+      const result = validatePromoCode(promoCode, cartItems, afterOfferSubtotal, settings, Boolean(bestOffer.offer));
+      if (!result.valid) {
+        return res.status(200).json({ success: false, error: result.error });
+      }
+      return res.status(200).json({
+        success: true,
+        promo: result.promo,
+        discountAmount: result.discountAmount
+      });
+    }
+
+    // =========================================================================
     // ACTION 2 : CRÉATION DE LA SESSION STRIPE CHECKOUT
     // =========================================================================
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -209,24 +232,13 @@ const handler = async (req, res) => {
       return res.status(400).json({ success: false, error: 'Veuillez renseigner votre adresse complète de livraison (Rue, Code Postal, Ville, Pays).' });
     }
 
-    // Calcul réduction code promo éventuel
-    let discountPercent = 0;
-    const normalizedPromo = String(promoCode || '').trim().toUpperCase();
-    if (normalizedPromo === 'ELS10' || normalizedPromo === 'STREET10') {
-      discountPercent = 0.10;
-    }
+    // Vérification serveur des prix depuis le catalogue Google Sheets + Offres & Codes Promo
+    const [catalogProducts, settings] = await Promise.all([
+      getProducts().catch(() => []),
+      getSettings().catch(() => ({}))
+    ]);
 
-    // Vérification serveur des prix depuis le catalogue Google Sheets
-    let catalogProducts = [];
-    try {
-      catalogProducts = await getProducts();
-    } catch (e) {
-      catalogProducts = [];
-    }
-
-    const verifiedItems = [];
-    const stripeLineItems = [];
-
+    const rawVerified = [];
     for (const rawItem of items) {
       const qty = Math.max(1, Math.min(20, parseInt(rawItem.quantity, 10) || 1));
       const itemId = sanitizeString(rawItem.id || '', 80);
@@ -264,31 +276,73 @@ const handler = async (req, res) => {
         });
       }
 
-      const discountedUnitPrice = Math.round(basePrice * (1 - discountPercent) * 100) / 100;
-      const unitAmountCents = Math.max(50, Math.round(discountedUnitPrice * 100));
-
-      verifiedItems.push({
+      rawVerified.push({
         id: itemId,
         name: prodName,
         brand: prodBrand,
+        category: catalogProd.category || '',
+        sheetCategory: catalogProd.sheetCategory || '',
         color: itemColor,
         size: itemSize,
         option: itemOption,
-        price: unitAmountCents / 100,
+        basePrice,
         costPrice: baseCostPrice,
         quantity: qty
       });
+    }
 
-      const descParts = [`Taille : ${itemSize}`, `Coloris : ${itemColor}`];
-      if (itemOption) descParts.push(`Option : ${itemOption}`);
-      if (discountPercent > 0) descParts.push(`Code ${normalizedPromo} (-10%)`);
+    const rawSubtotal = Math.round(
+      rawVerified.reduce((acc, it) => acc + (it.basePrice * it.quantity), 0) * 100
+    ) / 100;
+
+    // 1. Meilleure offre / lot automatique
+    const bestOfferRes = evaluateBestOffer(rawVerified, rawSubtotal, settings);
+    const offerDiscount = bestOfferRes.discountAmount || 0;
+    const afterOfferSubtotal = Math.max(0, Math.round((rawSubtotal - offerDiscount) * 100) / 100);
+
+    // 2. Code promo éventuel
+    const normalizedPromo = String(promoCode || '').trim().toUpperCase();
+    const promoRes = normalizedPromo
+      ? validatePromoCode(normalizedPromo, rawVerified, afterOfferSubtotal, settings, Boolean(bestOfferRes.offer))
+      : { valid: false, discountAmount: 0 };
+    const promoDiscount = promoRes.valid ? (promoRes.discountAmount || 0) : 0;
+
+    const totalDiscount = Math.min(rawSubtotal, Math.round((offerDiscount + promoDiscount) * 100) / 100);
+    const discountRatio = rawSubtotal > 0 ? Math.max(0.05, (rawSubtotal - totalDiscount) / rawSubtotal) : 1;
+
+    const discountLabels = [];
+    if (bestOfferRes.offer && offerDiscount > 0) discountLabels.push(bestOfferRes.offer.badge || bestOfferRes.offer.title);
+    if (promoRes.valid && promoDiscount > 0) discountLabels.push(`Code ${promoRes.promo.code} (${promoRes.promo.label})`);
+
+    const verifiedItems = [];
+    const stripeLineItems = [];
+
+    for (const it of rawVerified) {
+      const discountedUnitPrice = Math.round(it.basePrice * discountRatio * 100) / 100;
+      const unitAmountCents = Math.max(50, Math.round(discountedUnitPrice * 100));
+
+      verifiedItems.push({
+        id: it.id,
+        name: it.name,
+        brand: it.brand,
+        color: it.color,
+        size: it.size,
+        option: it.option,
+        price: unitAmountCents / 100,
+        costPrice: it.costPrice,
+        quantity: it.quantity
+      });
+
+      const descParts = [`Taille : ${it.size}`, `Coloris : ${it.color}`];
+      if (it.option) descParts.push(`Option : ${it.option}`);
+      if (discountLabels.length > 0) descParts.push(discountLabels.join(' + '));
 
       const productData = {
-        name: `${prodBrand} — ${prodName}`.slice(0, 120),
+        name: `${it.brand} — ${it.name}`.slice(0, 120),
         description: descParts.join(' • ').slice(0, 250)
       };
-      if (itemId && origin.startsWith('https://')) {
-        productData.images = [`${origin}/api/products?productImg=${encodeURIComponent(itemId)}`];
+      if (it.id && origin.startsWith('https://')) {
+        productData.images = [`${origin}/api/products?productImg=${encodeURIComponent(it.id)}`];
       }
 
       stripeLineItems.push({
@@ -297,7 +351,7 @@ const handler = async (req, res) => {
           unit_amount: unitAmountCents,
           product_data: productData
         },
-        quantity: qty
+        quantity: it.quantity
       });
     }
 
@@ -323,7 +377,7 @@ const handler = async (req, res) => {
         email: safeCustEmail
       },
       items: verifiedItems,
-      promoCode: discountPercent > 0 ? normalizedPromo : '',
+      promoCode: promoRes.valid ? promoRes.promo.code : (bestOfferRes.offer ? bestOfferRes.offer.badge : ''),
       subtotal: itemsSubtotal,
       shippingCost,
       total: finalTotal
