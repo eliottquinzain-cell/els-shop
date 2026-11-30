@@ -14,7 +14,7 @@
   "customWebhookUrl": "",
   "autoSendTrackingWhatsApp": true,
   "autoSendTrackingSms": true,
-  "updatedAt": "2026-11-30T19:33:44.377Z",
+  "updatedAt": "2026-11-30T20:02:37.542Z",
   "updatedBy": "Ilies",
   "offers": [],
   "pushSubscriptions": [
@@ -40,6 +40,18 @@
         "keys": {
           "p256dh": "BIwMXErQS_XWlilIr_YM4QSP4YlDYURUXsGcx4eUMc4K7A3r5Od1p28EstbUWc8Irku20oyq0YMQ6FWvScAjnhk",
           "auth": "KkXLjROiN5_egDXiRMXOsQ"
+        }
+      }
+    },
+    {
+      "user": "Ilies",
+      "device": "Android/Desktop",
+      "createdAt": "2026-11-30T20:02:37.394Z",
+      "subscription": {
+        "endpoint": "https://web.push.apple.com/QEeYdS9eZuFU3kK2rkUUNLyfM5JSpUReKkIGCf0lFZKQSMPwjhsNDA71d5iMJ5PqL95yLDQXBh6CWra20-W1zUJoiB4GYIpL8o6oiHAx8mFDaNO2dpCUiUh1Q9LNzzHLIq21vVsVIqz428ptUdN4U5b9N6juCcehR1RzbiCZRUo",
+        "keys": {
+          "p256dh": "BG1YH56Cd1Iy_Q7M_2UzPr934fSSTjjIvIWhoCQ7jyvLXEjmbTUmOKBPrKBOtflMhQJ8zUnh_Il6cX4rDMZn9So",
+          "auth": "l-F3fSV4yxDOkCLeZ8yJyw"
         }
       }
     }
