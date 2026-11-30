@@ -207,8 +207,8 @@ async function getSettings() {
 
   const defaultSettings = {
     paymentProvider: 'stripe',
-    shippingCost: 4.90,
-    supplierWhatsAppPhone: process.env.SUPPLIER_WHATSAPP_PHONE || '',
+    shippingCost: 5.00,
+    supplierWhatsAppPhone: process.env.SUPPLIER_WHATSAPP_PHONE || '+86 198 7593 6882',
     supplierName: 'Fournisseur Principal',
     westernUnionDefaultFee: 4.90,
     greenApiInstanceId: process.env.GREEN_API_INSTANCE_ID || '',
@@ -253,7 +253,7 @@ async function getSettings() {
     const cleanParsed = { ...parsed };
     delete cleanParsed.paypalEmail;
     delete cleanParsed.paypalMeSlug;
-    cachedSettings = { ...defaultSettings, ...cleanParsed, paymentProvider: 'stripe', shippingCost: 4.90 };
+    cachedSettings = { ...defaultSettings, ...cleanParsed, paymentProvider: 'stripe', shippingCost: 5.00 };
     lastSettingsCacheTime = now;
     return cachedSettings;
   } catch (err) {
@@ -291,7 +291,7 @@ async function saveSettings(newSettings, authorName = 'Admin') {
     ...current,
     ...newSettings,
     paymentProvider: 'stripe',
-    shippingCost: 4.90,
+    shippingCost: 5.00,
     updatedAt: new Date().toISOString(),
     updatedBy: authorName
   };
