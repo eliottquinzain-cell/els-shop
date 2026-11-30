@@ -119,6 +119,10 @@
                         <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
                         <span>Catalogue Sheet</span>
                     </button>
+                    <button onclick="switchTab('promos')" id="nav-promos" class="px-3.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Offres &amp; Promos</span>
+                    </button>
                 </nav>
 
                 <div class="flex items-center gap-2">
@@ -428,10 +432,206 @@
 
             </section>
 
+            <!-- ========================================================== -->
+            <!-- TAB 4 : OFFRES, LOTS & CODES PROMO                         -->
+            <!-- ========================================================== -->
+            <section id="tab-promos" class="hidden space-y-6">
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- BLOC 1 : CRÉER UNE OFFRE / UN LOT -->
+                    <div class="p-5 rounded-2xl bg-els-card border border-els-border space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-sm font-black uppercase text-white flex items-center gap-2">
+                                    <span>🎁</span><span>Créer une Offre ou un Lot</span>
+                                </h2>
+                                <p class="text-[11px] text-zinc-400">Affiché automatiquement sur l'Accueil &amp; appliqué au panier + Stripe.</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="submitNewOffer(event)" class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Titre de l'offre *</label>
+                                <input type="text" id="offerTitle" required placeholder="Ex : -15% en achetant 1 Doudoune + 1 Veste" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Description / Détails</label>
+                                <input type="text" id="offerSubtitle" placeholder="Ex : Réduction appliquée automatiquement dans le panier." class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Type</label>
+                                    <select id="offerDiscountType" class="w-full bg-black border border-zinc-800 rounded-xl px-2.5 py-2 text-white">
+                                        <option value="percent">% Pourcentage</option>
+                                        <option value="fixed">€ Montant fixe</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Valeur *</label>
+                                    <input type="number" step="1" min="1" id="offerDiscountValue" value="15" required class="w-full bg-black border border-emerald-500/40 rounded-xl px-3 py-2 text-emerald-400 font-mono font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Badge</label>
+                                    <input type="text" id="offerBadge" placeholder="-15% LOT" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Condition d'application</label>
+                                <select id="offerConditionType" onchange="toggleOfferConditionFields()" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                                    <option value="bundle_categories">📦 Lot / Duo (Ex : 1 Doudoune + 1 Veste)</option>
+                                    <option value="min_items">🛍️ Dès X articles dans le panier</option>
+                                    <option value="min_amount">💶 Dès X € de commande</option>
+                                    <option value="all">✨ Sur toute la commande (sans condition)</option>
+                                </select>
+                            </div>
+
+                            <div id="offerBundleFields" class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-zinc-950 border border-zinc-800">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Article 1</label>
+                                    <select id="offerBundleCatA" class="w-full bg-black border border-zinc-800 rounded-lg px-2.5 py-2 text-white">
+                                        <option value="doudoune">Doudoune</option>
+                                        <option value="vestes">Veste</option>
+                                        <option value="sweats">Sweat / Hoodie</option>
+                                        <option value="chaussures">Chaussures</option>
+                                        <option value="t-shirts">T-shirt</option>
+                                        <option value="pantalons">Pantalon</option>
+                                        <option value="any">N'importe quel article</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">+ Article 2</label>
+                                    <select id="offerBundleCatB" class="w-full bg-black border border-zinc-800 rounded-lg px-2.5 py-2 text-white">
+                                        <option value="vestes">Veste</option>
+                                        <option value="doudoune">Doudoune</option>
+                                        <option value="sweats">Sweat / Hoodie</option>
+                                        <option value="chaussures">Chaussures</option>
+                                        <option value="t-shirts">T-shirt</option>
+                                        <option value="pantalons">Pantalon</option>
+                                        <option value="any">N'importe quel article</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="offerMinItemsField" class="hidden">
+                                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Nombre minimum d'articles</label>
+                                <input type="number" min="2" id="offerMinItems" value="2" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white font-mono">
+                            </div>
+
+                            <div id="offerMinAmountField" class="hidden">
+                                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Montant minimum (€)</label>
+                                <input type="number" min="1" id="offerMinAmount" value="100" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white font-mono">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Date limite (optionnel)</label>
+                                    <input type="date" id="offerExpiresAt" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Style / Couleur</label>
+                                    <select id="offerAccent" class="w-full bg-black border border-zinc-800 rounded-xl px-2.5 py-2 text-white">
+                                        <option value="emerald">🟢 Émeraude (Premium)</option>
+                                        <option value="amber">🟡 Or (Flash / Limité)</option>
+                                        <option value="violet">🟣 Violet (VIP)</option>
+                                        <option value="rose">🔴 Rouge (Hot Deal)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnCreateOffer" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-black uppercase tracking-wider cursor-pointer transition">
+                                Publier l'offre sur le site
+                            </button>
+                        </form>
+
+                        <div class="pt-3 border-t border-zinc-900 space-y-2">
+                            <div class="text-[11px] font-bold uppercase text-zinc-400">Offres actives &amp; enregistrées</div>
+                            <div id="hqOffersList" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- BLOC 2 : CRÉER & GÉRER LES CODES PROMO -->
+                    <div class="p-5 rounded-2xl bg-els-card border border-els-border space-y-4">
+                        <div>
+                            <h2 class="text-sm font-black uppercase text-white flex items-center gap-2">
+                                <span>🎟️</span><span>Codes Promo</span>
+                            </h2>
+                            <p class="text-[11px] text-zinc-400">Créez des codes promo personnalisés (validés automatiquement dans le panier et Stripe).</p>
+                        </div>
+
+                        <form onsubmit="submitNewPromo(event)" class="space-y-3 text-xs">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Code Promo *</label>
+                                    <input type="text" id="promoCodeInput" required placeholder="Ex : ELS15" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white uppercase font-mono font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Note (optionnel)</label>
+                                    <input type="text" id="promoDescInput" placeholder="Ex : Promo Insta / VIP" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Type de remise</label>
+                                    <select id="promoDiscountType" class="w-full bg-black border border-zinc-800 rounded-xl px-2.5 py-2 text-white">
+                                        <option value="percent">% Pourcentage</option>
+                                        <option value="fixed">€ Montant fixe</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Valeur *</label>
+                                    <input type="number" step="1" min="1" id="promoDiscountValue" value="10" required class="w-full bg-black border border-emerald-500/40 rounded-xl px-3 py-2 text-emerald-400 font-mono font-bold">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Min. €</label>
+                                    <input type="number" min="0" id="promoMinAmount" placeholder="0" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Min. articles</label>
+                                    <input type="number" min="0" id="promoMinItems" placeholder="0" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Max utilisations</label>
+                                    <input type="number" min="0" id="promoMaxUses" placeholder="Illimité" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white font-mono">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 items-end">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Date d'expiration (optionnel)</label>
+                                    <input type="date" id="promoExpiresAt" class="w-full bg-black border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                                </div>
+                                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 cursor-pointer">
+                                    <input type="checkbox" id="promoCombinable" checked class="accent-emerald-400">
+                                    <span class="text-[11px] text-zinc-300 font-semibold">Cumulable avec offres</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" id="btnCreatePromo" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase tracking-wider cursor-pointer transition">
+                                Créer le code promo
+                            </button>
+                        </form>
+
+                        <div class="pt-3 border-t border-zinc-900 space-y-2">
+                            <div class="text-[11px] font-bold uppercase text-zinc-400">Codes promo enregistrés</div>
+                            <div id="hqPromosList" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
         </main>
 
-        <!-- Mobile Bottom Navigation (3 Tabs) -->
-        <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-els-bg/95 backdrop-blur-md border-t border-els-border flex items-center justify-around py-2 px-2">
+        <!-- Mobile Bottom Navigation (4 Tabs) -->
+        <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-els-bg/95 backdrop-blur-md border-t border-els-border flex items-center justify-around py-2 px-1">
             <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="flex-1 flex flex-col items-center gap-1 text-white text-[10px] font-bold">
                 <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
                 <span>Bénéfices</span>
@@ -439,11 +639,15 @@
             <button onclick="switchTab('orders')" id="mnav-orders" class="relative flex-1 flex flex-col items-center gap-1 text-zinc-500 text-[10px] font-bold">
                 <i data-lucide="package" class="w-5 h-5"></i>
                 <span>Commandes</span>
-                <span id="mnavOrdersBadge" class="hidden absolute top-0 right-6 px-1.5 rounded-full bg-amber-400 text-black text-[9px] font-black">0</span>
+                <span id="mnavOrdersBadge" class="hidden absolute top-0 right-4 px-1.5 rounded-full bg-amber-400 text-black text-[9px] font-black">0</span>
             </button>
             <button onclick="switchTab('catalog')" id="mnav-catalog" class="flex-1 flex flex-col items-center gap-1 text-zinc-500 text-[10px] font-bold">
                 <i data-lucide="table-2" class="w-5 h-5"></i>
                 <span>Sheet</span>
+            </button>
+            <button onclick="switchTab('promos')" id="mnav-promos" class="flex-1 flex flex-col items-center gap-1 text-zinc-500 text-[10px] font-bold">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span>Offres</span>
             </button>
         </nav>
 
@@ -715,7 +919,7 @@
         // ==========================================
         function switchTab(tab) {
             currentTab = tab;
-            ['dashboard', 'orders', 'catalog'].forEach((t) => {
+            ['dashboard', 'orders', 'catalog', 'promos'].forEach((t) => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
                 const dBtn = document.getElementById(`nav-${t}`);
                 const mBtn = document.getElementById(`mnav-${t}`);
@@ -757,6 +961,7 @@
                     allOrders = Array.isArray(data.orders) ? data.orders : [];
                     sysSettings = data.settings || {};
                     populateSettingsInputs();
+                    renderPromosAndOffers();
                     renderDashboard();
                     renderOrders();
                 }
@@ -1633,9 +1838,236 @@
             }
         }
 
+        // ==========================================
+        // OFFRES / LOTS & CODES PROMO (HQ MANAGER)
+        // ==========================================
+        function toggleOfferConditionFields() {
+            const type = document.getElementById('offerConditionType')?.value || 'bundle_categories';
+            document.getElementById('offerBundleFields')?.classList.toggle('hidden', type !== 'bundle_categories');
+            document.getElementById('offerMinItemsField')?.classList.toggle('hidden', type !== 'min_items');
+            document.getElementById('offerMinAmountField')?.classList.toggle('hidden', type !== 'min_amount');
+        }
+
+        function formatOfferCondition(o) {
+            if (o.conditionType === 'bundle_categories') {
+                return `Lot : ${o.bundleCatA || 'Article 1'} + ${o.bundleCatB || 'Article 2'}`;
+            }
+            if (o.conditionType === 'min_items') return `Dès ${o.minItems || 2} articles`;
+            if (o.conditionType === 'min_amount') return `Dès ${o.minAmount || 100} € d'achat`;
+            return 'Sur toute la commande';
+        }
+
+        function renderPromosAndOffers() {
+            const offersBox = document.getElementById('hqOffersList');
+            const promosBox = document.getElementById('hqPromosList');
+            const offers = Array.isArray(sysSettings.offers) ? sysSettings.offers : [];
+            const promos = Array.isArray(sysSettings.promoCodes) ? sysSettings.promoCodes : [];
+
+            if (offersBox) {
+                if (offers.length === 0) {
+                    offersBox.innerHTML = `<div class="p-4 rounded-xl bg-zinc-950 border border-zinc-900 text-center text-xs text-zinc-500">Aucune offre créée. Créez votre première offre ci-dessus !</div>`;
+                } else {
+                    offersBox.innerHTML = offers.map((o) => {
+                        const valLabel = o.discountType === 'fixed' ? `-${o.discountValue} €` : `-${o.discountValue}%`;
+                        const expLabel = o.expiresAt ? `⏳ Jusqu'au ${o.expiresAt}` : '∞ Sans date limite';
+                        return `
+                        <div class="p-3 rounded-xl bg-zinc-950 border ${o.active ? 'border-emerald-500/30' : 'border-zinc-800 opacity-60'} space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-full bg-white text-black text-[10px] font-black">${escHtml(o.badge || valLabel)}</span>
+                                        <span class="text-xs font-bold text-white">${escHtml(o.title)}</span>
+                                    </div>
+                                    ${o.subtitle ? `<p class="text-[11px] text-zinc-400 mt-0.5">${escHtml(o.subtitle)}</p>` : ''}
+                                    <div class="flex flex-wrap items-center gap-2 text-[10px] text-zinc-500 mt-1 font-mono">
+                                        <span>${escHtml(formatOfferCondition(o))}</span>
+                                        <span>•</span>
+                                        <span>${escHtml(expLabel)}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="toggleOffer('${escHtml(o.id)}')" class="px-2.5 py-1 rounded-lg ${o.active ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-zinc-900 text-zinc-400 border border-zinc-700'} text-[10px] font-bold cursor-pointer">
+                                        ${o.active ? 'Active' : 'En pause'}
+                                    </button>
+                                    <button type="button" onclick="deleteOffer('${escHtml(o.id)}')" class="px-2 py-1 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer">✕</button>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            if (promosBox) {
+                if (promos.length === 0) {
+                    promosBox.innerHTML = `<div class="p-4 rounded-xl bg-zinc-950 border border-zinc-900 text-center text-xs text-zinc-500">Aucun code promo personnalisé créé.</div>`;
+                } else {
+                    promosBox.innerHTML = promos.map((p) => {
+                        const valLabel = p.discountType === 'fixed' ? `-${p.discountValue} €` : `-${p.discountValue}%`;
+                        const meta = [];
+                        if (p.minAmount > 0) meta.push(`Min. ${p.minAmount} €`);
+                        if (p.minItems > 0) meta.push(`Min. ${p.minItems} art.`);
+                        if (p.maxUses > 0) meta.push(`${p.usedCount || 0}/${p.maxUses} util.`);
+                        if (p.expiresAt) meta.push(`Exp. ${p.expiresAt}`);
+                        meta.push(p.combinable === false ? 'Non cumulable' : 'Cumulable');
+                        return `
+                        <div class="p-3 rounded-xl bg-zinc-950 border ${p.active ? 'border-emerald-500/30' : 'border-zinc-800 opacity-60'} flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono font-black text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${escHtml(p.code)}</span>
+                                    <span class="text-xs font-bold text-white">${valLabel}</span>
+                                    ${p.description ? `<span class="text-[11px] text-zinc-400 truncate">${escHtml(p.description)}</span>` : ''}
+                                </div>
+                                <div class="text-[10px] text-zinc-500 font-mono mt-1">${escHtml(meta.join(' • '))}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="togglePromo('${escHtml(p.id)}')" class="px-2.5 py-1 rounded-lg ${p.active ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-zinc-900 text-zinc-400 border border-zinc-700'} text-[10px] font-bold cursor-pointer">
+                                    ${p.active ? 'Actif' : 'Pause'}
+                                </button>
+                                <button type="button" onclick="deletePromo('${escHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 text-[10px] font-bold cursor-pointer">✕</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+        }
+
+        async function submitNewOffer(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnCreateOffer');
+            btn.disabled = true; btn.innerText = 'Publication...';
+            const token = localStorage.getItem('els_admin_jwt');
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        action: 'save_offer',
+                        offer: {
+                            title: document.getElementById('offerTitle').value.trim(),
+                            subtitle: document.getElementById('offerSubtitle').value.trim(),
+                            discountType: document.getElementById('offerDiscountType').value,
+                            discountValue: parseFloat(document.getElementById('offerDiscountValue').value) || 15,
+                            badge: document.getElementById('offerBadge').value.trim(),
+                            conditionType: document.getElementById('offerConditionType').value,
+                            bundleCatA: document.getElementById('offerBundleCatA').value,
+                            bundleCatB: document.getElementById('offerBundleCatB').value,
+                            minItems: parseInt(document.getElementById('offerMinItems').value, 10) || 0,
+                            minAmount: parseFloat(document.getElementById('offerMinAmount').value) || 0,
+                            expiresAt: document.getElementById('offerExpiresAt').value,
+                            accent: document.getElementById('offerAccent').value,
+                            active: true
+                        }
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    sysSettings.offers = data.offers || [];
+                    document.getElementById('offerTitle').value = '';
+                    document.getElementById('offerSubtitle').value = '';
+                    document.getElementById('offerBadge').value = '';
+                    document.getElementById('offerExpiresAt').value = '';
+                    renderPromosAndOffers();
+                    showToast('🎁 Offre publiée sur le site !');
+                } else {
+                    alert(data.error || 'Erreur');
+                }
+            } catch (err) { alert('Erreur réseau.'); }
+            finally { btn.disabled = false; btn.innerText = 'Publier l\'offre sur le site'; }
+        }
+
+        async function toggleOffer(offerId) {
+            const token = localStorage.getItem('els_admin_jwt');
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ action: 'toggle_offer', offerId })
+            });
+            const data = await res.json();
+            if (data.success) { sysSettings.offers = data.offers || []; renderPromosAndOffers(); showToast('Statut offre mis à jour.'); }
+        }
+
+        async function deleteOffer(offerId) {
+            if (!confirm('Supprimer définitivement cette offre ?')) return;
+            const token = localStorage.getItem('els_admin_jwt');
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ action: 'delete_offer', offerId })
+            });
+            const data = await res.json();
+            if (data.success) { sysSettings.offers = data.offers || []; renderPromosAndOffers(); showToast('Offre supprimée.'); }
+        }
+
+        async function submitNewPromo(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnCreatePromo');
+            btn.disabled = true; btn.innerText = 'Création...';
+            const token = localStorage.getItem('els_admin_jwt');
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        action: 'save_promo',
+                        promo: {
+                            code: document.getElementById('promoCodeInput').value.trim().toUpperCase(),
+                            description: document.getElementById('promoDescInput').value.trim(),
+                            discountType: document.getElementById('promoDiscountType').value,
+                            discountValue: parseFloat(document.getElementById('promoDiscountValue').value) || 10,
+                            minAmount: parseFloat(document.getElementById('promoMinAmount').value) || 0,
+                            minItems: parseInt(document.getElementById('promoMinItems').value, 10) || 0,
+                            maxUses: parseInt(document.getElementById('promoMaxUses').value, 10) || 0,
+                            expiresAt: document.getElementById('promoExpiresAt').value,
+                            combinable: document.getElementById('promoCombinable').checked,
+                            active: true
+                        }
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    sysSettings.promoCodes = data.promoCodes || [];
+                    document.getElementById('promoCodeInput').value = '';
+                    document.getElementById('promoDescInput').value = '';
+                    document.getElementById('promoMinAmount').value = '';
+                    document.getElementById('promoMinItems').value = '';
+                    document.getElementById('promoMaxUses').value = '';
+                    document.getElementById('promoExpiresAt').value = '';
+                    renderPromosAndOffers();
+                    showToast(`🎟️ ${data.message}`);
+                } else {
+                    alert(data.error || 'Erreur');
+                }
+            } catch (err) { alert('Erreur réseau.'); }
+            finally { btn.disabled = false; btn.innerText = 'Créer le code promo'; }
+        }
+
+        async function togglePromo(promoId) {
+            const token = localStorage.getItem('els_admin_jwt');
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ action: 'toggle_promo', promoId })
+            });
+            const data = await res.json();
+            if (data.success) { sysSettings.promoCodes = data.promoCodes || []; renderPromosAndOffers(); showToast('Statut code promo mis à jour.'); }
+        }
+
+        async function deletePromo(promoId) {
+            if (!confirm('Supprimer définitivement ce code promo ?')) return;
+            const token = localStorage.getItem('els_admin_jwt');
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ action: 'delete_promo', promoId })
+            });
+            const data = await res.json();
+            if (data.success) { sysSettings.promoCodes = data.promoCodes || []; renderPromosAndOffers(); showToast('Code promo supprimé.'); }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             initIcons();
             initCropDrag();
+            toggleOfferConditionFields();
             checkAuth();
         });
     </script>
