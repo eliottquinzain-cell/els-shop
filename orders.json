@@ -1,1 +1,54 @@
-[]
+[
+  {
+    "id": "ELS-CMD-1059",
+    "customerName": "Cyprien Prevost",
+    "customerEmail": "cyprienprevost7@gmail.com",
+    "customerPhone": "0786575431",
+    "customerAddress": "Rue David, 59493 Villeneuve-d'Ascq, France",
+    "customerAddressDetails": {
+      "country": "France",
+      "street": "Rue David",
+      "complement": "",
+      "postalCode": "59493",
+      "city": "Villeneuve-d'Ascq"
+    },
+    "items": [
+      {
+        "id": "gs-burberry-doudoune-burberry-pu",
+        "name": "Doudoune Burberry Puffer Jacket",
+        "brand": "Burberry",
+        "color": "Noir",
+        "size": "M",
+        "image": "https://els-shop.vercel.app/api/products?productImg=gs-burberry-doudoune-burberry-pu",
+        "price": 110,
+        "costPrice": 75,
+        "quantity": 1
+      }
+    ],
+    "subtotal": 110,
+    "shippingCost": 0,
+    "total": 110,
+    "supplierCost": 75,
+    "westernUnionFee": 0,
+    "stripeFee": 1.9,
+    "supplierOrdered": false,
+    "supplierOrderedAt": "",
+    "supplierOrderedBy": "",
+    "supplierPaid": false,
+    "supplierPaidAt": "",
+    "supplierPaidBy": "",
+    "westernUnionMtcn": "",
+    "paymentMethod": "Stripe (CB / Apple Pay / Google Pay)",
+    "paymentVerified": true,
+    "paymentVerifiedAt": "2026-11-30T22:10:32.132Z",
+    "stripeSessionId": "cs_live_agX8A4LM8lzjKcFmR2VwEO64ybdLxOhhnCSRKxccrKqVOfq6nnM6GYDhd3",
+    "stripePaymentIntentId": "pi_3UhchZB4NwIob22w1HIzQ2QJ",
+    "status": "en_preparation",
+    "statusLabel": "En préparation",
+    "trackingNumber": "",
+    "carrier": "Colissimo",
+    "notes": "Paiement Stripe confirmé (110.00 € • Réf: pi_3UhchZB4NwIob22w1HIzQ2QJ)",
+    "createdAt": "2026-11-30T22:10:32.132Z",
+    "createdBy": "Boutique Web (Stripe)"
+  }
+]
