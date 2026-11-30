@@ -661,22 +661,43 @@
                     </select>
                 </div>
 
-                <!-- Champ Adresse avec suggestions réelles en temps réel -->
-                <div class="relative">
-                    <label for="chkStreet" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">
-                        Adresse (N° et nom de rue) * <span class="text-zinc-500 font-normal normal-case">— tapez pour choisir une adresse réelle</span>
-                    </label>
-                    <div class="relative">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input 
-                            type="text" 
-                            id="chkStreet" 
-                            autocomplete="off" 
-                            required 
-                            oninput="handleAddressAutocomplete(this.value)"
-                            placeholder="Ex: 15 Rue de Rivoli, Paris..." 
-                            class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white focus:outline-none transition"
-                        >
+                <!-- Champ N° de rue + Nom de rue avec suggestions réelles en temps réel -->
+                <div class="relative space-y-1.5">
+                    <div class="grid grid-cols-5 gap-2.5">
+                        <div class="col-span-2">
+                            <label for="chkStreetNumber" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">
+                                N° de rue *
+                            </label>
+                            <input 
+                                type="text" 
+                                id="chkStreetNumber" 
+                                autocomplete="off" 
+                                required 
+                                oninput="clearStreetNumberError()"
+                                placeholder="Ex: 15 bis" 
+                                class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white font-mono focus:outline-none transition"
+                            >
+                        </div>
+                        <div class="col-span-3">
+                            <label for="chkStreet" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">
+                                Nom de la rue *
+                            </label>
+                            <div class="relative">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input 
+                                    type="text" 
+                                    id="chkStreet" 
+                                    autocomplete="off" 
+                                    required 
+                                    oninput="handleAddressAutocomplete(this.value)"
+                                    placeholder="Rue de Rivoli..." 
+                                    class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white focus:outline-none transition"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <div id="streetNumberHint" class="hidden text-[11px] font-semibold text-amber-400 flex items-center gap-1.5">
+                        <span>⚠️ Merci d'indiquer votre numéro de rue (ex: 12, 15 bis...) pour la livraison.</span>
                     </div>
                     <!-- Dropdown Suggestions Adresses Réelles -->
                     <div id="addressSuggestionsBox" class="hidden absolute left-0 right-0 mt-1 bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl overflow-hidden z-30 max-h-56 overflow-y-auto divide-y divide-zinc-800">
@@ -2069,7 +2090,9 @@
                         const data = await resp.json();
                         suggestions = (data.features || []).map((f) => ({
                             label: f.properties?.label || '',
-                            street: f.properties?.name || '',
+                            housenumber: f.properties?.housenumber || '',
+                            street: f.properties?.street || f.properties?.name || '',
+                            fullStreet: f.properties?.name || '',
                             postalCode: f.properties?.postcode || '',
                             city: f.properties?.city || '',
                             context: f.properties?.context || 'France'
@@ -2089,7 +2112,9 @@
                             const label = [streetPart, postalPart, cityPart, p.country].filter(Boolean).join(', ');
                             return {
                                 label,
-                                street: streetPart || p.name || '',
+                                housenumber: p.housenumber || '',
+                                street: p.street || p.name || '',
+                                fullStreet: streetPart || p.name || '',
                                 postalCode: postalPart,
                                 city: cityPart,
                                 context: p.country || country
@@ -2113,7 +2138,7 @@
                     >
                         <span class="text-emerald-400 text-xs mt-0.5 shrink-0">📍</span>
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-white truncate">${s.street || s.label}</div>
+                            <div class="text-xs font-bold text-white truncate">${s.fullStreet || s.street || s.label}</div>
                             <div class="text-[10px] text-zinc-400 truncate">${[s.postalCode, s.city, s.context].filter(Boolean).join(' • ')}</div>
                         </div>
                     </button>
@@ -2124,21 +2149,62 @@
             }
         }
 
+        function clearStreetNumberError() {
+            const numEl = document.getElementById('chkStreetNumber');
+            const hint = document.getElementById('streetNumberHint');
+            if (numEl) {
+                numEl.classList.remove('border-amber-400', 'ring-1', 'ring-amber-400');
+                numEl.classList.add('border-zinc-800');
+            }
+            if (hint) hint.classList.add('hidden');
+        }
+
+        function showStreetNumberError() {
+            const numEl = document.getElementById('chkStreetNumber');
+            const hint = document.getElementById('streetNumberHint');
+            if (numEl) {
+                numEl.classList.remove('border-zinc-800');
+                numEl.classList.add('border-amber-400', 'ring-1', 'ring-amber-400');
+                numEl.focus();
+            }
+            if (hint) hint.classList.remove('hidden');
+        }
+
         function selectAddressSuggestion(idx) {
             const s = currentAddressSuggestions[idx];
             if (!s) return;
 
+            const numEl = document.getElementById('chkStreetNumber');
             const streetEl = document.getElementById('chkStreet');
             const postalEl = document.getElementById('chkPostalCode');
             const cityEl = document.getElementById('chkCity');
             const badge = document.getElementById('addressVerifiedBadge');
 
-            if (streetEl) streetEl.value = s.street || s.label;
+            let detectedNum = String(s.housenumber || '').trim();
+            let cleanStreet = String(s.street || s.fullStreet || s.label || '').trim();
+            if (!detectedNum) {
+                const m = cleanStreet.match(/^(\d+[A-Za-z]?(?:\s*(?:bis|ter|quater))?)\s*,?\s+(.+)$/i);
+                if (m) {
+                    detectedNum = m[1].trim();
+                    cleanStreet = m[2].trim();
+                }
+            }
+
+            if (numEl && detectedNum) {
+                numEl.value = detectedNum;
+                clearStreetNumberError();
+            }
+            if (streetEl) streetEl.value = cleanStreet;
             if (postalEl && s.postalCode) postalEl.value = s.postalCode;
             if (cityEl && s.city) cityEl.value = s.city;
             if (badge) badge.classList.remove('hidden');
 
             hideAddressSuggestions();
+
+            // Si la suggestion n'avait pas de numéro et que le champ N° est encore vide, on le met en évidence
+            if (numEl && !numEl.value.trim()) {
+                showStreetNumberError();
+            }
         }
 
         document.addEventListener('click', (e) => {
@@ -2161,7 +2227,8 @@
             const phone = (document.getElementById('chkPhone')?.value || '').trim();
             const email = (document.getElementById('chkEmail')?.value || '').trim();
             const country = (document.getElementById('chkCountry')?.value || 'France').trim();
-            const street = (document.getElementById('chkStreet')?.value || '').trim();
+            const streetNumber = (document.getElementById('chkStreetNumber')?.value || '').trim();
+            const rawStreet = (document.getElementById('chkStreet')?.value || '').trim();
             const complement = (document.getElementById('chkComplement')?.value || '').trim();
             const postalCode = (document.getElementById('chkPostalCode')?.value || '').trim();
             const city = (document.getElementById('chkCity')?.value || '').trim();
@@ -2176,8 +2243,13 @@
                 document.getElementById('chkPhone')?.focus();
                 return;
             }
-            if (!street || street.length < 4) {
-                alert('Veuillez renseigner votre rue et numéro de voie (vous pouvez choisir une suggestion dans la liste).');
+            if (!streetNumber || !/\d/.test(streetNumber)) {
+                showStreetNumberError();
+                alert('Veuillez indiquer votre numéro de rue (ex: 12, 15 bis...) pour garantir la livraison de votre colis.');
+                return;
+            }
+            if (!rawStreet || rawStreet.length < 3) {
+                alert('Veuillez renseigner le nom de votre rue.');
                 document.getElementById('chkStreet')?.focus();
                 return;
             }
@@ -2191,6 +2263,10 @@
                 document.getElementById('chkCity')?.focus();
                 return;
             }
+
+            // Fusion propre N° + Nom de rue (sans doublon si le client l'a aussi saisi dans le nom de rue)
+            const streetStartsWithNum = rawStreet.toLowerCase().startsWith(streetNumber.toLowerCase() + ' ');
+            const street = streetStartsWithNum ? rawStreet : `${streetNumber} ${rawStreet}`.trim();
 
             const formattedAddress = [
                 street,
@@ -2206,6 +2282,7 @@
                 phone,
                 email,
                 country,
+                streetNumber,
                 street,
                 complement,
                 postalCode,
