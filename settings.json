@@ -14,7 +14,22 @@
   "customWebhookUrl": "",
   "autoSendTrackingWhatsApp": true,
   "autoSendTrackingSms": true,
-  "updatedAt": "2026-11-30T17:07:07.327Z",
+  "updatedAt": "2026-11-30T17:40:34.478Z",
   "updatedBy": "Ilies",
-  "offers": []
+  "offers": [],
+  "pushSubscriptions": [
+    {
+      "user": "Ilies",
+      "device": "iPhone PWA",
+      "createdAt": "2026-11-30T17:40:34.328Z",
+      "subscription": {
+        "endpoint": "https://web.push.apple.com/QGmPq8_ZclioU8-6cSyOz4lIPlvec70FpYa5qaSIhmMosxj15h9Mpojg19IhiMSkKK-Fvtops6nWoRKN7UAGOJx3Lrlk_59SLdXavqCpz3jid0r9JtICczm6ts8bNlmvOEyqo0NrE70nj_7DOLofsiWjSCEo7phaVjccvYwrWKo",
+        "expirationTime": null,
+        "keys": {
+          "p256dh": "BKmAOyZa7x3YPjvWgPNHR8x66lbEfU8U5bC6TaxakFKtumaWOTGVqknirXUvEuPTLE65sGKs-hhV_gnldGuf644",
+          "auth": "9osxJF5o3zunu6ezDG5zeg"
+        }
+      }
+    }
+  ]
 }
