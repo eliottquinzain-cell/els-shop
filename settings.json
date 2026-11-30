@@ -14,7 +14,7 @@
   "customWebhookUrl": "",
   "autoSendTrackingWhatsApp": true,
   "autoSendTrackingSms": true,
-  "updatedAt": "2026-11-30T19:33:17.875Z",
+  "updatedAt": "2026-11-30T19:33:27.259Z",
   "updatedBy": "Ilies",
   "offers": [],
   "pushSubscriptions": [
@@ -50,6 +50,12 @@
       "x": 0,
       "y": 0,
       "fit": "contain"
+    },
+    "gs-veste-pays-veste-bresil": {
+      "zoom": 1,
+      "x": 0,
+      "y": 0,
+      "fit": "cover"
     }
   }
 }
