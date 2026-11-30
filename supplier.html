@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ELS.SHOP — Supplier Fulfillment Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Outfit"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #07070a; color: #f4f4f5; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-[#101015] border border-white/10 p-6 sm:p-7 space-y-5 shadow-2xl">
+            <div class="text-center space-y-1.5">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-semibold">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span>Secure Supplier Portal</span>
+                </div>
+                <h1 class="font-display font-bold text-2xl text-white">ELS<span class="text-zinc-500">.</span>SHOP</h1>
+                <p class="text-xs text-zinc-400">Enter your supplier access code to view orders &amp; submit tracking numbers.</p>
+            </div>
+
+            <form onsubmit="handleSupplierLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1.5">Access Password</label>
+                    <input type="password" id="supPasswordInput" required placeholder="••••••••••••" class="w-full bg-black border border-white/15 focus:border-white rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none">
+                </div>
+                <div id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+                <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-sm transition cursor-pointer">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN PORTAL VIEW -->
+    <div id="portalView" class="hidden min-h-screen pb-16">
+        <!-- Top Header -->
+        <header class="sticky top-0 z-30 bg-[#07070a]/90 backdrop-blur-xl border-b border-white/[0.08]">
+            <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="font-display font-bold text-lg text-white">ELS<span class="text-zinc-500">.</span>SHOP</span>
+                    <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-300">Supplier Portal</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="loadSupplierOrders()" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-zinc-300 transition cursor-pointer" title="Refresh">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="logoutSupplier()" class="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-rose-500/20 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-rose-300 transition cursor-pointer">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+            <!-- 3 Simple KPI Cards -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="p-4 rounded-2xl bg-[#101015] border border-white/[0.08]">
+                    <div class="text-[11px] font-medium text-zinc-400">To Ship</div>
+                    <div id="statToShip" class="font-display font-bold text-2xl sm:text-3xl text-amber-400 mt-1">0</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#101015] border border-white/[0.08]">
+                    <div class="text-[11px] font-medium text-zinc-400">Unpaid Total</div>
+                    <div id="statUnpaid" class="font-display font-bold text-xl sm:text-3xl text-rose-400 mt-1">0.00 €</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#101015] border border-white/[0.08]">
+                    <div class="text-[11px] font-medium text-zinc-400">Paid Total</div>
+                    <div id="statPaid" class="font-display font-bold text-xl sm:text-3xl text-emerald-400 mt-1">0.00 €</div>
+                </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button onclick="setFilter('all')" id="flt-all" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold cursor-pointer">All Orders</button>
+                <button onclick="setFilter('to_ship')" id="flt-to_ship" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">📦 To Ship</button>
+                <button onclick="setFilter('unpaid')" id="flt-unpaid" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">⏳ Unpaid</button>
+                <button onclick="setFilter('paid')" id="flt-paid" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">✅ Paid (WU)</button>
+                <button onclick="setFilter('shipped')" id="flt-shipped" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">🚚 Shipped</button>
+            </div>
+
+            <!-- Orders List -->
+            <div id="ordersContainer" class="space-y-4"></div>
+        </main>
+    </div>
+
+    <!-- PHOTO ZOOM LIGHTBOX -->
+    <div id="photoLightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 cursor-zoom-out">
+        <img id="lightboxImg" src="" alt="" class="max-w-full max-h-[90vh] object-contain rounded-2xl border border-white/15">
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-zinc-900 border border-emerald-500/60 text-white px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl translate-y-24 opacity-0 transition-all duration-300 pointer-events-none"></div>
+
+    <script>
+        let supplierOrders = [];
+        let activeFilter = 'all';
+
+        function initIcons() { if (window.lucide) lucide.createIcons(); }
+        function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function fmtEur(n) { return (Number(n) || 0).toFixed(2) + ' €'; }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3200);
+        }
+
+        function openLightbox(src) {
+            if (!src) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('photoLightbox').classList.remove('hidden');
+        }
+        function closeLightbox() {
+            document.getElementById('photoLightbox').classList.add('hidden');
+        }
+
+        function copyText(text, label) {
+            navigator.clipboard.writeText(text).then(() => showToast(`📋 ${label} copied!`));
+        }
+
+        async function handleSupplierLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const errEl = document.getElementById('loginError');
+            errEl.classList.add('hidden');
+            btn.disabled = true; btn.innerText = 'Signing in...';
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'supplier_login',
+                        password: document.getElementById('supPasswordInput').value
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.success && data.token) {
+                    localStorage.setItem('els_supplier_jwt', data.token);
+                    document.getElementById('loginView').classList.add('hidden');
+                    document.getElementById('portalView').classList.remove('hidden');
+                    loadSupplierOrders();
+                } else {
+                    errEl.innerText = data.error || 'Wrong password.';
+                    errEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                errEl.innerText = 'Network error. Please retry.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.innerText = 'Sign In';
+            }
+        }
+
+        function logoutSupplier() {
+            localStorage.removeItem('els_supplier_jwt');
+            document.getElementById('portalView').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+            document.getElementById('supPasswordInput').value = '';
+        }
+
+        async function loadSupplierOrders() {
+            const token = localStorage.getItem('els_supplier_jwt');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/orders?portal=supplier', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.status === 401) {
+                    logoutSupplier();
+                    return;
+                }
+                const data = await res.json();
+                if (data.success) {
+                    supplierOrders = Array.isArray(data.orders) ? data.orders : [];
+                    const st = data.stats || {};
+                    document.getElementById('statToShip').innerText = st.toShipCount ?? 0;
+                    document.getElementById('statUnpaid').innerText = fmtEur(st.unpaidTotal);
+                    document.getElementById('statPaid').innerText = fmtEur(st.paidTotal);
+                    renderOrders();
+                }
+            } catch (e) {
+                showToast('Error loading orders.');
+            }
+        }
+
+        function setFilter(f) {
+            activeFilter = f;
+            document.querySelectorAll('.flt-btn').forEach(b => {
+                b.className = b.id === `flt-${f}`
+                    ? 'flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold cursor-pointer'
+                    : 'flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer';
+            });
+            renderOrders();
+        }
+
+        function formatFullAddress(o) {
+            const d = o.customerAddressDetails;
+            const lines = [];
+            if (o.customerName) lines.push(`Name: ${o.customerName}`);
+            if (o.customerPhone) lines.push(`Phone: ${o.customerPhone}`);
+            if (d && (d.street || d.city)) {
+                if (d.street) lines.push(`Street: ${d.street}`);
+                if (d.complement) lines.push(`Info: ${d.complement}`);
+                lines.push(`Postal/City: ${[d.postalCode, d.city].filter(Boolean).join(' ')}`);
+                if (d.country) lines.push(`Country: ${d.country}`);
+            } else if (o.customerAddress) {
+                lines.push(`Address: ${o.customerAddress}`);
+            }
+            return lines.join('\n');
+        }
+
+        function renderOrders() {
+            const box = document.getElementById('ordersContainer');
+            let list = [...supplierOrders];
+            if (activeFilter === 'to_ship') list = list.filter(o => !o.trackingNumber && o.status !== 'expedie' && o.status !== 'livre');
+            else if (activeFilter === 'unpaid') list = list.filter(o => !o.supplierPaid);
+            else if (activeFilter === 'paid') list = list.filter(o => o.supplierPaid);
+            else if (activeFilter === 'shipped') list = list.filter(o => Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre');
+
+            if (list.length === 0) {
+                box.innerHTML = `<div class="p-10 rounded-2xl bg-[#101015] border border-white/[0.08] text-center text-sm text-zinc-400">No orders in this filter.</div>`;
+                return;
+            }
+
+            box.innerHTML = list.map(o => {
+                const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+                const isShipped = Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre';
+                const fullAddrText = formatFullAddress(o);
+                const d = o.customerAddressDetails || {};
+
+                return `
+                <div class="rounded-2xl bg-[#101015] border ${isShipped ? 'border-emerald-500/25' : 'border-white/10'} overflow-hidden">
+                    <!-- Order Header -->
+                    <div class="p-4 sm:p-5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 bg-white/[0.02]">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="font-mono font-bold text-sm text-white">${esc(o.id)}</span>
+                            <span class="text-xs text-zinc-500">${esc(dateStr)}</span>
+                            ${o.supplierPaid
+                                ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-[11px] font-bold">✅ PAID (WU)</span>`
+                                : `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-400 text-[11px] font-bold">⏳ UNPAID</span>`
+                            }
+                            ${isShipped
+                                ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-bold">🚚 SHIPPED</span>`
+                                : `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">📦 TO SHIP</span>`
+                            }
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            ${o.westernUnionMtcn ? `
+                                <button onclick="copyText('${esc(o.westernUnionMtcn)}', 'MTCN')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 hover:bg-emerald-500/20 cursor-pointer">
+                                    MTCN: ${esc(o.westernUnionMtcn)} 📋
+                                </button>
+                            ` : ''}
+                            <div class="text-right">
+                                <div class="text-[10px] text-zinc-500 uppercase font-semibold">Supplier Price</div>
+                                <div class="font-display font-bold text-lg text-white">${fmtEur(o.supplierCost)}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
+                        <!-- Items with Exact Color HD Photos -->
+                        <div class="md:col-span-7 space-y-3">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Items to Prepare (Click photo to zoom)</div>
+                            ${(o.items || []).map(it => `
+                                <div class="flex items-center gap-3.5 p-3 rounded-xl bg-black/60 border border-white/[0.07]">
+                                    <div onclick="openLightbox('${esc(it.image)}')" class="w-20 h-24 rounded-xl bg-[#050507] border border-white/10 overflow-hidden shrink-0 flex items-center justify-center cursor-zoom-in">
+                                        <img src="${esc(it.image)}" alt="${esc(it.name)}" class="w-full h-full object-contain">
+                                    </div>
+                                    <div class="min-w-0 flex-1 space-y-1">
+                                        <div class="text-[11px] text-zinc-400 font-medium">${esc(it.brand)}</div>
+                                        <div class="font-display font-semibold text-sm text-white">${esc(it.name)}</div>
+                                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
+                                            <span class="px-2 py-0.5 rounded-full bg-white text-black font-bold">Color: ${esc(it.color)}</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-white/10 text-white font-semibold">Size: ${esc(it.size || 'Std')}</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-bold">Qty: ×${it.quantity}</span>
+                                        </div>
+                                        ${it.unitCost > 0 ? `<div class="text-[11px] font-mono text-zinc-400 pt-0.5">Unit price: ${fmtEur(it.unitCost)}</div>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Shipping Address + Tracking Form -->
+                        <div class="md:col-span-5 flex flex-col justify-between gap-4">
+                            <div class="p-3.5 rounded-xl bg-black/60 border border-white/[0.07] space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Customer Address</span>
+                                    <button onclick="copyText(${JSON.stringify(fullAddrText).replace(/"/g, '&quot;')}, 'Address')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white hover:text-black text-white text-[11px] font-semibold transition cursor-pointer">
+                                        📋 Copy Address
+                                    </button>
+                                </div>
+                                <div class="text-xs text-zinc-200 space-y-0.5 leading-relaxed">
+                                    <div class="font-bold text-white">${esc(o.customerName)}</div>
+                                    <div class="font-mono text-sky-300">${esc(o.customerPhone)}</div>
+                                    ${d.street ? `<div>${esc(d.street)}${d.complement ? ' — ' + esc(d.complement) : ''}</div>` : `<div>${esc(o.customerAddress)}</div>`}
+                                    ${(d.postalCode || d.city) ? `<div>${esc(d.postalCode)} ${esc(d.city)}</div>` : ''}
+                                    ${d.country ? `<div class="font-semibold text-white">${esc(d.country)}</div>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Submit Tracking -->
+                            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                                <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Tracking Number</div>
+                                <div class="flex gap-2">
+                                    <select id="supCarrier-${esc(o.id)}" class="bg-black border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">
+                                        <option value="Colissimo" ${o.carrier === 'Colissimo' ? 'selected' : ''}>Colissimo</option>
+                                        <option value="La Poste" ${o.carrier === 'La Poste' ? 'selected' : ''}>La Poste</option>
+                                        <option value="DHL" ${o.carrier === 'DHL' ? 'selected' : ''}>DHL</option>
+                                        <option value="UPS" ${o.carrier === 'UPS' ? 'selected' : ''}>UPS</option>
+                                        <option value="FedEx" ${o.carrier === 'FedEx' ? 'selected' : ''}>FedEx</option>
+                                        <option value="YunExpress" ${o.carrier === 'YunExpress' ? 'selected' : ''}>YunExpress</option>
+                                        <option value="4PX" ${o.carrier === '4PX' ? 'selected' : ''}>4PX</option>
+                                    </select>
+                                    <input type="text" id="supTrk-${esc(o.id)}" value="${esc(o.trackingNumber)}" placeholder="Paste tracking number..." class="flex-1 min-w-0 bg-black border border-white/15 focus:border-white rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none">
+                                </div>
+                                <button type="button" onclick="submitSupplierTracking('${esc(o.id)}', this)" class="w-full py-2.5 rounded-xl ${isShipped ? 'bg-sky-500 hover:bg-sky-400' : 'bg-emerald-500 hover:bg-emerald-400'} text-black text-xs font-bold transition cursor-pointer">
+                                    ${isShipped ? 'Update Tracking Number' : 'Save Tracking & Mark Shipped'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            initIcons();
+        }
+
+        async function submitSupplierTracking(orderId, btn) {
+            const trk = (document.getElementById(`supTrk-${orderId}`)?.value || '').trim();
+            const carrier = document.getElementById(`supCarrier-${orderId}`)?.value || 'Colissimo';
+            if (!trk) { showToast('Please enter a tracking number.'); return; }
+            const token = localStorage.getItem('els_supplier_jwt');
+            btn.disabled = true; btn.innerText = 'Saving...';
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ action: 'supplier_set_tracking', orderId, trackingNumber: trk, carrier })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`✅ ${data.message}`);
+                    loadSupplierOrders();
+                } else {
+                    showToast(data.error || 'Error saving tracking.');
+                }
+            } catch (e) {
+                showToast('Network error.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initIcons();
+            if (localStorage.getItem('els_supplier_jwt')) {
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('portalView').classList.remove('hidden');
+                loadSupplierOrders();
+            }
+        });
+    </script>
+</body>
+</html>
