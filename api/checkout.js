@@ -9,6 +9,7 @@ const { getProducts } = require('./lib/storage');
 const { sanitizeString, validateEmail } = require('./lib/security');
 const {
   FIXED_SHIPPING_COST,
+  calculateShippingCost,
   stripeRequest,
   verifyStripeWebhookSignature,
   packOrderMetadata,
@@ -303,7 +304,8 @@ const handler = async (req, res) => {
     const itemsSubtotal = Math.round(
       verifiedItems.reduce((acc, it) => acc + (it.price * it.quantity), 0) * 100
     ) / 100;
-    const shippingCost = FIXED_SHIPPING_COST;
+    const totalItemsQty = verifiedItems.reduce((acc, it) => acc + it.quantity, 0);
+    const shippingCost = calculateShippingCost(itemsSubtotal, totalItemsQty);
     const finalTotal = Math.round((itemsSubtotal + shippingCost) * 100) / 100;
     const orderNumber = 'ELS-CMD-' + Math.floor(1000 + Math.random() * 9000);
 
@@ -340,7 +342,9 @@ const handler = async (req, res) => {
               amount: Math.round(shippingCost * 100),
               currency: 'eur'
             },
-            display_name: 'Livraison Colissimo Sécurisée (Suivi par message)',
+            display_name: shippingCost === 0
+              ? 'Livraison Offerte (Dès 100 € ou 10 articles) • Sans taxes'
+              : 'Livraison Sécurisée (5,00 € • Offerte dès 100 €) • Sans taxes',
             delivery_estimate: {
               minimum: { unit: 'business_day', value: 2 },
               maximum: { unit: 'business_day', value: 4 }
