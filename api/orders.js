@@ -733,27 +733,37 @@ module.exports = async (req, res) => {
         });
       }
 
-      // Action 2f: Envoyer une notification Push de test
+      // Action 2f: Envoyer une notification Push de test (uniquement à l'appareil / compte qui teste)
       if (action === 'test_push_notification') {
         const currentSettings = await getSettings();
         const subs = Array.isArray(currentSettings.pushSubscriptions) ? currentSettings.pushSubscriptions : [];
         if (subs.length === 0) {
           return res.status(400).json({ success: false, error: 'Aucun appareil abonné. Activez d\'abord les notifications.' });
         }
-        const result = await sendPushToSubscriptions(subs, {
+        const reqEndpoint = String(body.endpoint || '').trim();
+        const adminName = String(admin.displayName || admin.username || '').toLowerCase();
+        let targetSubs = reqEndpoint
+          ? subs.filter((s) => (s.subscription ? s.subscription.endpoint : s.endpoint) === reqEndpoint)
+          : [];
+        if (targetSubs.length === 0) {
+          targetSubs = subs.filter((s) => String(s.user || '').toLowerCase() === adminName);
+        }
+        if (targetSubs.length === 0) {
+          return res.status(400).json({ success: false, error: 'Activez d\'abord les notifications sur cet appareil.' });
+        }
+        const result = await sendPushToSubscriptions(targetSubs, {
           title: '🛍️ Test ELS HQ — Notifications actives !',
-          body: `Bonjour ${admin.displayName || admin.username}, vous recevrez une alerte ici à chaque nouvelle commande.`,
+          body: `Bonjour ${admin.displayName || admin.username}, vous recevrez 1 alerte ici à chaque nouvelle commande.`,
           url: '/els-hq-vault',
           tag: 'els-test-' + Date.now()
         });
-        // Nettoyer automatiquement les abonnements expirés (410/404)
         if (result.expiredEndpoints.length > 0) {
           const alive = subs.filter((s) => !result.expiredEndpoints.includes(s.subscription ? s.subscription.endpoint : s.endpoint));
           await saveSettings({ pushSubscriptions: alive }, 'Push Cleanup');
         }
         return res.status(200).json({
           success: result.sent > 0,
-          message: result.sent > 0 ? `🔔 Notification test envoyée (${result.sent} appareil${result.sent > 1 ? 's' : ''}) !` : 'Échec de l\'envoi push.',
+          message: result.sent > 0 ? '🔔 Notification test envoyée sur votre appareil !' : 'Échec de l\'envoi push.',
           sent: result.sent
         });
       }
