@@ -391,6 +391,109 @@ module.exports = async (req, res) => {
         });
       }
 
+      // Action 2c: Créer / modifier une Offre ou un Lot (Accueil + Panier + Stripe)
+      if (action === 'save_offer') {
+        const offerInput = body.offer || {};
+        const title = String(offerInput.title || '').trim().slice(0, 120);
+        if (!title) {
+          return res.status(400).json({ success: false, error: 'Le titre de l\'offre est requis.' });
+        }
+        const currentSettings = await getSettings();
+        const offers = Array.isArray(currentSettings.offers) ? [...currentSettings.offers] : [];
+        const id = String(offerInput.id || '').trim() || ('offer-' + Date.now());
+        const record = {
+          id,
+          title,
+          subtitle: String(offerInput.subtitle || '').trim().slice(0, 220),
+          badge: String(offerInput.badge || '').trim().slice(0, 32) || (offerInput.discountType === 'fixed' ? `-${Number(offerInput.discountValue) || 10} €` : `-${Number(offerInput.discountValue) || 15}%`),
+          discountType: offerInput.discountType === 'fixed' ? 'fixed' : 'percent',
+          discountValue: Math.max(1, Number(offerInput.discountValue) || 15),
+          conditionType: ['bundle_categories', 'min_items', 'min_amount', 'all'].includes(offerInput.conditionType) ? offerInput.conditionType : 'all',
+          bundleCatA: String(offerInput.bundleCatA || '').trim(),
+          bundleCatB: String(offerInput.bundleCatB || '').trim(),
+          minItems: Math.max(0, parseInt(offerInput.minItems, 10) || 0),
+          minAmount: Math.max(0, Number(offerInput.minAmount) || 0),
+          expiresAt: String(offerInput.expiresAt || '').trim(),
+          accent: ['emerald', 'amber', 'violet', 'rose'].includes(offerInput.accent) ? offerInput.accent : 'emerald',
+          active: offerInput.active !== false,
+          createdAt: offerInput.createdAt || new Date().toISOString()
+        };
+        const idx = offers.findIndex((o) => o.id === id);
+        if (idx >= 0) offers[idx] = record;
+        else offers.unshift(record);
+        const saved = await saveSettings({ offers }, admin.displayName || admin.username);
+        return res.status(200).json({ success: true, message: 'Offre enregistrée et publiée !', offer: record, offers: saved.settings.offers || [] });
+      }
+
+      if (action === 'toggle_offer') {
+        const offerId = String(body.offerId || '').trim();
+        const currentSettings = await getSettings();
+        const offers = (Array.isArray(currentSettings.offers) ? currentSettings.offers : []).map((o) =>
+          o.id === offerId ? { ...o, active: !o.active } : o
+        );
+        const saved = await saveSettings({ offers }, admin.displayName || admin.username);
+        return res.status(200).json({ success: true, message: 'Statut de l\'offre mis à jour.', offers: saved.settings.offers || [] });
+      }
+
+      if (action === 'delete_offer') {
+        const offerId = String(body.offerId || '').trim();
+        const currentSettings = await getSettings();
+        const offers = (Array.isArray(currentSettings.offers) ? currentSettings.offers : []).filter((o) => o.id !== offerId);
+        const saved = await saveSettings({ offers }, admin.displayName || admin.username);
+        return res.status(200).json({ success: true, message: 'Offre supprimée.', offers: saved.settings.offers || [] });
+      }
+
+      // Action 2d: Créer / modifier / activer / supprimer un Code Promo
+      if (action === 'save_promo') {
+        const promoInput = body.promo || {};
+        const code = String(promoInput.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+        if (!code || code.length < 2) {
+          return res.status(400).json({ success: false, error: 'Code promo invalide (minimum 2 caractères).' });
+        }
+        const currentSettings = await getSettings();
+        const promoCodes = Array.isArray(currentSettings.promoCodes) ? [...currentSettings.promoCodes] : [];
+        const id = String(promoInput.id || '').trim() || ('promo-' + Date.now());
+        const existingIdx = promoCodes.findIndex((p) => p.id === id || String(p.code || '').toUpperCase() === code);
+        const prev = existingIdx >= 0 ? promoCodes[existingIdx] : null;
+        const record = {
+          id: prev ? prev.id : id,
+          code,
+          description: String(promoInput.description || '').trim().slice(0, 140),
+          discountType: promoInput.discountType === 'fixed' ? 'fixed' : 'percent',
+          discountValue: Math.max(1, Number(promoInput.discountValue) || 10),
+          minAmount: Math.max(0, Number(promoInput.minAmount) || 0),
+          minItems: Math.max(0, parseInt(promoInput.minItems, 10) || 0),
+          maxUses: Math.max(0, parseInt(promoInput.maxUses, 10) || 0),
+          usedCount: prev ? (Number(prev.usedCount) || 0) : 0,
+          expiresAt: String(promoInput.expiresAt || '').trim(),
+          combinable: promoInput.combinable !== false,
+          active: promoInput.active !== false,
+          createdAt: prev ? prev.createdAt : new Date().toISOString()
+        };
+        if (existingIdx >= 0) promoCodes[existingIdx] = record;
+        else promoCodes.unshift(record);
+        const saved = await saveSettings({ promoCodes }, admin.displayName || admin.username);
+        return res.status(200).json({ success: true, message: `Code promo ${code} enregistré !`, promo: record, promoCodes: saved.settings.promoCodes || [] });
+      }
+
+      if (action === 'toggle_promo') {
+        const promoId = String(body.promoId || '').trim();
+        const currentSettings = await getSettings();
+        const promoCodes = (Array.isArray(currentSettings.promoCodes) ? currentSettings.promoCodes : []).map((p) =>
+          p.id === promoId ? { ...p, active: !p.active } : p
+        );
+        const saved = await saveSettings({ promoCodes }, admin.displayName || admin.username);
+        return res.status(200).json({ success: true, message: 'Statut du code promo mis à jour.', promoCodes: saved.settings.promoCodes || [] });
+      }
+
+      if (action === 'delete_promo') {
+        const promoId = String(body.promoId || '').trim();
+        const currentSettings = await getSettings();
+        const promoCodes = (Array.isArray(currentSettings.promoCodes) ? currentSettings.promoCodes : []).filter((p) => p.id !== promoId);
+        const saved = await saveSettings({ promoCodes }, admin.displayName || admin.username);
+        return res.status(200).json({ success: true, message: 'Code promo supprimé.', promoCodes: saved.settings.promoCodes || [] });
+      }
+
       // Action 3: Envoyer / Renvoyer un Ticket de commande sur le Groupe WhatsApp
       if (action === 'send_group_ticket') {
         const orderId = body.orderId;
