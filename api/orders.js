@@ -360,6 +360,37 @@ module.exports = async (req, res) => {
         });
       }
 
+      // Action 2b: Enregistrer le recadrage visuel d'une photo produit (mis à jour en direct sur le site)
+      if (action === 'save_image_crop') {
+        const productId = String(body.productId || '').trim();
+        if (!productId) {
+          return res.status(400).json({ success: false, error: 'productId requis.' });
+        }
+        const currentSettings = await getSettings();
+        const imageCrops = { ...(currentSettings.imageCrops || {}) };
+        if (body.reset) {
+          delete imageCrops[productId];
+        } else {
+          const zoom = Math.min(3, Math.max(0.5, Number(body.zoom) || 1));
+          const x = Math.min(60, Math.max(-60, Number(body.x) || 0));
+          const y = Math.min(60, Math.max(-60, Number(body.y) || 0));
+          const fit = body.fit === 'cover' ? 'cover' : 'contain';
+          imageCrops[productId] = {
+            zoom: Math.round(zoom * 100) / 100,
+            x: Math.round(x * 10) / 10,
+            y: Math.round(y * 10) / 10,
+            fit
+          };
+        }
+        const saved = await saveSettings({ imageCrops }, admin.displayName || admin.username);
+        return res.status(200).json({
+          success: true,
+          message: body.reset ? 'Recadrage réinitialisé.' : 'Recadrage enregistré et appliqué sur le site !',
+          imageCrop: imageCrops[productId] || null,
+          imageCrops: saved.settings.imageCrops || {}
+        });
+      }
+
       // Action 3: Envoyer / Renvoyer un Ticket de commande sur le Groupe WhatsApp
       if (action === 'send_group_ticket') {
         const orderId = body.orderId;
