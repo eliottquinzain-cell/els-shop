@@ -262,7 +262,15 @@ module.exports = async (req, res) => {
     const wantUnpriced = searchParams.get('includeUnpriced') === '1' || searchParams.get('includeUnpriced') === 'true';
     const isAdminRequest = Boolean(requireAdmin(req));
     const includeUnpriced = Boolean(wantUnpriced && isAdminRequest);
-    let allProducts = await getProducts({ bypassCache: forceRefresh });
+    const [fetchedProducts, settings] = await Promise.all([
+      getProducts({ bypassCache: forceRefresh }),
+      getSettings()
+    ]);
+    const imageCrops = (settings && settings.imageCrops) || {};
+    let allProducts = fetchedProducts.map(p => ({
+      ...p,
+      imageCrop: imageCrops[p.id] || null
+    }));
 
     if (!includeUnpriced) {
       allProducts = allProducts.filter(p => Number(p.price) > 0);
