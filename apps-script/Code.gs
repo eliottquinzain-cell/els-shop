@@ -1,12 +1,18 @@
 /**
- * ELS SHOP — Système Automatisé Google Sheets + Google Drive HD + Recadrage Photo
- * -------------------------------------------------------------------------------
- * Fonctionnalités :
- * 1. Bouton en haut du Sheet pour ajouter un nouveau tableau de marque (+ dossier Drive).
- * 2. Bouton en bas de CHAQUE tableau de marque pour ajouter un article via formulaire.
- * 3. Outil de recadrage photo HD intégré (ajout d'article ou recadrage d'un article existant) :
- *    sauvegarde automatiquement sur Google Drive en public et met le lien HD en colonne J
- *    pour mise à jour automatique sur https://els-shop.vercel.app (en moins de 30s).
+ * ELS SHOP — Système Automatisé Google Sheets + Google Drive HD + Coloris & Photos + Recadrage
+ * --------------------------------------------------------------------------------------------
+ * Colonnes du Sheet (ligne 13 = en-têtes) :
+ *  B : Nom de l'article
+ *  C : Photo (aperçu principal)
+ *  D : Catégorie
+ *  E : Prix Fournisseur
+ *  F : Prix Revente
+ *  G : Profit
+ *  H : Marge %
+ *  I : Statut
+ *  J : Photo HD (Site)        -> Photo principale HD lue en priorité par le site
+ *  K : Coloris                -> Ex : Noir / Blanc / Bleu
+ *  L : Photos par Coloris     -> Une ligne par coloris : "Noir: https://drive.google.com/file/d/..."
  */
 
 const ELS_CONFIG = {
@@ -14,15 +20,17 @@ const ELS_CONFIG = {
   DRIVE_ROOT_FOLDER_ID: '1GaWx1ldU1ZgjBwkmW4MrwFuTcPqP_nCK',
   HEADER_ROW: 13,
   NEW_BRAND_BTN_ROW: 12,
-  COL_NAME: 2,      // B
-  COL_PHOTO: 3,     // C
-  COL_CATEGORY: 4,  // D
-  COL_COST: 5,      // E
-  COL_PRICE: 6,     // F
-  COL_PROFIT: 7,    // G
-  COL_MARGIN: 8,    // H
-  COL_STATUS: 9,    // I
-  COL_HD_LINK: 10   // J (lu automatiquement en priorité par le site ELS SHOP)
+  COL_NAME: 2,         // B
+  COL_PHOTO: 3,        // C
+  COL_CATEGORY: 4,     // D
+  COL_COST: 5,         // E
+  COL_PRICE: 6,        // F
+  COL_PROFIT: 7,       // G
+  COL_MARGIN: 8,       // H
+  COL_STATUS: 9,       // I
+  COL_HD_LINK: 10,     // J
+  COL_COLORS: 11,      // K (Coloris)
+  COL_COLOR_PHOTOS: 12 // L (Photos par Coloris -> change la photo sur le site au clic couleur)
 };
 
 function onOpen() {
@@ -30,9 +38,10 @@ function onOpen() {
     .createMenu('🛍️ ELS SHOP')
     .addItem('➕ Ajouter un article', 'ouvrirFormulaireArticleMenu')
     .addItem('🏷️ Ajouter une nouvelle marque', 'ouvrirFormulaireMarque')
-    .addItem('✂️ Recadrer la photo de la ligne sélectionnée', 'ouvrirRecadrageLigneSelectionnee')
+    .addItem('🎨 Coloris & Photos de la ligne sélectionnée', 'ouvrirColorisLigneSelectionnee')
+    .addItem('✂️ Recadrer la photo principale de la ligne', 'ouvrirRecadrageLigneSelectionnee')
     .addSeparator()
-    .addItem('✨ Installer / Actualiser tous les boutons', 'installerSystemeELS')
+    .addItem('✨ Installer / Actualiser tous les boutons & colonnes', 'installerSystemeELS')
     .addToUi();
 }
 
@@ -42,10 +51,7 @@ function getCatalogSheet_() {
 }
 
 /**
- * À lancer UNE SEULE FOIS depuis le menu "🛍️ ELS SHOP > ✨ Installer / Actualiser tous les boutons"
- * - Installe le déclencheur onEdit (pour ouvrir les formulaires au clic sur les cases-boutons)
- * - Ajoute le bouton "🏷️ + NOUVELLE MARQUE" en haut
- * - Ajoute un bouton "➕ Ajouter un article" en bas de chaque tableau de marque
+ * À lancer depuis le menu "🛍️ ELS SHOP > ✨ Installer / Actualiser tous les boutons & colonnes"
  */
 function installerSystemeELS() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -63,16 +69,22 @@ function installerSystemeELS() {
       .create();
   }
 
-  // 2. En-tête colonne J (Lien Photo HD)
-  const hdHeader = sheet.getRange(ELS_CONFIG.HEADER_ROW, ELS_CONFIG.COL_HD_LINK);
-  if (!String(hdHeader.getValue() || '').trim()) {
-    hdHeader.setValue('Photo HD (Site)')
+  // 2. Créer / vérifier les en-têtes colonnes J, K, L (ligne 13)
+  const extraHeaders = [
+    { col: ELS_CONFIG.COL_HD_LINK, title: 'Photo HD (Site)', width: 160 },
+    { col: ELS_CONFIG.COL_COLORS, title: 'Coloris', width: 170 },
+    { col: ELS_CONFIG.COL_COLOR_PHOTOS, title: 'Photos par Coloris', width: 260 }
+  ];
+  extraHeaders.forEach(function (h) {
+    const cell = sheet.getRange(ELS_CONFIG.HEADER_ROW, h.col);
+    cell.setValue(h.title)
       .setFontWeight('bold')
       .setBackground('#111114')
       .setFontColor('#ffffff')
-      .setHorizontalAlignment('center');
-    sheet.setColumnWidth(ELS_CONFIG.COL_HD_LINK, 160);
-  }
+      .setHorizontalAlignment('center')
+      .setVerticalAlignment('middle');
+    sheet.setColumnWidth(h.col, h.width);
+  });
 
   // 3. Bouton en haut : "+ NOUVELLE MARQUE" (ligne 12, col B & C)
   styleTopBrandButton_(sheet);
@@ -81,10 +93,10 @@ function installerSystemeELS() {
   actualiserBoutonsMarques_(sheet);
 
   SpreadsheetApp.getUi().alert(
-    '✅ Système ELS SHOP installé !\n\n' +
-    '• Cliquez sur la case à côté de "🏷️ + NOUVELLE MARQUE" en haut (ligne 12) pour créer une marque.\n' +
-    '• Cliquez sur la case à côté de "➕ Ajouter un article" en bas de chaque marque pour ouvrir le formulaire.\n' +
-    '• Sélectionnez n\'importe quelle ligne d\'article puis "🛍️ ELS SHOP > ✂️ Recadrer la photo" pour recadrer une photo existante.'
+    '✅ Système ELS SHOP mis à jour !\n\n' +
+    '• Nouvelles colonnes ajoutées : K = "Coloris" et L = "Photos par Coloris".\n' +
+    '• Cliquez sur la case "➕ Ajouter un article" en bas d\'une marque pour ajouter un article avec ses photos par couleur.\n' +
+    '• Sur un article existant : sélectionnez sa ligne puis "🛍️ ELS SHOP > 🎨 Coloris & Photos de la ligne sélectionnée".'
   );
 }
 
@@ -130,18 +142,13 @@ function styleAddArticleButtonRow_(sheet, rowIdx, brandName) {
     .setHorizontalAlignment('center')
     .setVerticalAlignment('middle');
 
-  sheet.getRange(rowIdx, ELS_CONFIG.COL_CATEGORY, 1, 7)
+  sheet.getRange(rowIdx, ELS_CONFIG.COL_CATEGORY, 1, 9)
     .clearContent()
     .setBackground('#18181b');
 }
 
-/**
- * Scanne tous les tableaux de marques et garantit qu'un bouton "➕ Ajouter un article — <MARQUE>"
- * est présent en bas de chacun.
- */
 function actualiserBoutonsMarques_(sheet) {
   const brands = scanBrands_(sheet);
-  // Parcourir du bas vers le haut pour que les insertions ne décalent pas les index restants
   for (let i = brands.length - 1; i >= 0; i--) {
     const b = brands[i];
     if (b.buttonRow) {
@@ -154,9 +161,6 @@ function actualiserBoutonsMarques_(sheet) {
   }
 }
 
-/**
- * Analyse la structure des marques dans le Sheet
- */
 function scanBrands_(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= ELS_CONFIG.HEADER_ROW) return [];
@@ -210,9 +214,6 @@ function scanBrands_(sheet) {
   return brands;
 }
 
-/**
- * Déclencheur installable onEdit : détecte les clics sur les cases-boutons
- */
 function handleSheetEdit(e) {
   if (!e || !e.range) return;
   const sheet = e.range.getSheet();
@@ -223,27 +224,20 @@ function handleSheetEdit(e) {
   if (col !== ELS_CONFIG.COL_PHOTO) return;
   if (e.value !== 'TRUE') return;
 
-  // Remettre immédiatement la case à décochée
   e.range.setValue(false);
 
-  // Bouton du haut : Nouvelle marque
   if (row === ELS_CONFIG.NEW_BRAND_BTN_ROW) {
     ouvrirFormulaireMarque();
     return;
   }
 
-  // Bouton en bas d'une marque : Ajouter un article
   const label = String(sheet.getRange(row, ELS_CONFIG.COL_NAME).getDisplayValue() || '').trim();
   const match = label.match(/^[➕+]\s*Ajouter un article\s*[—\-:]\s*(.+)$/i);
   if (match) {
-    const brandName = match[1].trim();
-    ouvrirFormulaireArticle(brandName, row);
+    ouvrirFormulaireArticle(match[1].trim(), row);
   }
 }
 
-/**
- * Ouvre le formulaire "Ajouter un article" depuis le menu
- */
 function ouvrirFormulaireArticleMenu() {
   const sheet = getCatalogSheet_();
   const brands = scanBrands_(sheet);
@@ -254,9 +248,6 @@ function ouvrirFormulaireArticleMenu() {
   ouvrirFormulaireArticle(brands[0].name, brands[0].buttonRow || 0);
 }
 
-/**
- * Ouvre le formulaire modal "Ajouter un article" pré-rempli pour une marque
- */
 function ouvrirFormulaireArticle(brandName, buttonRow) {
   const sheet = getCatalogSheet_();
   const brands = scanBrands_(sheet);
@@ -268,30 +259,102 @@ function ouvrirFormulaireArticle(brandName, buttonRow) {
     brands: brands.map(function (b) { return { name: b.name, section: b.section, buttonRow: b.buttonRow || 0 }; })
   });
 
-  const html = template.evaluate()
-    .setWidth(640)
-    .setHeight(720);
+  const html = template.evaluate().setWidth(700).setHeight(760);
   SpreadsheetApp.getUi().showModalDialog(html, '➕ Nouvel article — ELS SHOP');
 }
 
-/**
- * Ouvre le formulaire modal "Ajouter une nouvelle marque"
- */
 function ouvrirFormulaireMarque() {
   const template = HtmlService.createTemplateFromFile('ELS_Dialog');
-  template.initialData = JSON.stringify({
-    mode: 'brand'
-  });
-
-  const html = template.evaluate()
-    .setWidth(460)
-    .setHeight(360);
+  template.initialData = JSON.stringify({ mode: 'brand' });
+  const html = template.evaluate().setWidth(460).setHeight(360);
   SpreadsheetApp.getUi().showModalDialog(html, '🏷️ Nouvelle marque — ELS SHOP');
 }
 
+function getRowBrandContext_(sheet, row) {
+  const brands = scanBrands_(sheet);
+  let brandName = 'ELS';
+  let section = 'Habits';
+  for (let i = 0; i < brands.length; i++) {
+    if (brands[i].headerRow < row) {
+      brandName = brands[i].name;
+      section = brands[i].section;
+    }
+  }
+  return { brandName: brandName, section: section };
+}
+
 /**
- * Ouvre l'éditeur de recadrage pour la ligne actuellement sélectionnée
+ * Ouvre l'éditeur "🎨 Coloris & Photos par coloris" pour la ligne sélectionnée
  */
+function ouvrirColorisLigneSelectionnee() {
+  const sheet = getCatalogSheet_();
+  const row = sheet.getActiveRange() ? sheet.getActiveRange().getRow() : 0;
+  if (row <= ELS_CONFIG.HEADER_ROW) {
+    SpreadsheetApp.getUi().alert('Sélectionnez d\'abord la ligne d\'un article dans le tableau.');
+    return;
+  }
+
+  const name = String(sheet.getRange(row, ELS_CONFIG.COL_NAME).getDisplayValue() || '').trim();
+  if (!name || /^[➕+]|articles\)|SECTION/i.test(name)) {
+    SpreadsheetApp.getUi().alert('La ligne sélectionnée n\'est pas un article.');
+    return;
+  }
+
+  const ctx = getRowBrandContext_(sheet, row);
+  const colColors = String(sheet.getRange(row, ELS_CONFIG.COL_COLORS).getDisplayValue() || '').trim();
+  const colColorPhotos = String(sheet.getRange(row, ELS_CONFIG.COL_COLOR_PHOTOS).getDisplayValue() || '').trim();
+
+  // Parser les entrées existantes de la colonne L
+  const existingMap = {};
+  const existingOrder = [];
+  colColorPhotos.split(/\r?\n|\|/).forEach(function (line) {
+    const m = line.match(/^\s*([^:=>]{1,40}?)\s*[:=>]\s*(https?:\/\/\S+)/i);
+    if (m) {
+      const cn = m[1].trim();
+      const url = m[2].trim();
+      existingMap[cn.toLowerCase()] = { name: cn, url: url };
+      existingOrder.push(cn);
+    }
+  });
+
+  // Compléter avec les coloris de la colonne K (ou des parenthèses du nom)
+  let colorNames = [];
+  if (colColors) {
+    colorNames = colColors.split(/\s*[\/,&|;]\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+  } else {
+    const pm = name.match(/\(([^()]+)\)\s*$/);
+    if (pm) {
+      colorNames = pm[1].split(/\s*[\/,&]\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+  }
+  existingOrder.forEach(function (cn) {
+    if (!colorNames.some(function (x) { return x.toLowerCase() === cn.toLowerCase(); })) {
+      colorNames.push(cn);
+    }
+  });
+  if (colorNames.length === 0) {
+    colorNames = ['Noir', 'Blanc'];
+  }
+
+  const variants = colorNames.map(function (cn) {
+    const found = existingMap[cn.toLowerCase()];
+    return { name: cn, existingUrl: found ? found.url : '' };
+  });
+
+  const template = HtmlService.createTemplateFromFile('ELS_Dialog');
+  template.initialData = JSON.stringify({
+    mode: 'colors',
+    row: row,
+    articleName: name,
+    brandName: ctx.brandName,
+    section: ctx.section,
+    variants: variants
+  });
+
+  const html = template.evaluate().setWidth(700).setHeight(740);
+  SpreadsheetApp.getUi().showModalDialog(html, '🎨 Coloris & Photos — ' + name);
+}
+
 function ouvrirRecadrageLigneSelectionnee() {
   const sheet = getCatalogSheet_();
   const row = sheet.getActiveRange() ? sheet.getActiveRange().getRow() : 0;
@@ -306,17 +369,7 @@ function ouvrirRecadrageLigneSelectionnee() {
     return;
   }
 
-  // Retrouver la marque de cette ligne
-  const brands = scanBrands_(sheet);
-  let brandName = 'ELS';
-  let section = 'Habits';
-  for (let i = 0; i < brands.length; i++) {
-    if (brands[i].headerRow < row) {
-      brandName = brands[i].name;
-      section = brands[i].section;
-    }
-  }
-
+  const ctx = getRowBrandContext_(sheet, row);
   const hdLink = String(sheet.getRange(row, ELS_CONFIG.COL_HD_LINK).getDisplayValue() || '').trim();
   let existingDataUrl = '';
   const fileIdMatch = hdLink.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{20,})/);
@@ -325,9 +378,7 @@ function ouvrirRecadrageLigneSelectionnee() {
       const file = DriveApp.getFileById(fileIdMatch[1]);
       const blob = file.getBlob();
       existingDataUrl = 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
-    } catch (err) {
-      // L'utilisateur pourra importer une image locale
-    }
+    } catch (err) {}
   }
 
   const template = HtmlService.createTemplateFromFile('ELS_Dialog');
@@ -335,38 +386,28 @@ function ouvrirRecadrageLigneSelectionnee() {
     mode: 'crop',
     row: row,
     articleName: name,
-    brandName: brandName,
-    section: section,
+    brandName: ctx.brandName,
+    section: ctx.section,
     existingDataUrl: existingDataUrl
   });
 
-  const html = template.evaluate()
-    .setWidth(620)
-    .setHeight(680);
+  const html = template.evaluate().setWidth(620).setHeight(680);
   SpreadsheetApp.getUi().showModalDialog(html, '✂️ Recadrer la photo — ' + name);
 }
 
-/**
- * Crée ou récupère le sous-dossier Drive : ELS SHOP / <Habits|Chaussures> / <Marque>
- */
 function getOrCreateBrandDriveFolder_(section, brandName) {
   const root = DriveApp.getFolderById(ELS_CONFIG.DRIVE_ROOT_FOLDER_ID);
   const secName = /chaussure/i.test(section) ? 'Chaussures' : 'Habits';
 
-  let secFolder = null;
   const secIter = root.getFoldersByName(secName);
-  secFolder = secIter.hasNext() ? secIter.next() : root.createFolder(secName);
+  const secFolder = secIter.hasNext() ? secIter.next() : root.createFolder(secName);
 
   const cleanBrand = String(brandName || 'Autres').trim();
   const brandIter = secFolder.getFoldersByName(cleanBrand);
-  const brandFolder = brandIter.hasNext() ? brandIter.next() : secFolder.createFolder(cleanBrand);
-  return brandFolder;
+  return brandIter.hasNext() ? brandIter.next() : secFolder.createFolder(cleanBrand);
 }
 
-/**
- * Sauvegarde une image base64 (JPEG) dans Google Drive en partage public et retourne ses URLs HD
- */
-function saveCroppedImageToDrive_(dataUrl, section, brandName, articleName) {
+function saveCroppedImageToDrive_(dataUrl, section, brandName, fileBaseName) {
   if (!dataUrl || !/^data:image\//i.test(dataUrl)) return null;
   const parts = dataUrl.split(',');
   const mimeMatch = parts[0].match(/data:(image\/[a-zA-Z0-9+.-]+);base64/);
@@ -374,7 +415,7 @@ function saveCroppedImageToDrive_(dataUrl, section, brandName, articleName) {
   const ext = mimeType.indexOf('png') !== -1 ? 'png' : 'jpg';
   const bytes = Utilities.base64Decode(parts[1]);
 
-  const safeName = String(articleName || 'article')
+  const safeName = String(fileBaseName || 'article')
     .replace(/[\\/:*?"<>|]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -396,9 +437,6 @@ function saveCroppedImageToDrive_(dataUrl, section, brandName, articleName) {
   };
 }
 
-/**
- * Met à jour le compteur "MARQUE (X articles)" dans la bannière de la marque
- */
 function updateBrandHeaderCount_(sheet, brandName) {
   const brands = scanBrands_(sheet);
   const target = brands.find(function (b) {
@@ -410,7 +448,53 @@ function updateBrandHeaderCount_(sheet, brandName) {
 }
 
 /**
- * Appelé depuis le formulaire HTML : ajoute un article dans la marque choisie
+ * Traite une liste de variantes { name, croppedDataUrl, existingUrl } et retourne :
+ * - colorsText ("Noir / Blanc")
+ * - colorPhotosText ("Noir: https://...\nBlanc: https://...")
+ * - firstPhoto (objet Drive de la 1ère photo disponible)
+ */
+function processColorVariants_(variants, section, brandName, articleName) {
+  const cleanNames = [];
+  const photoLines = [];
+  let firstPhoto = null;
+
+  (variants || []).forEach(function (v) {
+    const cName = String(v.name || '').trim();
+    if (!cName) return;
+    cleanNames.push(cName);
+
+    let url = String(v.existingUrl || '').trim();
+    if (v.croppedDataUrl) {
+      const saved = saveCroppedImageToDrive_(v.croppedDataUrl, section, brandName, articleName + ' - ' + cName);
+      if (saved) {
+        url = saved.shareUrl;
+        if (!firstPhoto) firstPhoto = saved;
+      }
+    } else if (url) {
+      const m = url.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{20,})/);
+      if (m && !firstPhoto) {
+        firstPhoto = {
+          id: m[1],
+          shareUrl: 'https://drive.google.com/file/d/' + m[1] + '/view?usp=sharing',
+          thumbUrl: 'https://lh3.googleusercontent.com/d/' + m[1] + '=w400'
+        };
+      }
+    }
+
+    if (url) {
+      photoLines.push(cName + ': ' + url);
+    }
+  });
+
+  return {
+    colorsText: cleanNames.join(' / '),
+    colorPhotosText: photoLines.join('\n'),
+    firstPhoto: firstPhoto
+  };
+}
+
+/**
+ * Appelé depuis le formulaire HTML : ajoute un article avec ses coloris & photos par coloris
  */
 function ajouterArticleDepuisFormulaire(payload) {
   const sheet = getCatalogSheet_();
@@ -423,7 +507,6 @@ function ajouterArticleDepuisFormulaire(payload) {
     throw new Error('Marque introuvable dans le tableau : ' + payload.brandName);
   }
 
-  // Insérer la nouvelle ligne juste au-dessus du bouton "➕ Ajouter un article"
   let targetRow;
   if (brandObj.buttonRow) {
     sheet.insertRowBefore(brandObj.buttonRow);
@@ -434,36 +517,36 @@ function ajouterArticleDepuisFormulaire(payload) {
     targetRow = after + 1;
   }
 
-  // Construire le nom complet avec coloris entre parenthèses (format lu par le site)
   const baseName = String(payload.name || '').trim();
-  const colors = String(payload.colors || '').trim();
-  const fullName = colors ? (baseName + ' (' + colors + ')') : baseName;
+  const variantResult = processColorVariants_(payload.variants || [], brandObj.section, brandObj.name, baseName);
 
-  // Sauvegarder la photo recadrée sur Drive si présente
-  let photoInfo = null;
+  // Photo principale : photo dédiée si fournie, sinon 1ère photo coloris
+  let mainPhoto = null;
   if (payload.croppedDataUrl) {
-    photoInfo = saveCroppedImageToDrive_(payload.croppedDataUrl, brandObj.section, brandObj.name, baseName);
+    mainPhoto = saveCroppedImageToDrive_(payload.croppedDataUrl, brandObj.section, brandObj.name, baseName);
   } else if (payload.driveLink) {
     const m = String(payload.driveLink).match(/(?:\/d\/|id=)([A-Za-z0-9_-]{20,})/);
     if (m) {
-      photoInfo = {
+      mainPhoto = {
         id: m[1],
         shareUrl: 'https://drive.google.com/file/d/' + m[1] + '/view?usp=sharing',
         thumbUrl: 'https://lh3.googleusercontent.com/d/' + m[1] + '=w400'
       };
     }
   }
+  if (!mainPhoto && variantResult.firstPhoto) {
+    mainPhoto = variantResult.firstPhoto;
+  }
 
-  // Style & remplissage de la ligne
   sheet.setRowHeight(targetRow, 76);
-  const rowRange = sheet.getRange(targetRow, ELS_CONFIG.COL_NAME, 1, 9);
+  const rowRange = sheet.getRange(targetRow, ELS_CONFIG.COL_NAME, 1, 11);
   rowRange.clearDataValidations();
   rowRange.setBackground('#ffffff').setFontColor('#111111').setFontWeight('normal').setVerticalAlignment('middle');
 
-  sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(fullName).setWrap(true);
-  if (photoInfo) {
-    sheet.getRange(targetRow, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("' + photoInfo.thumbUrl + '")');
-    sheet.getRange(targetRow, ELS_CONFIG.COL_HD_LINK).setValue(photoInfo.shareUrl);
+  sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(baseName).setWrap(true);
+  if (mainPhoto) {
+    sheet.getRange(targetRow, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("' + mainPhoto.thumbUrl + '")');
+    sheet.getRange(targetRow, ELS_CONFIG.COL_HD_LINK).setValue(mainPhoto.shareUrl);
   }
   sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue(payload.category || 'Veste').setHorizontalAlignment('center');
 
@@ -486,19 +569,42 @@ function ajouterArticleDepuisFormulaire(payload) {
     .setValue(payload.status || 'Available')
     .setHorizontalAlignment('center');
 
-  // Mettre à jour le compteur d'articles de la marque
+  // Colonnes K (Coloris) & L (Photos par Coloris)
+  if (variantResult.colorsText) {
+    sheet.getRange(targetRow, ELS_CONFIG.COL_COLORS).setValue(variantResult.colorsText).setWrap(true);
+  }
+  if (variantResult.colorPhotosText) {
+    sheet.getRange(targetRow, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(variantResult.colorPhotosText).setWrap(true);
+  }
+
   updateBrandHeaderCount_(sheet, brandObj.name);
 
-  return {
-    success: true,
-    row: targetRow,
-    photoUrl: photoInfo ? photoInfo.shareUrl : ''
-  };
+  return { success: true, row: targetRow };
 }
 
 /**
- * Appelé depuis le formulaire HTML : ajoute un nouveau tableau de marque + dossier Drive
+ * Appelé depuis le modal "🎨 Coloris & Photos" : met à jour Col K et Col L sur une ligne existante
  */
+function enregistrerColorisLigne(payload) {
+  const sheet = getCatalogSheet_();
+  const row = Number(payload.row);
+  if (!row || row <= ELS_CONFIG.HEADER_ROW) {
+    throw new Error('Ligne invalide.');
+  }
+
+  const variantResult = processColorVariants_(
+    payload.variants || [],
+    payload.section || 'Habits',
+    payload.brandName || 'ELS',
+    payload.articleName || ('article-' + row)
+  );
+
+  sheet.getRange(row, ELS_CONFIG.COL_COLORS).setValue(variantResult.colorsText).setWrap(true);
+  sheet.getRange(row, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(variantResult.colorPhotosText).setWrap(true);
+
+  return { success: true };
+}
+
 function ajouterMarqueDepuisFormulaire(payload) {
   const sheet = getCatalogSheet_();
   const brandName = String(payload.brandName || '').trim();
@@ -508,10 +614,8 @@ function ajouterMarqueDepuisFormulaire(payload) {
     throw new Error('Veuillez saisir un nom de marque.');
   }
 
-  // Créer aussi le dossier dans Google Drive
   getOrCreateBrandDriveFolder_(section, brandName);
 
-  // Trouver où insérer le nouveau tableau de marque
   const lastRow = sheet.getLastRow();
   const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
   let chaussuresRow = 0;
@@ -524,20 +628,17 @@ function ajouterMarqueDepuisFormulaire(payload) {
 
   let insertAt;
   if (section === 'Habits' && chaussuresRow > 0) {
-    // Insérer juste avant SECTION CHAUSSURES (3 lignes : vide + bannière + bouton)
     sheet.insertRowsBefore(chaussuresRow, 3);
     insertAt = chaussuresRow;
   } else {
     insertAt = lastRow + 1;
   }
 
-  // Ligne 1 : séparateur vide
   sheet.setRowHeight(insertAt, 18);
 
-  // Ligne 2 : Bannière de marque
   const bannerRow = insertAt + 1;
   sheet.setRowHeight(bannerRow, 30);
-  sheet.getRange(bannerRow, ELS_CONFIG.COL_NAME, 1, 9)
+  sheet.getRange(bannerRow, ELS_CONFIG.COL_NAME, 1, 11)
     .setBackground('#09090b')
     .setFontColor('#ffffff')
     .setFontWeight('bold')
@@ -546,20 +647,12 @@ function ajouterMarqueDepuisFormulaire(payload) {
   sheet.getRange(bannerRow, ELS_CONFIG.COL_NAME)
     .setValue(brandName.toUpperCase() + ' (0 articles)');
 
-  // Ligne 3 : Bouton "➕ Ajouter un article"
   const btnRow = insertAt + 2;
   styleAddArticleButtonRow_(sheet, btnRow, brandName.toUpperCase());
 
-  return {
-    success: true,
-    bannerRow: bannerRow,
-    buttonRow: btnRow
-  };
+  return { success: true, bannerRow: bannerRow, buttonRow: btnRow };
 }
 
-/**
- * Appelé depuis l'éditeur de recadrage : met à jour la photo HD d'une ligne existante
- */
 function mettreAJourPhotoLigne(payload) {
   const sheet = getCatalogSheet_();
   const row = Number(payload.row);
@@ -582,8 +675,5 @@ function mettreAJourPhotoLigne(payload) {
   sheet.getRange(row, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("' + photoInfo.thumbUrl + '")');
   sheet.getRange(row, ELS_CONFIG.COL_HD_LINK).setValue(photoInfo.shareUrl);
 
-  return {
-    success: true,
-    shareUrl: photoInfo.shareUrl
-  };
+  return { success: true, shareUrl: photoInfo.shareUrl };
 }
