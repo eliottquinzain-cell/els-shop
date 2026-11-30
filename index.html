@@ -83,7 +83,7 @@
     <!-- 1. TOP ANNOUNCEMENT TICKER (DISCREET SSENSE EDITORIAL NOTICE)  -->
     <!-- ============================================================== -->
     <div class="bg-black border-b border-ssense-border py-1.5 px-4 text-center text-[10px] tracking-widest font-semibold uppercase text-zinc-400">
-        CERTIFIÉ QUALITÉ 1:1 MIROIR • SÉLECTION CURATÉE DE PIÈCES DE MARQUE • EXPÉDITION INTERNATIONALE SÉCURISÉE • PAIEMENT STRIPE (CB • APPLE PAY)
+        LIVRAISON OFFERTE DÈS 100 € (OU 10 ARTICLES) • SINON 5 € • PÉRIODE SANS TAXES NI DOUANES • PAIEMENT SÉCURISÉ STRIPE
     </div>
 
     <!-- ============================================================== -->
@@ -386,10 +386,10 @@
                 <div class="space-y-2 text-[11px]">
                     <div class="font-bold uppercase tracking-wider text-white text-[10px]">Service Client & Livraison</div>
                     <ul class="space-y-1.5 text-zinc-400">
-                        <li>Expédition Colissimo Sécurisée (4,90 €)</li>
-                        <li>N° de suivi envoyé par message (SMS/WhatsApp)</li>
-                        <li>Paiement sécurisé Stripe (CB, Apple Pay, Google Pay)</li>
-                        <li>Assistance : contact@els.shop</li>
+                        <li><span class="text-emerald-400 font-semibold">Livraison offerte dès 100 €</span> (ou 10 articles) — sinon 5,00 €</li>
+                        <li>Sans frais de douane ni taxes actuellement (période exonérée)</li>
+                        <li>Zones éloignées / inaccessibles : nous vous prévenons avant expédition</li>
+                        <li>N° de suivi envoyé par message (SMS/WhatsApp) • Paiement Stripe</li>
                     </ul>
                 </div>
 
@@ -439,9 +439,9 @@
         </div>
 
         <!-- Shipping rate indicator -->
-        <div class="px-6 py-2.5 bg-zinc-950 border-b border-ssense-border text-[11px] text-zinc-400 flex items-center justify-between">
-            <span id="shippingNoticeText">📦 Livraison Colissimo Sécurisée</span>
-            <span id="shippingBadge" class="font-mono font-bold text-white">4,90 €</span>
+        <div class="px-6 py-2.5 bg-zinc-950 border-b border-ssense-border text-[11px] text-zinc-400 flex items-center justify-between gap-2">
+            <span id="shippingNoticeText">📦 Livraison offerte dès 100 € (sinon 5,00 €)</span>
+            <span id="shippingBadge" class="font-mono font-bold text-white shrink-0">5,00 €</span>
         </div>
 
         <!-- Items list -->
@@ -486,8 +486,8 @@
                     <span id="cartDiscountAmount">-0,00 €</span>
                 </div>
                 <div class="flex justify-between">
-                    <span>Livraison Colissimo</span>
-                    <span id="cartShippingCost" class="font-semibold text-white">4,90 €</span>
+                    <span>Livraison Sécurisée</span>
+                    <span id="cartShippingCost" class="font-semibold text-white">5,00 €</span>
                 </div>
                 <div class="flex justify-between text-sm font-bold text-white pt-2 border-t border-zinc-800">
                     <span class="uppercase tracking-wider">Total à régler</span>
@@ -539,7 +539,7 @@
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 </button>
                 <div>
-                    <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">Étape 1 / 2 • Livraison Colissimo</div>
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">Étape 1 / 2 • Livraison Sécurisée</div>
                     <h3 class="font-display font-bold text-base sm:text-lg text-white">Adresse & Coordonnées</h3>
                 </div>
             </div>
@@ -551,14 +551,20 @@
         <form onsubmit="event.preventDefault(); startStripeCheckout();" class="p-5 sm:p-6 space-y-5">
 
             <!-- Mini Order Summary Strip -->
-            <div class="p-3.5 rounded-xl bg-black border border-zinc-800 flex items-center justify-between text-xs">
-                <div>
-                    <div id="checkoutModalItemsCount" class="font-bold text-white">0 article</div>
-                    <div class="text-[10px] text-zinc-400">Livraison Colissimo sécurisée incluse (4,90 €)</div>
+            <div class="p-3.5 rounded-xl bg-black border border-zinc-800 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div id="checkoutModalItemsCount" class="font-bold text-white">0 article</div>
+                        <div id="checkoutModalShippingLine" class="text-[10px] text-zinc-400">Livraison : 5,00 € (offerte dès 100 € ou 10 articles)</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] uppercase font-bold text-zinc-500">Total</div>
+                        <div id="checkoutModalTotal" class="font-mono font-black text-base text-emerald-400">0,00 €</div>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <div class="text-[10px] uppercase font-bold text-zinc-500">Total</div>
-                    <div id="checkoutModalTotal" class="font-mono font-black text-base text-emerald-400">0,00 €</div>
+                <div class="pt-2 border-t border-zinc-900 text-[10px] text-zinc-400 space-y-1">
+                    <div>✅ <span class="text-zinc-300">Période sans taxes ni frais de douane</span> (vous serez informé en cas d'évolution).</div>
+                    <div>📍 <span class="text-zinc-300">Zones éloignées / difficiles d'accès :</span> nous vous prévenons à l'avance avant expédition.</div>
                 </div>
             </div>
 
@@ -1549,15 +1555,28 @@
             }
 
             const discountedSubtotal = subtotal - discount;
-            const shipping = 4.90; // Livraison Colissimo fixe 4,90 € (pas de livraison gratuite)
+            const isFreeShipping = discountedSubtotal >= 100 || totalQty >= 10;
+            const shipping = isFreeShipping ? 0 : 5.00;
             const totalWithShipping = discountedSubtotal + shipping;
+            const remainingForFree = Math.max(0, 100 - discountedSubtotal);
 
             document.getElementById('cartSubtotal').innerText = `${subtotal.toFixed(2)} €`;
-            document.getElementById('cartShippingCost').innerText = `${shipping.toFixed(2)} € (Colissimo)`;
+            const shipEl = document.getElementById('cartShippingCost');
+            shipEl.innerText = isFreeShipping ? 'OFFERTE 🎉' : `${shipping.toFixed(2)} €`;
+            shipEl.className = isFreeShipping ? 'font-bold text-emerald-400' : 'font-semibold text-white';
             document.getElementById('cartTotal').innerText = `${totalWithShipping.toFixed(2)} €`;
 
-            document.getElementById('shippingNoticeText').innerText = '📦 Livraison Colissimo Sécurisée (Suivi par message)';
-            document.getElementById('shippingBadge').innerText = '4,90 €';
+            const noticeEl = document.getElementById('shippingNoticeText');
+            const badgeEl = document.getElementById('shippingBadge');
+            if (isFreeShipping) {
+                noticeEl.innerText = '🎉 Livraison offerte débloquée (sans taxes)';
+                badgeEl.innerText = 'OFFERTE';
+                badgeEl.className = 'font-mono font-bold text-emerald-400 shrink-0';
+            } else {
+                noticeEl.innerText = `📦 Plus que ${remainingForFree.toFixed(0)} € (ou 10 articles) pour la livraison offerte`;
+                badgeEl.innerText = '5,00 €';
+                badgeEl.className = 'font-mono font-bold text-white shrink-0';
+            }
 
             const btnText = document.getElementById('checkoutBtnText');
             if (btnText) {
@@ -1569,6 +1588,13 @@
             }
             const chkTotal = document.getElementById('checkoutModalTotal');
             if (chkTotal) chkTotal.innerText = `${totalWithShipping.toFixed(2)} €`;
+            const chkShipLine = document.getElementById('checkoutModalShippingLine');
+            if (chkShipLine) {
+                chkShipLine.innerText = isFreeShipping
+                    ? '🎉 Livraison sécurisée OFFERTE (dès 100 € ou 10 articles)'
+                    : 'Livraison : 5,00 € (offerte dès 100 € ou 10 articles)';
+                chkShipLine.className = isFreeShipping ? 'text-[10px] text-emerald-400 font-semibold' : 'text-[10px] text-zinc-400';
+            }
             const chkCount = document.getElementById('checkoutModalItemsCount');
             if (chkCount) {
                 chkCount.innerText = `${totalQty} article${totalQty > 1 ? 's' : ''} dans votre commande`;
