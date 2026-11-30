@@ -32,11 +32,7 @@
       padding: 2px 8px;
       border-radius: 4px;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field { margin-bottom: 10px; }
     label {
       display: block;
@@ -58,13 +54,66 @@
       outline: none;
     }
     input:focus, select:focus { border-color: #ffffff; }
-    .crop-box {
+    .section-box {
       background: #111114;
       border: 1px solid #27272a;
       border-radius: 8px;
       padding: 12px;
       margin-bottom: 12px;
     }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .variant-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+    }
+    .variant-thumb {
+      width: 34px;
+      height: 42px;
+      border-radius: 4px;
+      background: #050507;
+      border: 1px solid #3f3f46;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .variant-name {
+      flex: 1;
+      min-width: 110px;
+      background: #09090b !important;
+      padding: 6px 8px !important;
+      font-size: 12px !important;
+    }
+    .variant-status {
+      font-size: 10px;
+      font-family: monospace;
+      color: #71717a;
+      white-space: nowrap;
+    }
+    .variant-status.ready { color: #34d399; font-weight: 700; }
+    .btn-mini {
+      background: #27272a;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-mini:hover { background: #3f3f46; }
+    .btn-mini.danger { color: #f87171; border-color: #7f1d1d; background: #1f1113; }
+    .btn-mini.accent { background: #ffffff; color: #09090b; border-color: #ffffff; }
     .crop-header {
       display: flex;
       align-items: center;
@@ -97,8 +146,7 @@
       border: 1px dashed #3f3f46;
       border-radius: 6px;
       padding: 8px;
-      min-height: 240px;
-      position: relative;
+      min-height: 220px;
       overflow: hidden;
     }
     canvas {
@@ -117,16 +165,6 @@
       flex-wrap: wrap;
     }
     .crop-controls input[type="range"] { flex: 1; accent-color: #ffffff; }
-    .small-btn {
-      background: #27272a;
-      color: #ffffff;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 4px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .small-btn:hover { background: #3f3f46; }
     .upload-label {
       display: inline-block;
       background: #ffffff;
@@ -137,7 +175,6 @@
       font-size: 11px;
       cursor: pointer;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
     .actions {
       display: flex;
@@ -165,7 +202,6 @@
       font-weight: 700;
       cursor: pointer;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .msg {
@@ -179,6 +215,25 @@
     .msg.ok { display: block; background: #052e16; color: #bbf7d0; border: 1px solid #166534; }
     .hint { font-size: 11px; color: #71717a; margin-top: 4px; }
     .hidden { display: none !important; }
+    /* Overlay recadreur pour un coloris */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .overlay-card {
+      width: 100%;
+      max-width: 500px;
+      background: #09090b;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 14px;
+    }
   </style>
 </head>
 <body>
@@ -207,7 +262,7 @@
     </div>
   </div>
 
-  <!-- MODE 2 : AJOUTER UN ARTICLE -->
+  <!-- MODE 2 : AJOUTER UN ARTICLE (AVEC COLORIS + PHOTOS PAR COLORIS) -->
   <div id="viewArticle" class="hidden">
     <div class="title">
       <span>➕ Ajouter un article</span>
@@ -239,8 +294,11 @@
         <input type="text" id="artName" placeholder="Ex : Veste France">
       </div>
       <div class="field">
-        <label>Coloris (séparés par /)</label>
-        <input type="text" id="artColors" placeholder="Ex : Noir / Bleu / Beige">
+        <label>Statut</label>
+        <select id="artStatus">
+          <option value="Available">Available (En ligne si prix &gt; 0)</option>
+          <option value="Sold Out">Sold Out (Masqué)</option>
+        </select>
       </div>
     </div>
 
@@ -255,22 +313,26 @@
       </div>
     </div>
 
-    <div class="grid-2">
-      <div class="field">
-        <label>Statut</label>
-        <select id="artStatus">
-          <option value="Available">Available (En ligne si prix &gt; 0)</option>
-          <option value="Sold Out">Sold Out (Masqué)</option>
-        </select>
+    <!-- COLORIS & PHOTOS PAR COLORIS -->
+    <div class="section-box">
+      <div class="section-head">
+        <label style="margin:0;color:#ffffff;">🎨 Coloris &amp; photo de chaque couleur</label>
+        <button type="button" class="btn-mini accent" onclick="addVariantRow('', '')">+ Ajouter un coloris</button>
       </div>
-      <div class="field">
-        <label>Ou lien Google Drive existant (optionnel)</label>
-        <input type="text" id="artDriveLink" placeholder="https://drive.google.com/file/d/...">
-      </div>
+      <div id="variantsContainerArticle"></div>
+      <p class="hint">Sur le site, quand le client clique sur « Noir » ou « Blanc », la photo correspondante s'affiche automatiquement !</p>
     </div>
 
-    <!-- ÉDITEUR DE RECADRAGE PARTAGÉ -->
-    <div id="cropSlotArticle"></div>
+    <!-- PHOTO PRINCIPALE OPTIONNELLE (SI DIFFERENTE DU 1ER COLORIS) -->
+    <div class="section-box">
+      <div class="section-head" style="margin-bottom:0;">
+        <div>
+          <label style="margin:0;">📷 Photo principale (optionnel)</label>
+          <p class="hint" id="mainPhotoStatus" style="margin-top:2px;">Par défaut : la photo du 1er coloris est utilisée.</p>
+        </div>
+        <button type="button" class="btn-mini" onclick="openCropOverlay('main', 'Photo principale')">Choisir / Recadrer</button>
+      </div>
+    </div>
 
     <div id="articleMsg" class="msg"></div>
     <div class="actions">
@@ -279,14 +341,35 @@
     </div>
   </div>
 
-  <!-- MODE 3 : RECADRER UNE PHOTO EXISTANTE -->
+  <!-- MODE 3 : GERER LES COLORIS & PHOTOS D'UN ARTICLE EXISTANT -->
+  <div id="viewColors" class="hidden">
+    <div class="title">
+      <span>🎨 Coloris &amp; Photos</span>
+      <span class="badge" id="colorsArticleBadge"></span>
+    </div>
+    <div class="section-box">
+      <div class="section-head">
+        <label style="margin:0;color:#ffffff;">Associe une photo recadrée à chaque couleur</label>
+        <button type="button" class="btn-mini accent" onclick="addVariantRow('', '')">+ Ajouter un coloris</button>
+      </div>
+      <div id="variantsContainerColors"></div>
+      <p class="hint">Une fois enregistré, dès qu'un client choisit cette couleur sur le site, la photo correspondante s'affiche automatiquement (en moins de 30s).</p>
+    </div>
+    <div id="colorsMsg" class="msg"></div>
+    <div class="actions">
+      <button type="button" class="btn-cancel" onclick="google.script.host.close()">Annuler</button>
+      <button type="button" class="btn-primary" id="btnSaveColors" onclick="submitColorsOnly()">Enregistrer les coloris</button>
+    </div>
+  </div>
+
+  <!-- MODE 4 : RECADRER LA PHOTO PRINCIPALE D'UNE LIGNE EXISTANTE -->
   <div id="viewCrop" class="hidden">
     <div class="title">
-      <span>✂️ Recadrer la photo</span>
+      <span>✂️ Recadrer la photo principale</span>
       <span class="badge" id="cropArticleBadge"></span>
     </div>
     <div id="cropSlotStandalone"></div>
-    <p class="hint">La photo recadrée en HD sera enregistrée sur ton Drive et mise à jour automatiquement sur le site en moins de 30 secondes.</p>
+    <p class="hint">La photo recadrée en HD sera enregistrée sur ton Drive et mise à jour automatiquement sur le site.</p>
     <div id="cropMsg" class="msg"></div>
     <div class="actions">
       <button type="button" class="btn-cancel" onclick="google.script.host.close()">Annuler</button>
@@ -294,29 +377,42 @@
     </div>
   </div>
 
-  <!-- TEMPLATE RECADRAGE PHOTO HD -->
-  <div id="cropWidget" class="crop-box hidden">
+  <!-- OVERLAY RECADRAGE POUR UN COLORIS OU LA PHOTO PRINCIPALE -->
+  <div id="cropOverlay" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="title" style="margin-bottom:8px;">
+        <span id="cropOverlayTitle">✂️ Photo</span>
+        <button type="button" class="btn-mini" onclick="closeCropOverlay()">Fermer</button>
+      </div>
+      <div id="cropSlotOverlay"></div>
+      <div class="actions" style="margin-top:10px;">
+        <button type="button" class="btn-cancel" onclick="closeCropOverlay()">Annuler</button>
+        <button type="button" class="btn-primary" onclick="confirmCropOverlay()">Valider cette photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIDGET RECADRAGE PHOTO HD PARTAGE -->
+  <div id="cropWidget" class="section-box hidden" style="margin-bottom:0;">
     <div class="crop-header">
       <label class="upload-label">
         📷 Choisir une photo
         <input type="file" id="photoInput" accept="image/*" style="display:none">
       </label>
       <div class="ratio-btns">
-        <button type="button" class="ratio-btn active" data-ratio="4:5" onclick="setRatio('4:5', this)">4:5 Site</button>
-        <button type="button" class="ratio-btn" data-ratio="1:1" onclick="setRatio('1:1', this)">1:1 Carré</button>
-        <button type="button" class="ratio-btn" data-ratio="9:16" onclick="setRatio('9:16', this)">9:16 Vertical</button>
+        <button type="button" class="ratio-btn active" onclick="setRatio('4:5', this)">4:5 Site</button>
+        <button type="button" class="ratio-btn" onclick="setRatio('1:1', this)">1:1 Carré</button>
+        <button type="button" class="ratio-btn" onclick="setRatio('9:16', this)">9:16 Vertical</button>
       </div>
     </div>
-
     <div class="canvas-wrap">
       <canvas id="cropCanvas" width="240" height="300"></canvas>
     </div>
-
     <div class="crop-controls">
       <span style="font-size:11px;color:#a1a1aa;">Zoom</span>
       <input type="range" id="zoomSlider" min="0.4" max="3" step="0.02" value="1">
-      <button type="button" class="small-btn" onclick="fitContain()">Sans couper</button>
-      <button type="button" class="small-btn" onclick="fitCover()">Remplir</button>
+      <button type="button" class="btn-mini" onclick="fitContain()">Sans couper</button>
+      <button type="button" class="btn-mini" onclick="fitCover()">Remplir</button>
     </div>
     <p class="hint">Glisse l'image dans le cadre pour recadrer, puis ajuste le zoom.</p>
   </div>
@@ -325,9 +421,9 @@
     const DATA = <?!= initialData ?>;
 
     const RATIOS = {
-      '4:5':  { cw: 240, ch: 300, outW: 1080, outH: 1350 },
-      '1:1':  { cw: 260, ch: 260, outW: 1200, outH: 1200 },
-      '9:16': { cw: 198, ch: 352, outW: 1080, outH: 1920 }
+      '4:5':  { cw: 220, ch: 275, outW: 1080, outH: 1350 },
+      '1:1':  { cw: 240, ch: 240, outW: 1200, outH: 1200 },
+      '9:16': { cw: 180, ch: 320, outW: 1080, outH: 1920 }
     };
 
     let currentRatio = '4:5';
@@ -338,6 +434,11 @@
     let isDragging = false;
     let dragStartX = 0;
     let dragStartY = 0;
+
+    let variantsState = []; // [{ id, name, existingUrl, croppedDataUrl }]
+    let variantSeq = 1;
+    let mainCroppedDataUrl = '';
+    let activeCropTarget = null; // 'main' ou id de variante
 
     const canvas = document.getElementById('cropCanvas');
     const ctx = canvas.getContext('2d');
@@ -351,24 +452,27 @@
         document.getElementById('newBrandName').focus();
       } else if (DATA.mode === 'article') {
         document.getElementById('viewArticle').classList.remove('hidden');
-        document.getElementById('cropSlotArticle').appendChild(widget);
-        widget.classList.remove('hidden');
-
         const sel = document.getElementById('artBrand');
         (DATA.brands || []).forEach(function (b) {
           const opt = document.createElement('option');
           opt.value = b.name;
           opt.textContent = b.name + ' (' + b.section + ')';
-          if (b.name.toLowerCase() === String(DATA.brandName || '').toLowerCase()) {
-            opt.selected = true;
-          }
+          if (b.name.toLowerCase() === String(DATA.brandName || '').toLowerCase()) opt.selected = true;
           sel.appendChild(opt);
         });
         document.getElementById('articleBrandBadge').textContent = DATA.brandName || 'ELS SHOP';
         sel.addEventListener('change', function () {
           document.getElementById('articleBrandBadge').textContent = sel.value;
         });
-        drawPlaceholder();
+        // Pré-ajouter 2 lignes coloris prêtes à remplir (Noir & Blanc)
+        addVariantRow('Noir', '');
+        addVariantRow('Blanc', '');
+      } else if (DATA.mode === 'colors') {
+        document.getElementById('viewColors').classList.remove('hidden');
+        document.getElementById('colorsArticleBadge').textContent = DATA.articleName || '';
+        (DATA.variants || []).forEach(function (v) {
+          addVariantRow(v.name || '', v.existingUrl || '');
+        });
       } else if (DATA.mode === 'crop') {
         document.getElementById('viewCrop').classList.remove('hidden');
         document.getElementById('cropSlotStandalone').appendChild(widget);
@@ -380,6 +484,104 @@
           drawPlaceholder();
         }
       }
+    }
+
+    function getVariantsContainer() {
+      return DATA.mode === 'colors'
+        ? document.getElementById('variantsContainerColors')
+        : document.getElementById('variantsContainerArticle');
+    }
+
+    function addVariantRow(name, existingUrl) {
+      variantsState.push({
+        id: 'v_' + (variantSeq++),
+        name: name || '',
+        existingUrl: existingUrl || '',
+        croppedDataUrl: ''
+      });
+      renderVariantRows();
+    }
+
+    function removeVariantRow(id) {
+      variantsState = variantsState.filter(function (v) { return v.id !== id; });
+      renderVariantRows();
+    }
+
+    function updateVariantName(id, val) {
+      const v = variantsState.find(function (x) { return x.id === id; });
+      if (v) v.name = val;
+    }
+
+    function renderVariantRows() {
+      const box = getVariantsContainer();
+      if (!box) return;
+      box.innerHTML = variantsState.map(function (v) {
+        const hasNew = Boolean(v.croppedDataUrl);
+        const hasExisting = Boolean(v.existingUrl);
+        const statusHtml = hasNew
+          ? '<span class="variant-status ready">✓ Photo prête</span>'
+          : (hasExisting
+              ? '<span class="variant-status ready">✓ Lien Drive</span>'
+              : '<span class="variant-status">Sans photo</span>');
+        const thumbSrc = hasNew ? v.croppedDataUrl : '';
+        return (
+          '<div class="variant-row">' +
+            (thumbSrc
+              ? '<img class="variant-thumb" src="' + thumbSrc + '">'
+              : '<div class="variant-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#52525b;">IMG</div>') +
+            '<input type="text" class="variant-name" value="' + escAttr(v.name) + '" placeholder="Ex : Noir, Blanc, Bleu..." oninput="updateVariantName(\'' + v.id + '\', this.value)">' +
+            statusHtml +
+            '<button type="button" class="btn-mini" onclick="openCropOverlay(\'' + v.id + '\', \'Photo coloris\')">📷 Photo</button>' +
+            '<button type="button" class="btn-mini danger" onclick="removeVariantRow(\'' + v.id + '\')">✕</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function escAttr(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function openCropOverlay(targetId, label) {
+      activeCropTarget = targetId;
+      const v = variantsState.find(function (x) { return x.id === targetId; });
+      const titleText = v && v.name ? ('✂️ Photo — Coloris : ' + v.name) : ('✂️ ' + label);
+      document.getElementById('cropOverlayTitle').textContent = titleText;
+
+      const widget = document.getElementById('cropWidget');
+      document.getElementById('cropSlotOverlay').appendChild(widget);
+      widget.classList.remove('hidden');
+
+      loadedImg = null;
+      photoInput.value = '';
+      if (v && v.croppedDataUrl) {
+        loadImageFromUrl(v.croppedDataUrl);
+      } else if (targetId === 'main' && mainCroppedDataUrl) {
+        loadImageFromUrl(mainCroppedDataUrl);
+      } else {
+        drawPlaceholder();
+      }
+      document.getElementById('cropOverlay').classList.remove('hidden');
+    }
+
+    function closeCropOverlay() {
+      document.getElementById('cropOverlay').classList.add('hidden');
+      activeCropTarget = null;
+    }
+
+    function confirmCropOverlay() {
+      if (!loadedImg) return closeCropOverlay();
+      const dataUrl = exportCroppedDataUrl();
+      if (activeCropTarget === 'main') {
+        mainCroppedDataUrl = dataUrl;
+        const st = document.getElementById('mainPhotoStatus');
+        if (st) { st.textContent = '✓ Photo principale recadrée prête !'; st.style.color = '#34d399'; }
+      } else {
+        const v = variantsState.find(function (x) { return x.id === activeCropTarget; });
+        if (v) v.croppedDataUrl = dataUrl;
+        renderVariantRows();
+      }
+      closeCropOverlay();
     }
 
     function drawPlaceholder() {
@@ -401,49 +603,33 @@
       const r = RATIOS[currentRatio];
       canvas.width = r.cw;
       canvas.height = r.ch;
-      if (loadedImg) {
-        fitContain();
-      } else {
-        drawPlaceholder();
-      }
+      if (loadedImg) fitContain(); else drawPlaceholder();
     }
 
     function loadImageFromUrl(src) {
       const img = new Image();
-      img.onload = function () {
-        loadedImg = img;
-        fitContain();
-      };
+      img.onload = function () { loadedImg = img; fitContain(); };
       img.src = src;
     }
 
     function fitContain() {
       if (!loadedImg) return;
-      const sx = canvas.width / loadedImg.width;
-      const sy = canvas.height / loadedImg.height;
-      imgScale = Math.min(sx, sy);
-      offsetX = 0;
-      offsetY = 0;
-      zoomSlider.value = 1;
+      imgScale = Math.min(canvas.width / loadedImg.width, canvas.height / loadedImg.height);
+      offsetX = 0; offsetY = 0; zoomSlider.value = 1;
       redraw();
     }
 
     function fitCover() {
       if (!loadedImg) return;
-      const sx = canvas.width / loadedImg.width;
-      const sy = canvas.height / loadedImg.height;
-      const containScale = Math.min(sx, sy);
-      const coverScale = Math.max(sx, sy);
+      const containScale = Math.min(canvas.width / loadedImg.width, canvas.height / loadedImg.height);
+      const coverScale = Math.max(canvas.width / loadedImg.width, canvas.height / loadedImg.height);
       imgScale = containScale;
-      offsetX = 0;
-      offsetY = 0;
+      offsetX = 0; offsetY = 0;
       zoomSlider.value = Math.min(3, Math.max(0.4, coverScale / containScale)).toFixed(2);
       redraw();
     }
 
-    function getEffectiveScale() {
-      return imgScale * parseFloat(zoomSlider.value || '1');
-    }
+    function getEffectiveScale() { return imgScale * parseFloat(zoomSlider.value || '1'); }
 
     function redraw() {
       ctx.fillStyle = '#050507';
@@ -452,9 +638,7 @@
       const s = getEffectiveScale();
       const dw = loadedImg.width * s;
       const dh = loadedImg.height * s;
-      const dx = (canvas.width - dw) / 2 + offsetX;
-      const dy = (canvas.height - dh) / 2 + offsetY;
-      ctx.drawImage(loadedImg, dx, dy, dw, dh);
+      ctx.drawImage(loadedImg, (canvas.width - dw) / 2 + offsetX, (canvas.height - dh) / 2 + offsetY, dw, dh);
     }
 
     function exportCroppedDataUrl() {
@@ -466,15 +650,12 @@
       const octx = out.getContext('2d');
       octx.fillStyle = '#050507';
       octx.fillRect(0, 0, out.width, out.height);
-
       const factor = r.outW / canvas.width;
       const s = getEffectiveScale() * factor;
       const dw = loadedImg.width * s;
       const dh = loadedImg.height * s;
-      const dx = (out.width - dw) / 2 + offsetX * factor;
-      const dy = (out.height - dh) / 2 + offsetY * factor;
-      octx.drawImage(loadedImg, dx, dy, dw, dh);
-      return out.toDataURL('image/jpeg', 0.92);
+      octx.drawImage(loadedImg, (out.width - dw) / 2 + offsetX * factor, (out.height - dh) / 2 + offsetY * factor, dw, dh);
+      return out.toDataURL('image/jpeg', 0.90);
     }
 
     photoInput.addEventListener('change', function (ev) {
@@ -484,7 +665,6 @@
       reader.onload = function (e) { loadImageFromUrl(e.target.result); };
       reader.readAsDataURL(file);
     });
-
     zoomSlider.addEventListener('input', redraw);
 
     canvas.addEventListener('pointerdown', function (e) {
@@ -512,18 +692,15 @@
       const name = document.getElementById('newBrandName').value.trim();
       const section = document.getElementById('newBrandSection').value;
       if (!name) return showMsg('brandMsg', 'Merci de saisir un nom de marque.', 'error');
-
       const btn = document.getElementById('btnSaveBrand');
-      btn.disabled = true;
-      btn.textContent = 'Création...';
+      btn.disabled = true; btn.textContent = 'Création...';
       google.script.run
         .withSuccessHandler(function () {
           showMsg('brandMsg', '✅ Marque ajoutée + dossier Drive créé !', 'ok');
           setTimeout(function () { google.script.host.close(); }, 900);
         })
         .withFailureHandler(function (err) {
-          btn.disabled = false;
-          btn.textContent = 'Créer la marque';
+          btn.disabled = false; btn.textContent = 'Créer la marque';
           showMsg('brandMsg', 'Erreur : ' + err.message, 'error');
         })
         .ajouterMarqueDepuisFormulaire({ brandName: name, section: section });
@@ -532,50 +709,64 @@
     function submitArticle() {
       const name = document.getElementById('artName').value.trim();
       if (!name) return showMsg('articleMsg', 'Merci de saisir le nom de l\'article.', 'error');
-
       const btn = document.getElementById('btnSaveArticle');
-      btn.disabled = true;
-      btn.textContent = 'Enregistrement HD...';
+      btn.disabled = true; btn.textContent = 'Enregistrement HD...';
 
       const payload = {
         brandName: document.getElementById('artBrand').value,
         category: document.getElementById('artCategory').value,
         name: name,
-        colors: document.getElementById('artColors').value.trim(),
         costPrice: document.getElementById('artCost').value,
         price: document.getElementById('artPrice').value,
         status: document.getElementById('artStatus').value,
-        driveLink: document.getElementById('artDriveLink').value.trim(),
-        croppedDataUrl: exportCroppedDataUrl()
+        croppedDataUrl: mainCroppedDataUrl,
+        variants: variantsState.filter(function (v) { return String(v.name || '').trim(); })
       };
 
       google.script.run
         .withSuccessHandler(function () {
-          showMsg('articleMsg', '✅ Article ajouté ! Le site se met à jour automatiquement.', 'ok');
+          showMsg('articleMsg', '✅ Article & photos coloris enregistrés ! Le site se met à jour automatiquement.', 'ok');
           setTimeout(function () { google.script.host.close(); }, 900);
         })
         .withFailureHandler(function (err) {
-          btn.disabled = false;
-          btn.textContent = 'Ajouter l\'article';
+          btn.disabled = false; btn.textContent = 'Ajouter l\'article';
           showMsg('articleMsg', 'Erreur : ' + err.message, 'error');
         })
         .ajouterArticleDepuisFormulaire(payload);
     }
 
+    function submitColorsOnly() {
+      const btn = document.getElementById('btnSaveColors');
+      btn.disabled = true; btn.textContent = 'Enregistrement HD...';
+      google.script.run
+        .withSuccessHandler(function () {
+          showMsg('colorsMsg', '✅ Coloris & photos enregistrés ! Le site affiche la bonne couleur automatiquement.', 'ok');
+          setTimeout(function () { google.script.host.close(); }, 900);
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false; btn.textContent = 'Enregistrer les coloris';
+          showMsg('colorsMsg', 'Erreur : ' + err.message, 'error');
+        })
+        .enregistrerColorisLigne({
+          row: DATA.row,
+          articleName: DATA.articleName,
+          brandName: DATA.brandName,
+          section: DATA.section,
+          variants: variantsState.filter(function (v) { return String(v.name || '').trim(); })
+        });
+    }
+
     function submitCrop() {
       if (!loadedImg) return showMsg('cropMsg', 'Merci de choisir une photo à recadrer.', 'error');
       const btn = document.getElementById('btnSaveCrop');
-      btn.disabled = true;
-      btn.textContent = 'Mise à jour HD...';
-
+      btn.disabled = true; btn.textContent = 'Mise à jour HD...';
       google.script.run
         .withSuccessHandler(function () {
           showMsg('cropMsg', '✅ Photo recadrée et envoyée sur le site !', 'ok');
           setTimeout(function () { google.script.host.close(); }, 900);
         })
         .withFailureHandler(function (err) {
-          btn.disabled = false;
-          btn.textContent = 'Mettre à jour la photo';
+          btn.disabled = false; btn.textContent = 'Mettre à jour la photo';
           showMsg('cropMsg', 'Erreur : ' + err.message, 'error');
         })
         .mettreAJourPhotoLigne({
