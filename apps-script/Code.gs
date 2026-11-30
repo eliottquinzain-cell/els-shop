@@ -107,11 +107,83 @@ function installerSystemeELS() {
 }
 
 /**
- * Applique le style EXACT du tableau de base (Montserrat, #f2f2f2 sur E/F, bordures #e0e0e0)
+ * Retourne le bon séparateur d'arguments de formule selon la locale du Google Sheet (";" en français, "," en anglais)
+ */
+function getFormulaSeparator_(sheet) {
+  const loc = String(sheet.getParent().getSpreadsheetLocale() || 'fr_FR');
+  return /^(fr|de|es|it|pt|nl|pl|ru|tr|cs|da|fi|hu|nb|no|ro|sk|sv|uk)/i.test(loc) ? ';' : ',';
+}
+
+/**
+ * Pose les formules Profit (G) et Marge % (H) avec vérification automatique anti-#ERREUR!
+ * Teste successivement : virgule (standard Apps Script), point-virgule (locale FR), puis SI (FR)
+ */
+function applyProfitAndMarginFormulas_(sheet, r) {
+  const candidates = [
+    {
+      profit: '=IF(F' + r + '>0, F' + r + '-N(E' + r + '), "")',
+      margin: '=IF(F' + r + '>0, (F' + r + '-N(E' + r + '))/F' + r + ', "")'
+    },
+    {
+      profit: '=IF(F' + r + '>0; F' + r + '-N(E' + r + '); "")',
+      margin: '=IF(F' + r + '>0; (F' + r + '-N(E' + r + '))/F' + r + '; "")'
+    },
+    {
+      profit: '=SI(F' + r + '>0; F' + r + '-N(E' + r + '); "")',
+      margin: '=SI(F' + r + '>0; (F' + r + '-N(E' + r + '))/F' + r + '; "")'
+    }
+  ];
+
+  // Si la locale est FR, on essaie aussi le point-virgule en second si jamais la virgule échoue
+  const gCell = sheet.getRange(r, ELS_CONFIG.COL_PROFIT);
+  const hCell = sheet.getRange(r, ELS_CONFIG.COL_MARGIN);
+
+  for (let i = 0; i < candidates.length; i++) {
+    gCell.setFormula(candidates[i].profit).setNumberFormat('#,##0.00" €"');
+    hCell.setFormula(candidates[i].margin).setNumberFormat('0.0%');
+    SpreadsheetApp.flush();
+    const gDisp = String(gCell.getDisplayValue() || '');
+    const hDisp = String(hCell.getDisplayValue() || '');
+    if (!/^#/.test(gDisp) && !/^#/.test(hDisp)) {
+      return;
+    }
+  }
+}
+
+/**
+ * Insère une vraie image native dans la cellule Photo (col C) — s'affiche directement sans erreur =IMAGE()
+ */
+function setCellPhotoFromDriveId_(sheet, r, fileId, altName) {
+  if (!fileId) return;
+  const thumbUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w400';
+  const cell = sheet.getRange(r, ELS_CONFIG.COL_PHOTO);
+  cell.clearContent();
+  try {
+    if (typeof SpreadsheetApp.newCellImage === 'function') {
+      const img = SpreadsheetApp.newCellImage()
+        .setSourceUrl(thumbUrl)
+        .setAltTextTitle(String(altName || 'Photo'))
+        .build();
+      cell.setValue(img);
+      return;
+    }
+  } catch (e) {}
+  // Fallback si newCellImage indisponible
+  cell.setFormula('=IMAGE("' + thumbUrl + '")');
+}
+
+/**
+ * Applique le style EXACT du tableau de base (copie du format de la ligne 16 + centrage strict + Montserrat)
  * + installe les formules Profit (G) et Marge % (H) sans erreur possible
  */
 function styleArticleRow_(sheet, r) {
   sheet.setRowHeight(r, 76);
+
+  // Copier le format exact de la ligne modèle 16 (colonnes B -> I) si différent de 16
+  if (r !== 16 && sheet.getLastRow() >= 16) {
+    sheet.getRange(16, ELS_CONFIG.COL_NAME, 1, 8)
+      .copyTo(sheet.getRange(r, ELS_CONFIG.COL_NAME, 1, 8), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  }
 
   const fullRow = sheet.getRange(r, ELS_CONFIG.COL_NAME, 1, 11); // B -> L
   fullRow.clearDataValidations();
@@ -122,38 +194,26 @@ function styleArticleRow_(sheet, r) {
     .setHorizontalAlignment('center')
     .setBorder(true, true, true, true, true, true, '#e0e0e0', SpreadsheetApp.BorderStyle.SOLID);
 
-  // B, C, D, G, H, I, J, K, L = fond blanc
-  sheet.getRange(r, ELS_CONFIG.COL_NAME, 1, 3).setBackground('#ffffff').setFontWeight('normal').setFontSize(10);
-  sheet.getRange(r, ELS_CONFIG.COL_NAME).setWrap(true);
-  sheet.getRange(r, ELS_CONFIG.COL_CATEGORY).setFontSize(9);
+  sheet.getRange(r, ELS_CONFIG.COL_NAME).setBackground('#ffffff').setFontWeight('normal').setFontSize(10).setWrap(true);
+  sheet.getRange(r, ELS_CONFIG.COL_PHOTO).setBackground('#ffffff');
+  sheet.getRange(r, ELS_CONFIG.COL_CATEGORY).setBackground('#ffffff').setFontSize(9);
 
-  // E (Prix Fournisseur) & F (Prix Revente) = fond gris clair #f2f2f2 (exactement comme le tableau de base)
+  // E (Prix Fournisseur) & F (Prix Revente) = fond gris clair #f2f2f2
   sheet.getRange(r, ELS_CONFIG.COL_COST, 1, 2)
     .setBackground('#f2f2f2')
     .setFontWeight('normal')
     .setFontSize(10)
     .setNumberFormat('#,##0.00" €"');
 
-  // G (Profit) & H (Marge %) = fond blanc + GRAS + formules blindées (zéro #VALUE! / #DIV/0! / #ERROR!)
-  sheet.getRange(r, ELS_CONFIG.COL_PROFIT)
+  // G (Profit) & H (Marge %) = fond blanc + GRAS + formules blindées
+  sheet.getRange(r, ELS_CONFIG.COL_PROFIT, 1, 2)
     .setBackground('#ffffff')
     .setFontWeight('bold')
-    .setFontSize(10)
-    .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",F' + r + '-N(E' + r + '))')
-    .setNumberFormat('#,##0.00" €"');
-
-  sheet.getRange(r, ELS_CONFIG.COL_MARGIN)
-    .setBackground('#ffffff')
-    .setFontWeight('bold')
-    .setFontSize(10)
-    .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",(F' + r + '-N(E' + r + '))/F' + r + ')')
-    .setNumberFormat('0.0%');
+    .setFontSize(10);
+  applyProfitAndMarginFormulas_(sheet, r);
 
   // I (Statut)
-  sheet.getRange(r, ELS_CONFIG.COL_STATUS)
-    .setBackground('#ffffff')
-    .setFontWeight('normal')
-    .setFontSize(10);
+  sheet.getRange(r, ELS_CONFIG.COL_STATUS).setBackground('#ffffff').setFontWeight('normal').setFontSize(10);
 
   // J, K, L (Photo HD, Coloris, Photos par Coloris)
   sheet.getRange(r, ELS_CONFIG.COL_HD_LINK, 1, 3)
@@ -164,23 +224,33 @@ function styleArticleRow_(sheet, r) {
 }
 
 /**
- * Harmonise le style des colonnes J, K, L sur toutes les lignes d'articles existantes
- * et répare automatiquement toute formule Profit/Marge en erreur
+ * Harmonise le style des colonnes B->L sur toutes les lignes d'articles existantes,
+ * répare toutes les formules Profit/Marge en erreur, et recharge les photos Drive en col C si présentes en col J
  */
 function reparerStyleEtFormules_(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= ELS_CONFIG.HEADER_ROW) return;
 
   const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
+  const colCFormulas = sheet.getRange(1, ELS_CONFIG.COL_PHOTO, lastRow, 1).getFormulas();
+  const colCDisplay = sheet.getRange(1, ELS_CONFIG.COL_PHOTO, lastRow, 1).getDisplayValues();
   const colG = sheet.getRange(1, ELS_CONFIG.COL_PROFIT, lastRow, 1).getDisplayValues();
   const colH = sheet.getRange(1, ELS_CONFIG.COL_MARGIN, lastRow, 1).getDisplayValues();
+  const colJ = sheet.getRange(1, ELS_CONFIG.COL_HD_LINK, lastRow, 1).getDisplayValues();
 
   for (let r = ELS_CONFIG.HEADER_ROW + 1; r <= lastRow; r++) {
     const name = String(colB[r - 1][0] || '').trim();
     if (!name) continue;
     if (/SECTION\s+|articles\)|^[➕+]\s*Ajouter|Nom de l['’]article|Aucune chaussure/i.test(name)) continue;
 
-    // Style propre sur colonnes J, K, L
+    // Centrage garanti sur le nom (col B) exactement comme les lignes du dessus
+    sheet.getRange(r, ELS_CONFIG.COL_NAME)
+      .setFontFamily('Montserrat')
+      .setFontSize(10)
+      .setHorizontalAlignment('center')
+      .setVerticalAlignment('middle')
+      .setWrap(true);
+
     sheet.getRange(r, ELS_CONFIG.COL_HD_LINK, 1, 3)
       .setFontFamily('Montserrat')
       .setFontSize(9)
@@ -191,22 +261,27 @@ function reparerStyleEtFormules_(sheet) {
       .setWrap(true)
       .setBorder(true, true, true, true, true, true, '#e0e0e0', SpreadsheetApp.BorderStyle.SOLID);
 
-    // Si Profit (G) ou Marge (H) affiche une erreur ou est vide alors qu'un prix existe, on répare la formule
+    // Si col J contient un lien Drive et col C avait =IMAGE(...), une erreur ou était vide -> vraie image native
+    const jUrl = String(colJ[r - 1][0] || '').trim();
+    const idMatch = jUrl.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{20,})/);
+    const cFormula = String(colCFormulas[r - 1][0] || '');
+    const cDisp = String(colCDisplay[r - 1][0] || '');
+    if (idMatch && (/^=IMAGE/i.test(cFormula) || /^#/.test(cDisp) || !sheet.getRange(r, ELS_CONFIG.COL_PHOTO).getValue())) {
+      setCellPhotoFromDriveId_(sheet, r, idMatch[1], name);
+    }
+
+    // Réparer Profit (G) et Marge (H) s'ils affichent une erreur ou sont vides
     const gVal = String(colG[r - 1][0] || '');
     const hVal = String(colH[r - 1][0] || '');
-    if (/^#/.test(gVal) || !gVal) {
-      sheet.getRange(r, ELS_CONFIG.COL_PROFIT)
+    if (/^#/.test(gVal) || !gVal || /^#/.test(hVal) || !hVal) {
+      sheet.getRange(r, ELS_CONFIG.COL_PROFIT, 1, 2)
         .setFontFamily('Montserrat')
         .setFontWeight('bold')
-        .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",F' + r + '-N(E' + r + '))')
-        .setNumberFormat('#,##0.00" €"');
-    }
-    if (/^#/.test(hVal) || !hVal) {
-      sheet.getRange(r, ELS_CONFIG.COL_MARGIN)
-        .setFontFamily('Montserrat')
-        .setFontWeight('bold')
-        .setFormula('=IF(OR(ISBLANK(F' + r + '),F' + r + '=0),"",(F' + r + '-N(E' + r + '))/F' + r + ')')
-        .setNumberFormat('0.0%');
+        .setFontSize(10)
+        .setBackground('#ffffff')
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle');
+      applyProfitAndMarginFormulas_(sheet, r);
     }
   }
 }
@@ -649,12 +724,15 @@ function ajouterArticleDepuisFormulaire(payload) {
     mainPhoto = variantResult.firstPhoto;
   }
 
-  // Appliquer le design EXACT du tableau de base + formules Profit & Marge % sans erreur
+  // Appliquer le design EXACT du tableau de base + centrage strict
   styleArticleRow_(sheet, targetRow);
 
-  sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(baseName);
+  sheet.getRange(targetRow, ELS_CONFIG.COL_NAME)
+    .setValue(baseName)
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle');
   if (mainPhoto) {
-    sheet.getRange(targetRow, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("' + mainPhoto.thumbUrl + '")');
+    setCellPhotoFromDriveId_(sheet, targetRow, mainPhoto.id, baseName);
     sheet.getRange(targetRow, ELS_CONFIG.COL_HD_LINK).setValue(mainPhoto.shareUrl);
   }
   sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue(payload.category || 'Veste');
@@ -667,6 +745,9 @@ function ajouterArticleDepuisFormulaire(payload) {
   if (!isNaN(priceNum) && priceNum > 0) {
     sheet.getRange(targetRow, ELS_CONFIG.COL_PRICE).setValue(priceNum);
   }
+
+  // Vérifier les formules Profit & Marge % avec les prix réels
+  applyProfitAndMarginFormulas_(sheet, targetRow);
 
   sheet.getRange(targetRow, ELS_CONFIG.COL_STATUS).setValue(payload.status || 'Available');
 
@@ -778,7 +859,7 @@ function mettreAJourPhotoLigne(payload) {
   }
 
   sheet.setRowHeight(row, 76);
-  sheet.getRange(row, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("' + photoInfo.thumbUrl + '")');
+  setCellPhotoFromDriveId_(sheet, row, photoInfo.id, payload.articleName || ('article-' + row));
   sheet.getRange(row, ELS_CONFIG.COL_HD_LINK).setValue(photoInfo.shareUrl);
 
   return { success: true, shareUrl: photoInfo.shareUrl };
@@ -866,14 +947,18 @@ function syncVestePaysDepuisDrive() {
         targetRow = after + 1;
       }
       styleArticleRow_(sheet, targetRow);
-      sheet.getRange(targetRow, ELS_CONFIG.COL_NAME).setValue(item.name);
+      sheet.getRange(targetRow, ELS_CONFIG.COL_NAME)
+        .setValue(item.name)
+        .setHorizontalAlignment('center')
+        .setVerticalAlignment('middle');
       sheet.getRange(targetRow, ELS_CONFIG.COL_CATEGORY).setValue('Veste');
       sheet.getRange(targetRow, ELS_CONFIG.COL_COST).setValue(30);
       sheet.getRange(targetRow, ELS_CONFIG.COL_PRICE).setValue(50);
+      applyProfitAndMarginFormulas_(sheet, targetRow);
       sheet.getRange(targetRow, ELS_CONFIG.COL_STATUS).setValue('Available');
     }
 
-    sheet.getRange(targetRow, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("https://lh3.googleusercontent.com/d/' + item.mainId + '=w400")');
+    setCellPhotoFromDriveId_(sheet, targetRow, item.mainId, item.name);
     sheet.getRange(targetRow, ELS_CONFIG.COL_HD_LINK).setValue('https://drive.google.com/file/d/' + item.mainId + '/view?usp=sharing');
     sheet.getRange(targetRow, ELS_CONFIG.COL_COLORS).setValue(item.colors.map(function (c) { return c.name; }).join(' / ')).setWrap(true);
     sheet.getRange(targetRow, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(
