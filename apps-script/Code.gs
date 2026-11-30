@@ -231,6 +231,9 @@ function reparerStyleEtFormules_(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= ELS_CONFIG.HEADER_ROW) return;
 
+  const brandRows = {};
+  scanBrands_(sheet).forEach(function (b) { brandRows[b.headerRow] = true; });
+
   const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
   const colCFormulas = sheet.getRange(1, ELS_CONFIG.COL_PHOTO, lastRow, 1).getFormulas();
   const colCDisplay = sheet.getRange(1, ELS_CONFIG.COL_PHOTO, lastRow, 1).getDisplayValues();
@@ -239,9 +242,10 @@ function reparerStyleEtFormules_(sheet) {
   const colJ = sheet.getRange(1, ELS_CONFIG.COL_HD_LINK, lastRow, 1).getDisplayValues();
 
   for (let r = ELS_CONFIG.HEADER_ROW + 1; r <= lastRow; r++) {
+    if (brandRows[r]) continue;
     const name = String(colB[r - 1][0] || '').trim();
     if (!name) continue;
-    if (/SECTION\s+|articles\)|^[➕+]\s*Ajouter|Nom de l['’]article|Aucune chaussure/i.test(name)) continue;
+    if (/SECTION\s+|articles?\)|^[➕+]\s*Ajouter|Nom de l['’]article|Aucune chaussure/i.test(name)) continue;
 
     // Centrage garanti sur le nom (col B) exactement comme les lignes du dessus
     sheet.getRange(r, ELS_CONFIG.COL_NAME)
@@ -351,13 +355,16 @@ function scanBrands_(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= ELS_CONFIG.HEADER_ROW) return [];
 
-  const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
+  const rowsData = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 8).getDisplayValues(); // B -> I
+  const colBBgs = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getBackgrounds();
   const brands = [];
   let currentSection = 'Habits';
   let currentBrand = null;
 
   for (let r = ELS_CONFIG.HEADER_ROW + 1; r <= lastRow; r++) {
-    const val = String(colB[r - 1][0] || '').trim();
+    const rowVals = rowsData[r - 1];
+    const val = String(rowVals[0] || '').trim();
+    if (!val) continue;
 
     if (/SECTION\s+CHAUSSURES/i.test(val)) {
       currentSection = 'Chaussures';
@@ -369,11 +376,30 @@ function scanBrands_(sheet) {
       currentBrand = null;
       continue;
     }
+    if (/^Nom de l['’]article|^Aucune chaussure|NOUVELLE MARQUE/i.test(val)) {
+      continue;
+    }
 
-    const brandMatch = val.match(/^([A-Za-zÀ-ÿ0-9'’\-\.& ]+?)\s*\(\s*\d+\s*articles?\s*\)\s*$/i);
-    if (brandMatch) {
+    if (/^[➕+]\s*Ajouter un article/i.test(val)) {
+      if (currentBrand && !currentBrand.buttonRow) {
+        currentBrand.buttonRow = r;
+      }
+      continue;
+    }
+
+    // Détection d'une bannière de marque :
+    // 1) "MARQUE (X articles)"
+    // 2) OU bannière grise (#d9d9d9) / cellule fusionnée / nom en MAJUSCULES sans catégorie ni prix ni statut
+    const brandWithCount = val.match(/^([A-Za-zÀ-ÿ0-9'’\-\.& ]+?)\s*\(\s*\d+\s*articles?\s*\)\s*$/i);
+    const bg = String(colBBgs[r - 1][0] || '').toLowerCase();
+    const hasNoProductCols = !String(rowVals[2] || '').trim() && !String(rowVals[3] || '').trim() && !String(rowVals[4] || '').trim() && !String(rowVals[7] || '').trim();
+    const isGrayBanner = (bg === '#d9d9d9' || bg === '#cccccc' || bg === '#efefef');
+    const isUpperBanner = hasNoProductCols && val === val.toUpperCase() && /[A-Z]/.test(val) && val.length <= 40;
+
+    if (brandWithCount || (hasNoProductCols && (isGrayBanner || isUpperBanner))) {
+      const cleanName = brandWithCount ? brandWithCount[1].trim() : val.trim();
       currentBrand = {
-        name: brandMatch[1].trim(),
+        name: cleanName,
         section: currentSection,
         headerRow: r,
         lastItemRow: r,
@@ -386,15 +412,8 @@ function scanBrands_(sheet) {
 
     if (!currentBrand) continue;
 
-    if (/^[➕+]\s*Ajouter un article/i.test(val)) {
-      currentBrand.buttonRow = r;
-      continue;
-    }
-
-    if (val) {
-      currentBrand.lastItemRow = r;
-      currentBrand.itemCount += 1;
-    }
+    currentBrand.lastItemRow = r;
+    currentBrand.itemCount += 1;
   }
 
   return brands;
