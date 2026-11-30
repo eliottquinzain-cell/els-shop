@@ -24,6 +24,10 @@
       "destination": "/els-hq-vault.html"
     },
     {
+      "source": "/supplier",
+      "destination": "/supplier.html"
+    },
+    {
       "source": "/api/track",
       "destination": "/api/track.js"
     },
