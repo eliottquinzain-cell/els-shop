@@ -41,6 +41,7 @@ function onOpen() {
     .addItem('🎨 Coloris & Photos de la ligne sélectionnée', 'ouvrirColorisLigneSelectionnee')
     .addItem('✂️ Recadrer la photo principale de la ligne', 'ouvrirRecadrageLigneSelectionnee')
     .addSeparator()
+    .addItem('🔄 Synchroniser les 4 Vestes Pays depuis Drive', 'syncVestePaysDepuisDrive')
     .addItem('✨ Installer / Actualiser tous les boutons & colonnes', 'installerSystemeELS')
     .addToUi();
 }
@@ -677,3 +678,80 @@ function mettreAJourPhotoLigne(payload) {
 
   return { success: true, shareUrl: photoInfo.shareUrl };
 }
+
+/**
+ * Synchronise automatiquement les 4 Vestes Pays dans le Sheet (Col C, J, K, L) depuis le Google Drive
+ */
+function syncVestePaysDepuisDrive() {
+  const sheet = getCatalogSheet_();
+  const data = [
+    {
+      match: /algerie/i,
+      mainId: '1bZvKX-7BigfLJe_9ywf0XZ1mUay6uqKS',
+      colors: [
+        { name: 'Noir', id: '14zhopiwdB0QVP9XEGUTapy7SaFBf0ORB' },
+        { name: 'Beige Clair', id: '1H2moYhOiDioPbtckeGE3TXKg7rCuKwLr' },
+        { name: 'Bleu', id: '1RQoi6IQetNhvQxs2Dr0_AS9vvF-gaZEJ' },
+        { name: 'Bleu Foncé', id: '1RuSAT-qm6p1BwAaXBv5ZLJ4f4A7iz-P3' },
+        { name: 'Rose', id: '1P8X9OaONeZi2nt6UhyM1SwoOv_s0noR0' },
+        { name: 'Vert', id: '1NwzrFwBP_IF9qIKimqT1YKX93xNaQoZW' }
+      ]
+    },
+    {
+      match: /br[eé]sil/i,
+      mainId: '1AFXD8nciVza5uJaeIpI5L9qTM6kGkxNn',
+      colors: [
+        { name: 'Noir', id: '1l0JcfGjApqWEr-MXdphMjboNBDt5k9tj' },
+        { name: 'Blanc', id: '1fIm9CFEAVT5Sbp16ekFu2oREYOzIgqDa' },
+        { name: 'Bleu', id: '1Sr31aRtsv1Vs53ibENTc6-YXQTFZW9NP' },
+        { name: 'Rose', id: '1jFFekE7ZZ38qcLXllF1BRXZDEDGNk8zW' },
+        { name: 'Vert', id: '1mBX08R8F2DZBOkA-PxP2ck1jMRZrR7Oq' }
+      ]
+    },
+    {
+      match: /maroc/i,
+      mainId: '1Qai8sSSJgs9e7G8uAw5k_8KUpX73LX5Z',
+      colors: [
+        { name: 'Noir', id: '1NgXOuEWbC91HMX2dJcMF1Ho4RqhJb6IR' },
+        { name: 'Beige', id: '11Qajg_J6EEr0R5YK7d1mdTSyxYOdsVPy' },
+        { name: 'Bleu Foncé', id: '1E-i1pX9OrS-z0J5vrelLl9iTUdQMwNSJ' },
+        { name: 'Rose', id: '1CbUcpl2IEQx5vL2kfz_cWz37Xj05DlVZ' },
+        { name: 'Vert', id: '1Mcl3u-WYVzX1HwcvPlXzop7JJKwIQZsS' }
+      ]
+    },
+    {
+      match: /norv[eè]ge/i,
+      mainId: '1T_QH1svbk5bkODYKJHt96oWLDbtMjzDd',
+      colors: [
+        { name: 'Noir', id: '19mr-hqq6GV04zVGVmvjoFxEkn7tvqHu0' },
+        { name: 'Beige Clair', id: '1vF4Ht7_kD16FxkCfqX3dS64dOZ2VFoEo' },
+        { name: 'Bleu', id: '1oUvi02ac_mYFj0wqZl0HDueirFg1CgSx' },
+        { name: 'Bleu Foncé', id: '1Co8LpIMLXuwrtVZJZfy5H0mRez_l5o9a' },
+        { name: 'Rose', id: '1P0ipAq4un3KIKLsyCawQRl133mvj4DRx' },
+        { name: 'Vert', id: '1v5uPeQPvC-ICtlkoDFV20ak1OTf4wNkd' }
+      ]
+    }
+  ];
+
+  const lastRow = sheet.getLastRow();
+  const colB = sheet.getRange(1, ELS_CONFIG.COL_NAME, lastRow, 1).getDisplayValues();
+  let updated = 0;
+
+  for (let r = ELS_CONFIG.HEADER_ROW + 1; r <= lastRow; r++) {
+    const name = String(colB[r - 1][0] || '').trim();
+    if (!name || /articles\)|Ajouter un article/i.test(name)) continue;
+    const item = data.find(function (d) { return d.match.test(name); });
+    if (!item) continue;
+
+    sheet.getRange(r, ELS_CONFIG.COL_PHOTO).setFormula('=IMAGE("https://lh3.googleusercontent.com/d/' + item.mainId + '=w400")');
+    sheet.getRange(r, ELS_CONFIG.COL_HD_LINK).setValue('https://drive.google.com/file/d/' + item.mainId + '/view?usp=sharing');
+    sheet.getRange(r, ELS_CONFIG.COL_COLORS).setValue(item.colors.map(function (c) { return c.name; }).join(' / ')).setWrap(true);
+    sheet.getRange(r, ELS_CONFIG.COL_COLOR_PHOTOS).setValue(
+      item.colors.map(function (c) { return c.name + ': https://drive.google.com/file/d/' + c.id + '/view?usp=sharing'; }).join('\n')
+    ).setWrap(true);
+    updated++;
+  }
+
+  SpreadsheetApp.getUi().alert('✅ ' + updated + ' Vestes Pays mises à jour dans le Sheet (photo principale + tous les coloris Drive) !');
+}
+
