@@ -14,8 +14,8 @@
   "customWebhookUrl": "",
   "autoSendTrackingWhatsApp": true,
   "autoSendTrackingSms": true,
-  "updatedAt": "2026-11-30T20:03:01.517Z",
-  "updatedBy": "Ilies",
+  "updatedAt": "2026-11-30T23:24:07.312Z",
+  "updatedBy": "Eliott",
   "offers": [],
   "pushSubscriptions": [
     {
@@ -82,7 +82,7 @@
       "fit": "contain"
     },
     "gs-moncler-veste-coupe-vent-mon": {
-      "zoom": 1.26,
+      "zoom": 1,
       "x": 0,
       "y": 0,
       "fit": "contain"
