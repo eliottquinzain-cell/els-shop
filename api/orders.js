@@ -56,6 +56,7 @@ function resolveOrderItemImage(item, catalogProducts = []) {
 
 function extractId(req, body) {
   if (body && body.id) return String(body.id).trim();
+  if (body && body.orderId) return String(body.orderId).trim();
   if (req.query && req.query.id) return String(req.query.id).trim();
   if (req.url) {
     try {
@@ -136,7 +137,7 @@ module.exports = async (req, res) => {
         let unpaidTotal = 0;
         let paidTotal = 0;
 
-        // Whitelist STRICTE : jamais de prix de vente, marge, frais Stripe ou email client
+        // Whitelist fournisseur : toutes les infos client & livraison (y compris email), sans prix de vente ni marge
         const supplierOrders = sorted.map((o) => {
           const items = (o.items || []).map((it) => {
             const unitCost = Number(it.costPrice) > 0
@@ -170,9 +171,11 @@ module.exports = async (req, res) => {
             id: o.id,
             createdAt: o.createdAt,
             customerName: o.customerName || '',
+            customerEmail: o.customerEmail || '',
             customerPhone: o.customerPhone || '',
             customerAddress: o.customerAddress || '',
             customerAddressDetails: o.customerAddressDetails || null,
+            notes: o.notes || '',
             items,
             supplierCost: Math.round(computedCost * 100) / 100,
             supplierPaid: Boolean(o.supplierPaid),
@@ -264,7 +267,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    let orders = await getOrders();
+    let orders = await getOrders({ bypassCache: req.method !== 'GET' });
     if (!Array.isArray(orders)) {
       orders = [];
     }
