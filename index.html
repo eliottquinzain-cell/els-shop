@@ -630,8 +630,8 @@
                         <input type="tel" id="chkPhone" autocomplete="tel" required placeholder="06 12 34 56 78" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
                     </div>
                     <div>
-                        <label for="chkEmail" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Email (reçu Stripe)</label>
-                        <input type="email" id="chkEmail" autocomplete="email" placeholder="lucas@gmail.com" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
+                        <label for="chkEmail" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Email * <span class="text-zinc-500 font-normal normal-case">(reçu & suivi)</span></label>
+                        <input type="email" id="chkEmail" autocomplete="email" required placeholder="lucas@gmail.com" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
                     </div>
                 </div>
             </div>
@@ -718,6 +718,11 @@
                         <label for="chkCity" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ville *</label>
                         <input type="text" id="chkCity" autocomplete="address-level2" required placeholder="Paris" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
                     </div>
+                </div>
+
+                <div>
+                    <label for="chkDepartment" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Département / Région *</label>
+                    <input type="text" id="chkDepartment" autocomplete="address-level1" required placeholder="Ex: 75 - Paris, 69 - Rhône, 13 - Bouches-du-Rhône..." class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none transition">
                 </div>
             </div>
 
@@ -2088,15 +2093,20 @@
                     const resp = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&limit=5`);
                     if (resp.ok) {
                         const data = await resp.json();
-                        suggestions = (data.features || []).map((f) => ({
-                            label: f.properties?.label || '',
-                            housenumber: f.properties?.housenumber || '',
-                            street: f.properties?.street || f.properties?.name || '',
-                            fullStreet: f.properties?.name || '',
-                            postalCode: f.properties?.postcode || '',
-                            city: f.properties?.city || '',
-                            context: f.properties?.context || 'France'
-                        })).filter((s) => s.label);
+                        suggestions = (data.features || []).map((f) => {
+                            const ctxParts = String(f.properties?.context || '').split(',').map((x) => x.trim()).filter(Boolean);
+                            const deptStr = ctxParts.length >= 2 ? `${ctxParts[0]} - ${ctxParts[1]}` : (ctxParts[0] || '');
+                            return {
+                                label: f.properties?.label || '',
+                                housenumber: f.properties?.housenumber || '',
+                                street: f.properties?.street || f.properties?.name || '',
+                                fullStreet: f.properties?.name || '',
+                                postalCode: f.properties?.postcode || '',
+                                city: f.properties?.city || '',
+                                department: deptStr,
+                                context: f.properties?.context || 'France'
+                            };
+                        }).filter((s) => s.label);
                     }
                 } else {
                     // API OpenStreetMap Photon (gratuit, international)
@@ -2117,6 +2127,7 @@
                                 fullStreet: streetPart || p.name || '',
                                 postalCode: postalPart,
                                 city: cityPart,
+                                department: p.county || p.state || '',
                                 context: p.country || country
                             };
                         }).filter((s) => s.label && s.street);
@@ -2178,6 +2189,7 @@
             const streetEl = document.getElementById('chkStreet');
             const postalEl = document.getElementById('chkPostalCode');
             const cityEl = document.getElementById('chkCity');
+            const deptEl = document.getElementById('chkDepartment');
             const badge = document.getElementById('addressVerifiedBadge');
 
             let detectedNum = String(s.housenumber || '').trim();
@@ -2197,6 +2209,7 @@
             if (streetEl) streetEl.value = cleanStreet;
             if (postalEl && s.postalCode) postalEl.value = s.postalCode;
             if (cityEl && s.city) cityEl.value = s.city;
+            if (deptEl && s.department) deptEl.value = s.department;
             if (badge) badge.classList.remove('hidden');
 
             hideAddressSuggestions();
@@ -2232,6 +2245,7 @@
             const complement = (document.getElementById('chkComplement')?.value || '').trim();
             const postalCode = (document.getElementById('chkPostalCode')?.value || '').trim();
             const city = (document.getElementById('chkCity')?.value || '').trim();
+            const department = (document.getElementById('chkDepartment')?.value || '').trim();
 
             if (!firstName || !lastName) {
                 alert('Veuillez renseigner votre Prénom et votre Nom.');
@@ -2241,6 +2255,11 @@
             if (!phone || phone.replace(/\D/g, '').length < 8) {
                 alert('Veuillez renseigner votre numéro de téléphone portable (pour recevoir votre numéro de suivi par message).');
                 document.getElementById('chkPhone')?.focus();
+                return;
+            }
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                alert('Veuillez renseigner une adresse email valide (obligatoire pour recevoir la confirmation de commande).');
+                document.getElementById('chkEmail')?.focus();
                 return;
             }
             if (!streetNumber || !/\d/.test(streetNumber)) {
@@ -2253,14 +2272,19 @@
                 document.getElementById('chkStreet')?.focus();
                 return;
             }
-            if (!postalCode || postalCode.length < 3) {
-                alert('Veuillez renseigner votre code postal.');
+            if (!postalCode || postalCode.length < 3 || (country === 'France' && !/^\d{5}$/.test(postalCode.replace(/\s+/g, '')))) {
+                alert('Veuillez renseigner un code postal valide (5 chiffres pour la France).');
                 document.getElementById('chkPostalCode')?.focus();
                 return;
             }
             if (!city || city.length < 2) {
                 alert('Veuillez renseigner votre ville.');
                 document.getElementById('chkCity')?.focus();
+                return;
+            }
+            if (!department || department.length < 2) {
+                alert('Veuillez renseigner votre département (ex: 75 - Paris).');
+                document.getElementById('chkDepartment')?.focus();
                 return;
             }
 
@@ -2272,6 +2296,7 @@
                 street,
                 complement ? `(${complement})` : '',
                 `${postalCode} ${city}`.trim(),
+                department,
                 country
             ].filter(Boolean).join(', ');
 
@@ -2287,6 +2312,7 @@
                 complement,
                 postalCode,
                 city,
+                department,
                 address: formattedAddress
             };
             localStorage.setItem('els_customer_info', JSON.stringify(customerData));
