@@ -4,13 +4,14 @@
     "customerName": "Cyprien Prevost",
     "customerEmail": "cyprienprevost7@gmail.com",
     "customerPhone": "0786575431",
-    "customerAddress": "Rue David, 59493 Villeneuve-d'Ascq, France",
+    "customerAddress": "5 Rue David, 59493 Villeneuve-d'Ascq, France",
     "customerAddressDetails": {
-      "country": "France",
-      "street": "Rue David",
+      "street": "5 Rue David",
       "complement": "",
       "postalCode": "59493",
-      "city": "Villeneuve-d'Ascq"
+      "city": "Villeneuve-d'Ascq",
+      "department": "",
+      "country": "France"
     },
     "items": [
       {
@@ -49,6 +50,8 @@
     "carrier": "Colissimo",
     "notes": "Paiement Stripe confirmé (110.00 € • Réf: pi_3UhchZB4NwIob22w1HIzQ2QJ)",
     "createdAt": "2026-11-30T22:10:32.132Z",
-    "createdBy": "Boutique Web (Stripe)"
+    "createdBy": "Boutique Web (Stripe)",
+    "updatedAt": "2026-12-01T15:51:05.714Z",
+    "updatedBy": "Eliott"
   }
 ]
