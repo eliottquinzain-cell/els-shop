@@ -7,7 +7,7 @@
 
 const { getCarrierTrackingUrl } = require('./security');
 
-const SITE_ORIGIN = 'https://els-shop.vercel.app';
+const SITE_ORIGIN = 'https://els-shop.shop';
 
 /**
  * Normalise un numéro de téléphone (06/07, +33, +32, +41...) au format international sans '+'
