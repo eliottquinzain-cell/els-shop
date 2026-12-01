@@ -766,6 +766,75 @@
         </div>
     </div>
 
+    <!-- MODAL MODIFICATION COMMANDE (ADRESSE / EMAIL / TEL / NOTES) -->
+    <div id="editOrderModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-black uppercase text-white">✏️ Modifier la commande</h3>
+                    <p id="editOrdSubtitle" class="text-[11px] font-mono text-zinc-400"></p>
+                </div>
+                <button type="button" onclick="closeEditOrderModal()" class="text-zinc-500 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitEditOrder(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="editOrdId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Nom &amp; Prénom *</label>
+                        <input type="text" id="editOrdName" required class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Téléphone</label>
+                        <input type="tel" id="editOrdPhone" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white font-mono focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Email</label>
+                    <input type="email" id="editOrdEmail" placeholder="client@email.com" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                </div>
+                <div class="pt-2 border-t border-zinc-800 space-y-2.5">
+                    <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Adresse de livraison (synchronisée avec le fournisseur)</div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">N° et Nom de rue *</label>
+                        <input type="text" id="editOrdStreet" required placeholder="Ex: 15 Rue de Rivoli" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Complément (Bâtiment, Appart, Étage...)</label>
+                        <input type="text" id="editOrdComplement" placeholder="Optionnel" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-5 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Code Postal *</label>
+                            <input type="text" id="editOrdPostal" required placeholder="75001" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white font-mono focus:outline-none">
+                        </div>
+                        <div class="col-span-3">
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ville *</label>
+                            <input type="text" id="editOrdCity" required placeholder="Paris" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Département / Région</label>
+                            <input type="text" id="editOrdDepartment" placeholder="Ex: 75 - Paris" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Pays</label>
+                            <input type="text" id="editOrdCountry" placeholder="France" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Notes internes</label>
+                    <textarea id="editOrdNotes" rows="2" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditOrderModal()" class="px-4 py-2 text-zinc-400 font-bold cursor-pointer">Annuler</button>
+                    <button type="submit" id="editOrdSaveBtn" class="px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-black uppercase cursor-pointer">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL RECADRAGE PHOTO EN DIRECT SUR LE SITE -->
     <div id="cropModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-4">
@@ -1246,11 +1315,15 @@
                                     ${fmtEur(f.suppCost)} ${o.supplierPaid ? '• Payé WU ✓' : '• À payer'}
                                 </span>
                             </div>
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <span class="font-bold text-white">👤 ${escHtml(o.customerName)}</span>
-                                <button onclick="copyOrderAddress('${o.id}')" class="text-[10px] text-sky-400 hover:underline font-bold cursor-pointer">📋 Copier</button>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="openEditOrderModal('${o.id}')" class="text-[10px] text-amber-300 hover:underline font-bold cursor-pointer">✏️ Modifier</button>
+                                    <button onclick="copyOrderAddress('${o.id}')" class="text-[10px] text-sky-400 hover:underline font-bold cursor-pointer">📋 Copier</button>
+                                </div>
                             </div>
                             <div class="font-mono text-emerald-400">📞 ${escHtml(o.customerPhone || 'Non renseigné')}</div>
+                            ${o.customerEmail ? `<div class="text-zinc-400 text-[11px] truncate">📧 ${escHtml(o.customerEmail)}</div>` : ''}
                             <div class="text-zinc-300 leading-snug">📍 ${escHtml(o.customerAddress || 'Non renseignée')}</div>
                             ${o.westernUnionMtcn ? `<div class="text-[10px] text-sky-300 font-mono pt-1">💸 WU MTCN : ${escHtml(o.westernUnionMtcn)} • Frais WU : ${fmtEur(f.wuFee)}</div>` : `<div class="text-[10px] text-zinc-500 font-mono pt-1">Frais WU : ${fmtEur(f.wuFee)} • Stripe : ${fmtEur(f.stripeFee)}</div>`}
                         </div>
@@ -1283,6 +1356,10 @@
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <button onclick="openSingleWuModal('${o.id}')" class="px-3.5 py-2 rounded-xl ${o.supplierPaid ? 'bg-zinc-900 border border-emerald-500/40 text-emerald-400' : 'bg-sky-400 hover:bg-sky-300 text-black font-black'} text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
                             <span>💸 ${o.supplierPaid ? 'Payé WU ✓ (Modifier)' : 'Marquer Payé WU + MTCN'}</span>
+                        </button>
+
+                        <button onclick="openEditOrderModal('${o.id}')" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                            <span>✏️ Modifier infos</span>
                         </button>
 
                         <button onclick="sendToSupplierWhatsApp('${o.id}')" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
@@ -1326,6 +1403,72 @@
             const text = `${o.customerName}\n${o.customerAddress}\nTel: ${o.customerPhone || ''}`;
             navigator.clipboard?.writeText(text).catch(() => {});
             showToast('📋 Adresse client copiée !');
+        }
+
+        function openEditOrderModal(orderId) {
+            const o = allOrders.find((x) => x.id === orderId);
+            if (!o) return;
+            const det = o.customerAddressDetails || {};
+            document.getElementById('editOrdId').value = o.id;
+            document.getElementById('editOrdSubtitle').textContent = `${o.id} • ${o.customerName || ''}`;
+            document.getElementById('editOrdName').value = o.customerName || '';
+            document.getElementById('editOrdPhone').value = o.customerPhone || '';
+            document.getElementById('editOrdEmail').value = o.customerEmail || '';
+            document.getElementById('editOrdStreet').value = det.street || o.customerAddress || '';
+            document.getElementById('editOrdComplement').value = det.complement || '';
+            document.getElementById('editOrdPostal').value = det.postalCode || '';
+            document.getElementById('editOrdCity').value = det.city || '';
+            document.getElementById('editOrdDepartment').value = det.department || '';
+            document.getElementById('editOrdCountry').value = det.country || 'France';
+            document.getElementById('editOrdNotes').value = o.notes || '';
+            document.getElementById('editOrderModalBackdrop').classList.remove('hidden');
+            initIcons();
+        }
+
+        function closeEditOrderModal() {
+            document.getElementById('editOrderModalBackdrop').classList.add('hidden');
+        }
+
+        async function submitEditOrder(e) {
+            e.preventDefault();
+            const orderId = document.getElementById('editOrdId').value;
+            const btn = document.getElementById('editOrdSaveBtn');
+            const origText = btn ? btn.textContent : 'Enregistrer';
+            if (btn) { btn.disabled = true; btn.textContent = 'Enregistrement...'; }
+
+            try {
+                const payload = {
+                    orderId,
+                    customerName: document.getElementById('editOrdName').value.trim(),
+                    customerPhone: document.getElementById('editOrdPhone').value.trim(),
+                    customerEmail: document.getElementById('editOrdEmail').value.trim(),
+                    customerAddressDetails: {
+                        street: document.getElementById('editOrdStreet').value.trim(),
+                        complement: document.getElementById('editOrdComplement').value.trim(),
+                        postalCode: document.getElementById('editOrdPostal').value.trim(),
+                        city: document.getElementById('editOrdCity').value.trim(),
+                        department: document.getElementById('editOrdDepartment').value.trim(),
+                        country: document.getElementById('editOrdCountry').value.trim() || 'France'
+                    },
+                    notes: document.getElementById('editOrdNotes').value.trim()
+                };
+
+                const resp = await apiFetch('/api/orders', {
+                    method: 'PUT',
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    throw new Error(data.error || 'Erreur lors de la modification');
+                }
+                closeEditOrderModal();
+                showToast('✅ Commande mise à jour (synchronisée fournisseur) !');
+                await loadDashboardData(true);
+            } catch (err) {
+                showToast('❌ ' + (err.message || 'Erreur'), true);
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = origText; }
+            }
         }
 
         async function sendToSupplierWhatsApp(orderId) {
