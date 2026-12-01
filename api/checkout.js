@@ -48,7 +48,7 @@ const handler = async (req, res) => {
     return res.status(405).json({ success: false, error: 'Méthode non autorisée. Utilisez POST.' });
   }
 
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'els-shop.vercel.app';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'els-shop.shop';
   const proto = req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https');
   const origin = `${proto}://${host}`;
 
