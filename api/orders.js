@@ -175,7 +175,6 @@ module.exports = async (req, res) => {
             customerPhone: o.customerPhone || '',
             customerAddress: o.customerAddress || '',
             customerAddressDetails: o.customerAddressDetails || null,
-            notes: o.notes || '',
             items,
             supplierCost: Math.round(computedCost * 100) / 100,
             supplierPaid: Boolean(o.supplierPaid),
