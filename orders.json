@@ -30,7 +30,7 @@
     "shippingCost": 0,
     "total": 110,
     "supplierCost": 75,
-    "westernUnionFee": 4.9,
+    "westernUnionFee": 1,
     "stripeFee": 1.9,
     "supplierOrdered": true,
     "supplierOrderedAt": "2026-12-01T17:42:37.684Z",
@@ -38,7 +38,7 @@
     "supplierPaid": true,
     "supplierPaidAt": "2026-12-01T17:42:37.684Z",
     "supplierPaidBy": "Ilies",
-    "westernUnionMtcn": "",
+    "westernUnionMtcn": "983-242-8701",
     "paymentMethod": "Stripe (CB / Apple Pay / Google Pay)",
     "paymentVerified": true,
     "paymentVerifiedAt": "2026-11-30T22:10:32.132Z",
@@ -51,7 +51,7 @@
     "notes": "Paiement Stripe confirmé (110.00 € • Réf: pi_3UhchZB4NwIob22w1HIzQ2QJ)",
     "createdAt": "2026-11-30T22:10:32.132Z",
     "createdBy": "Boutique Web (Stripe)",
-    "updatedAt": "2026-12-01T17:42:37.684Z",
+    "updatedAt": "2026-12-01T17:43:11.714Z",
     "updatedBy": "Eliott"
   }
 ]
