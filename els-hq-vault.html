@@ -823,6 +823,10 @@
                         </div>
                     </div>
                 </div>
+                <div class="pt-2 border-t border-zinc-800 space-y-2">
+                    <div class="text-[10px] font-black uppercase tracking-wider text-sky-400">Articles commandés (Taille / Coloris / Qté — synchronisé fournisseur)</div>
+                    <div id="editOrdItemsContainer" class="space-y-2"></div>
+                </div>
                 <div>
                     <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Notes internes</label>
                     <textarea id="editOrdNotes" rows="2" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none"></textarea>
@@ -1409,10 +1413,54 @@
             showToast('📋 Adresse client copiée !');
         }
 
+        let editingOrderItems = [];
+
+        function renderEditOrderItems() {
+            const box = document.getElementById('editOrdItemsContainer');
+            if (!box) return;
+            if (!editingOrderItems.length) {
+                box.innerHTML = `<div class="text-[11px] text-zinc-500">Aucun article</div>`;
+                return;
+            }
+            box.innerHTML = editingOrderItems.map((it, idx) => `
+                <div class="p-2.5 rounded-xl bg-black/70 border border-zinc-800 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-zinc-500 mb-0.5">Marque</label>
+                            <input type="text" id="editItemBrand-${idx}" value="${escHtml(it.brand || '')}" class="w-full bg-zinc-950 border border-zinc-800 focus:border-white rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-zinc-500 mb-0.5">Article</label>
+                            <input type="text" id="editItemName-${idx}" value="${escHtml(it.name || '')}" class="w-full bg-zinc-950 border border-zinc-800 focus:border-white rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-sky-400 mb-0.5">Taille</label>
+                            <input type="text" id="editItemSize-${idx}" value="${escHtml(it.size || '')}" placeholder="L, XL, 42..." class="w-full bg-zinc-950 border border-sky-500/40 focus:border-sky-400 rounded-lg px-2.5 py-1.5 text-white font-bold text-xs focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-zinc-500 mb-0.5">Coloris</label>
+                            <input type="text" id="editItemColor-${idx}" value="${escHtml(it.color || '')}" placeholder="Noir..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-white rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-zinc-500 mb-0.5">Qté</label>
+                            <input type="number" min="1" id="editItemQty-${idx}" value="${parseInt(it.quantity, 10) || 1}" class="w-full bg-zinc-950 border border-zinc-800 focus:border-white rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-bold uppercase text-zinc-500 mb-0.5">Option (optionnel)</label>
+                        <input type="text" id="editItemOption-${idx}" value="${escHtml(it.option || '')}" placeholder="Ex: Plume de canard..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-white rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none">
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function openEditOrderModal(orderId) {
             const o = allOrders.find((x) => x.id === orderId);
             if (!o) return;
             const det = o.customerAddressDetails || {};
+            editingOrderItems = (o.items || []).map((it) => ({ ...it }));
             document.getElementById('editOrdId').value = o.id;
             document.getElementById('editOrdSubtitle').textContent = `${o.id} • ${o.customerName || ''}`;
             document.getElementById('editOrdName').value = o.customerName || '';
@@ -1425,6 +1473,7 @@
             document.getElementById('editOrdDepartment').value = det.department || '';
             document.getElementById('editOrdCountry').value = det.country || 'France';
             document.getElementById('editOrdNotes').value = o.notes || '';
+            renderEditOrderItems();
             document.getElementById('editOrderModalBackdrop').classList.remove('hidden');
             initIcons();
         }
@@ -1448,6 +1497,16 @@
             }
 
             try {
+                const updatedItems = editingOrderItems.map((it, idx) => ({
+                    ...it,
+                    brand: (document.getElementById(`editItemBrand-${idx}`)?.value ?? it.brand ?? '').trim(),
+                    name: (document.getElementById(`editItemName-${idx}`)?.value ?? it.name ?? 'Article').trim(),
+                    size: (document.getElementById(`editItemSize-${idx}`)?.value ?? it.size ?? 'M').trim(),
+                    color: (document.getElementById(`editItemColor-${idx}`)?.value ?? it.color ?? 'Standard').trim(),
+                    quantity: Math.max(1, parseInt(document.getElementById(`editItemQty-${idx}`)?.value, 10) || 1),
+                    option: (document.getElementById(`editItemOption-${idx}`)?.value ?? '').trim()
+                }));
+
                 const payload = {
                     id: orderId,
                     customerName: document.getElementById('editOrdName').value.trim(),
@@ -1461,6 +1520,7 @@
                         department: document.getElementById('editOrdDepartment').value.trim(),
                         country: document.getElementById('editOrdCountry').value.trim() || 'France'
                     },
+                    items: updatedItems,
                     notes: document.getElementById('editOrdNotes').value.trim()
                 };
 
