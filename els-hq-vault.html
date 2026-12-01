@@ -804,12 +804,12 @@
                     </div>
                     <div class="grid grid-cols-5 gap-2">
                         <div class="col-span-2">
-                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Code Postal *</label>
-                            <input type="text" id="editOrdPostal" required placeholder="75001" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white font-mono focus:outline-none">
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Code Postal</label>
+                            <input type="text" id="editOrdPostal" placeholder="75001" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white font-mono focus:outline-none">
                         </div>
                         <div class="col-span-3">
-                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ville *</label>
-                            <input type="text" id="editOrdCity" required placeholder="Paris" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ville</label>
+                            <input type="text" id="editOrdCity" placeholder="Paris" class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3 py-2 text-white focus:outline-none">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1436,9 +1436,16 @@
             const origText = btn ? btn.textContent : 'Enregistrer';
             if (btn) { btn.disabled = true; btn.textContent = 'Enregistrement...'; }
 
+            const token = localStorage.getItem('els_admin_jwt');
+            if (!token) {
+                showToast('❌ Session expirée, veuillez vous reconnecter.');
+                if (btn) { btn.disabled = false; btn.textContent = origText; }
+                return;
+            }
+
             try {
                 const payload = {
-                    orderId,
+                    id: orderId,
                     customerName: document.getElementById('editOrdName').value.trim(),
                     customerPhone: document.getElementById('editOrdPhone').value.trim(),
                     customerEmail: document.getElementById('editOrdEmail').value.trim(),
@@ -1453,19 +1460,23 @@
                     notes: document.getElementById('editOrdNotes').value.trim()
                 };
 
-                const resp = await apiFetch('/api/orders', {
+                const resp = await fetch('/api/orders', {
                     method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
                     body: JSON.stringify(payload)
                 });
-                const data = await resp.json();
+                const data = await resp.json().catch(() => ({}));
                 if (!resp.ok || !data.success) {
-                    throw new Error(data.error || 'Erreur lors de la modification');
+                    throw new Error(data.error || `Erreur HTTP ${resp.status}`);
                 }
                 closeEditOrderModal();
                 showToast('✅ Commande mise à jour (synchronisée fournisseur) !');
-                await loadDashboardData(true);
+                await loadOrders();
             } catch (err) {
-                showToast('❌ ' + (err.message || 'Erreur'), true);
+                showToast('❌ ' + (err.message || 'Erreur lors de la modification'));
             } finally {
                 if (btn) { btn.disabled = false; btn.textContent = origText; }
             }
@@ -1478,15 +1489,15 @@
             const origin = window.location.origin;
             const itemsTxt = (o.items || []).map((it, i) => {
                 const imgLink = it.id ? `${origin}/api/products?productImg=${encodeURIComponent(it.id)}` : '';
-                return `Item ${i + 1}: ${it.quantity || 1}x ${it.brand} ${it.name}\n- Size: ${it.size}\n- Color: ${it.color || 'Standard'}${imgLink ? `\n- Photo: ${imgLink}` : ''}`;
+                return `Item ${i + 1}: ${it.quantity || 1}x ${it.brand} ${it.name}\n- Size: ${it.size}\n- Color: ${it.color || 'Standard'}${it.option ? `\n- Option: ${it.option}` : ''}${imgLink ? `\n- Photo: ${imgLink}` : ''}`;
             }).join('\n\n');
 
             const d = o.customerAddressDetails || {};
             const addrBlock = d.street
-                ? `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}\nStreet: ${d.street}${d.complement ? `\nExtra: ${d.complement}` : ''}\nZIP / City: ${d.postalCode || ''} ${d.city || ''}\nCountry: ${d.country || 'France'}`
-                : `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}\nAddress: ${o.customerAddress || ''}`;
+                ? `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}${o.customerEmail ? `\nEmail: ${o.customerEmail}` : ''}\nStreet: ${d.street}${d.complement ? `\nExtra: ${d.complement}` : ''}\nZIP / City: ${d.postalCode || ''} ${d.city || ''}${d.department ? `\nState/Dept: ${d.department}` : ''}\nCountry: ${d.country || 'France'}`
+                : `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}${o.customerEmail ? `\nEmail: ${o.customerEmail}` : ''}\nAddress: ${o.customerAddress || ''}`;
 
-            const msg = `NEW ORDER — ${o.id}\n\n${itemsTxt}\n\nSHIPPING ADDRESS:\n${addrBlock}`;
+            const msg = `NEW ORDER — ${o.id}\n\n${itemsTxt}\n\nSHIPPING ADDRESS:\n${addrBlock}${o.notes ? `\n\nNOTES:\n${o.notes}` : ''}`;
             navigator.clipboard?.writeText(msg).catch(() => {});
 
             const cleanPhone = String(sysSettings.supplierWhatsAppPhone || '').replace(/\D/g, '');
