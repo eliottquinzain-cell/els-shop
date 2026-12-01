@@ -591,7 +591,6 @@
             } else if (o.customerAddress) {
                 lines.push(`Address: ${o.customerAddress}`);
             }
-            if (o.notes) lines.push(`Notes: ${o.notes}`);
             return lines.join('\n');
         }
 
@@ -682,7 +681,6 @@
                                     ${(d.postalCode || d.city) ? `<div>${esc(d.postalCode)} ${esc(d.city)}</div>` : ''}
                                     ${d.department ? `<div>${esc(d.department)}</div>` : ''}
                                     ${d.country ? `<div style="font-weight:700;color:#fff;">${esc(d.country)}</div>` : ''}
-                                    ${o.notes ? `<div class="addr-notes">📝 ${esc(o.notes)}</div>` : ''}
                                 </div>
                             </div>
 
