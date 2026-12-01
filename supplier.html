@@ -221,14 +221,17 @@
             const lines = [];
             if (o.customerName) lines.push(`Name: ${o.customerName}`);
             if (o.customerPhone) lines.push(`Phone: ${o.customerPhone}`);
+            if (o.customerEmail) lines.push(`Email: ${o.customerEmail}`);
             if (d && (d.street || d.city)) {
                 if (d.street) lines.push(`Street: ${d.street}`);
                 if (d.complement) lines.push(`Info: ${d.complement}`);
                 lines.push(`Postal/City: ${[d.postalCode, d.city].filter(Boolean).join(' ')}`);
+                if (d.department) lines.push(`State/Dept: ${d.department}`);
                 if (d.country) lines.push(`Country: ${d.country}`);
             } else if (o.customerAddress) {
                 lines.push(`Address: ${o.customerAddress}`);
             }
+            if (o.notes) lines.push(`Notes: ${o.notes}`);
             return lines.join('\n');
         }
 
@@ -296,6 +299,7 @@
                                         <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
                                             <span class="px-2 py-0.5 rounded-full bg-white text-black font-bold">Color: ${esc(it.color)}</span>
                                             <span class="px-2 py-0.5 rounded-full bg-white/10 text-white font-semibold">Size: ${esc(it.size || 'Std')}</span>
+                                            ${it.option ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-semibold">${esc(it.option)}</span>` : ''}
                                             <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-bold">Qty: ×${it.quantity}</span>
                                         </div>
                                         ${it.unitCost > 0 ? `<div class="text-[11px] font-mono text-zinc-400 pt-0.5">Unit price: ${fmtEur(it.unitCost)}</div>` : ''}
@@ -308,17 +312,20 @@
                         <div class="md:col-span-5 flex flex-col justify-between gap-4">
                             <div class="p-3.5 rounded-xl bg-black/60 border border-white/[0.07] space-y-2">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Customer Address</span>
-                                    <button onclick="copyText(${JSON.stringify(fullAddrText).replace(/"/g, '&quot;')}, 'Address')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white hover:text-black text-white text-[11px] font-semibold transition cursor-pointer">
-                                        📋 Copy Address
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Customer Info &amp; Address</span>
+                                    <button onclick="copyText(${JSON.stringify(fullAddrText).replace(/"/g, '&quot;')}, 'Customer Info')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white hover:text-black text-white text-[11px] font-semibold transition cursor-pointer">
+                                        📋 Copy All
                                     </button>
                                 </div>
-                                <div class="text-xs text-zinc-200 space-y-0.5 leading-relaxed">
+                                <div class="text-xs text-zinc-200 space-y-1 leading-relaxed">
                                     <div class="font-bold text-white">${esc(o.customerName)}</div>
-                                    <div class="font-mono text-sky-300">${esc(o.customerPhone)}</div>
+                                    ${o.customerPhone ? `<div class="font-mono text-sky-300">📞 ${esc(o.customerPhone)}</div>` : ''}
+                                    ${o.customerEmail ? `<div class="font-mono text-emerald-300 break-all">📧 ${esc(o.customerEmail)}</div>` : ''}
                                     ${d.street ? `<div>${esc(d.street)}${d.complement ? ' — ' + esc(d.complement) : ''}</div>` : `<div>${esc(o.customerAddress)}</div>`}
                                     ${(d.postalCode || d.city) ? `<div>${esc(d.postalCode)} ${esc(d.city)}</div>` : ''}
+                                    ${d.department ? `<div class="text-zinc-300">${esc(d.department)}</div>` : ''}
                                     ${d.country ? `<div class="font-semibold text-white">${esc(d.country)}</div>` : ''}
+                                    ${o.notes ? `<div class="mt-2 pt-2 border-t border-white/10 text-[11px] text-amber-300">📝 ${esc(o.notes)}</div>` : ''}
                                 </div>
                             </div>
 
@@ -353,6 +360,7 @@
             const carrier = document.getElementById(`supCarrier-${orderId}`)?.value || 'Colissimo';
             if (!trk) { showToast('Please enter a tracking number.'); return; }
             const token = localStorage.getItem('els_supplier_jwt');
+            const origText = btn.innerText;
             btn.disabled = true; btn.innerText = 'Saving...';
             try {
                 const res = await fetch('/api/orders', {
@@ -360,15 +368,17 @@
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                     body: JSON.stringify({ action: 'supplier_set_tracking', orderId, trackingNumber: trk, carrier })
                 });
-                const data = await res.json();
-                if (data.success) {
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
                     showToast(`✅ ${data.message}`);
                     loadSupplierOrders();
                 } else {
                     showToast(data.error || 'Error saving tracking.');
+                    btn.innerText = origText;
                 }
             } catch (e) {
                 showToast('Network error.');
+                btn.innerText = origText;
             } finally {
                 btn.disabled = false;
             }
