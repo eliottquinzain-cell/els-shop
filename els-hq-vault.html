@@ -1362,8 +1362,12 @@
                             <span>✏️ Modifier infos</span>
                         </button>
 
+                        <button onclick="copySupplierOrderTicket('${o.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                            <span>📋 Copier (WeChat / Mail)</span>
+                        </button>
+
                         <button onclick="sendToSupplierWhatsApp('${o.id}')" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
-                            <span>📲 WhatsApp Fournisseur</span>
+                            <span>📲 WhatsApp</span>
                         </button>
 
                         ${o.status !== 'livre' ? `
@@ -1482,10 +1486,7 @@
             }
         }
 
-        async function sendToSupplierWhatsApp(orderId) {
-            const o = allOrders.find((x) => x.id === orderId);
-            if (!o) return;
-
+        function buildSupplierOrderMessage(o) {
             const origin = window.location.origin;
             const itemsTxt = (o.items || []).map((it, i) => {
                 const imgLink = it.id ? `${origin}/api/products?productImg=${encodeURIComponent(it.id)}` : '';
@@ -1497,7 +1498,48 @@
                 ? `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}${o.customerEmail ? `\nEmail: ${o.customerEmail}` : ''}\nStreet: ${d.street}${d.complement ? `\nExtra: ${d.complement}` : ''}\nZIP / City: ${d.postalCode || ''} ${d.city || ''}${d.department ? `\nState/Dept: ${d.department}` : ''}\nCountry: ${d.country || 'France'}`
                 : `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}${o.customerEmail ? `\nEmail: ${o.customerEmail}` : ''}\nAddress: ${o.customerAddress || ''}`;
 
-            const msg = `NEW ORDER — ${o.id}\n\n${itemsTxt}\n\nSHIPPING ADDRESS:\n${addrBlock}${o.notes ? `\n\nNOTES:\n${o.notes}` : ''}`;
+            return `NEW ORDER — ${o.id}\n\n${itemsTxt}\n\nSHIPPING ADDRESS:\n${addrBlock}${o.notes ? `\n\nNOTES:\n${o.notes}` : ''}`;
+        }
+
+        async function copySupplierOrderTicket(orderId) {
+            const o = allOrders.find((x) => x.id === orderId);
+            if (!o) return;
+            const msg = buildSupplierOrderMessage(o);
+            try {
+                await navigator.clipboard.writeText(msg);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = msg;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (err) {}
+                document.body.removeChild(ta);
+            }
+            const token = localStorage.getItem('els_admin_jwt');
+            if (token && !o.supplierOrdered) {
+                try {
+                    await fetch('/api/orders', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify({
+                            id: orderId,
+                            supplierOrdered: true,
+                            supplierOrderedBy: currentUser?.displayName || 'Admin'
+                        })
+                    });
+                    loadOrders();
+                } catch (e) {}
+            }
+            showToast(`📋 Ticket ${orderId} copié ! Colle-le dans WeChat / Email.`);
+        }
+
+        async function sendToSupplierWhatsApp(orderId) {
+            const o = allOrders.find((x) => x.id === orderId);
+            if (!o) return;
+
+            const msg = buildSupplierOrderMessage(o);
             navigator.clipboard?.writeText(msg).catch(() => {});
 
             const cleanPhone = String(sysSettings.supplierWhatsAppPhone || '').replace(/\D/g, '');
