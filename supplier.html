@@ -1,131 +1,479 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>ELS.SHOP — Supplier Fulfillment Portal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        display: ['"Outfit"', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        body { background: #07070a; color: #f4f4f5; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            min-height: 100vh;
+            background: #07070a;
+            color: #f4f4f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.5;
+        }
+        button, input, select { font-family: inherit; }
+        .hidden { display: none !important; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+        /* Login View */
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 380px;
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 28px 24px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+        }
+        .login-head { text-align: center; margin-bottom: 20px; }
+        .badge-secure {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(16,185,129,0.12);
+            border: 1px solid rgba(16,185,129,0.28);
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .brand-title { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+        .brand-dot { color: #71717a; }
+        .login-sub { font-size: 12px; color: #a1a1aa; margin-top: 6px; }
+        .field-label { display: block; font-size: 11px; font-weight: 600; color: #a1a1aa; margin-bottom: 6px; }
+        .input {
+            width: 100%;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: #fff;
+            outline: none;
+        }
+        .input:focus { border-color: #fff; }
+        .err-box {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #fb7185;
+            background: rgba(244,63,94,0.1);
+            border: 1px solid rgba(244,63,94,0.3);
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+        .btn-primary {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            background: #fff;
+            color: #000;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Portal Header */
+        .portal-wrap { min-height: 100vh; padding-bottom: 64px; }
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(7,7,10,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .header-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 0 16px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-brand { font-size: 18px; font-weight: 800; color: #fff; }
+        .pill-tag {
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 10px;
+            font-weight: 600;
+            color: #d4d4d8;
+        }
+        .header-right { display: flex; align-items: center; gap: 8px; }
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #d4d4d8;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-ghost:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .btn-logout:hover { background: rgba(244,63,94,0.18); color: #fda4af; }
+
+        /* Main Container */
+        .main-inner { max-width: 1024px; margin: 0 auto; padding: 24px 16px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .kpi-card {
+            padding: 16px;
+            border-radius: 16px;
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .kpi-label { font-size: 11px; font-weight: 500; color: #a1a1aa; }
+        .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+        .text-amber { color: #fbbf24; }
+        .text-rose { color: #fb7185; }
+        .text-emerald { color: #34d399; }
+        .text-sky { color: #7dd3fc; }
+
+        /* Filter Pills */
+        .filters { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+        .flt-btn {
+            flex-shrink: 0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #d4d4d8;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .flt-btn.active { background: #fff; border-color: #fff; color: #000; }
+
+        /* Orders List */
+        .orders-list { display: flex; flex-direction: column; gap: 16px; }
+        .empty-box {
+            padding: 40px 20px;
+            border-radius: 16px;
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.08);
+            text-align: center;
+            font-size: 14px;
+            color: #a1a1aa;
+        }
+        .order-card {
+            border-radius: 16px;
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+        .order-card.shipped { border-color: rgba(16,185,129,0.3); }
+        .order-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            background: rgba(255,255,255,0.02);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .order-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .order-id { font-weight: 800; font-size: 14px; color: #fff; }
+        .order-date { font-size: 12px; color: #71717a; }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-paid { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #34d399; }
+        .badge-unpaid { background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: #fb7185; }
+        .badge-shipped { background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.35); color: #7dd3fc; }
+        .badge-toship { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
+
+        .order-price-wrap { display: flex; align-items: center; gap: 12px; }
+        .btn-mtcn {
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: rgba(16,185,129,0.1);
+            border: 1px solid rgba(16,185,129,0.3);
+            color: #6ee7b7;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .price-label { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #71717a; text-align: right; }
+        .price-val { font-size: 18px; font-weight: 800; color: #fff; text-align: right; }
+
+        .order-body {
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) {
+            .order-body { grid-template-columns: 7fr 5fr; }
+            .kpi-val { font-size: 28px; }
+        }
+        .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; margin-bottom: 10px; }
+
+        /* Items */
+        .items-col { display: flex; flex-direction: column; gap: 10px; }
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+        .item-thumb {
+            width: 80px;
+            height: 96px;
+            border-radius: 10px;
+            background: #050507;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
+        }
+        .item-thumb img { width: 100%; height: 100%; object-fit: contain; }
+        .item-info { min-width: 0; flex: 1; }
+        .item-brand { font-size: 11px; color: #a1a1aa; font-weight: 600; }
+        .item-name { font-size: 14px; font-weight: 700; color: #fff; margin: 2px 0 6px; }
+        .item-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+        .tag-color { padding: 2px 8px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; }
+        .tag-size { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+        .tag-opt { padding: 2px 8px; border-radius: 999px; background: rgba(139,92,246,0.22); color: #c4b5fd; font-weight: 600; }
+        .tag-qty { padding: 2px 8px; border-radius: 999px; background: rgba(245,158,11,0.16); color: #fcd34d; font-weight: 700; }
+        .item-cost { font-size: 11px; color: #a1a1aa; margin-top: 6px; }
+
+        /* Address & Tracking Column */
+        .side-col { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+        .info-card {
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+        .info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+        .btn-copy {
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-copy:hover { background: #fff; color: #000; }
+        .addr-lines { font-size: 12.5px; color: #e4e4e7; display: flex; flex-direction: column; gap: 3px; word-break: break-word; }
+        .addr-name { font-weight: 700; color: #fff; font-size: 13px; }
+        .addr-notes { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11.5px; color: #fcd34d; }
+
+        .trk-card {
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .trk-row { display: flex; gap: 8px; margin-top: 8px; }
+        .trk-select {
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #fff;
+        }
+        .trk-input {
+            flex: 1;
+            min-width: 0;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #fff;
+            outline: none;
+        }
+        .trk-input:focus { border-color: #fff; }
+        .btn-trk {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #000;
+            cursor: pointer;
+        }
+        .btn-trk-green { background: #10b981; }
+        .btn-trk-green:hover { background: #34d399; }
+        .btn-trk-sky { background: #0ea5e9; }
+        .btn-trk-sky:hover { background: #38bdf8; }
+        .btn-trk:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0,0,0,0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            cursor: zoom-out;
+        }
+        .lightbox img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            background: #18181b;
+            border: 1px solid rgba(16,185,129,0.6);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.25s ease;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
     </style>
 </head>
-<body class="min-h-screen">
+<body>
 
     <!-- LOGIN SCREEN -->
-    <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-2xl bg-[#101015] border border-white/10 p-6 sm:p-7 space-y-5 shadow-2xl">
-            <div class="text-center space-y-1.5">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-semibold">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+    <div id="loginView" class="login-wrap">
+        <div class="login-card">
+            <div class="login-head">
+                <div class="badge-secure">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                     <span>Secure Supplier Portal</span>
                 </div>
-                <h1 class="font-display font-bold text-2xl text-white">ELS<span class="text-zinc-500">.</span>SHOP</h1>
-                <p class="text-xs text-zinc-400">Enter your supplier access code to view orders &amp; submit tracking numbers.</p>
+                <h1 class="brand-title">ELS<span class="brand-dot">.</span>SHOP</h1>
+                <p class="login-sub">Enter your supplier access code to view orders &amp; submit tracking numbers.</p>
             </div>
 
-            <form onsubmit="handleSupplierLogin(event)" class="space-y-3">
+            <form onsubmit="handleSupplierLogin(event)">
                 <div>
-                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1.5">Access Password</label>
-                    <input type="password" id="supPasswordInput" required placeholder="••••••••••••" class="w-full bg-black border border-white/15 focus:border-white rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none">
+                    <label class="field-label" for="supPasswordInput">Access Password</label>
+                    <input type="password" id="supPasswordInput" class="input" required placeholder="••••••••••••">
                 </div>
-                <div id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
-                <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-sm transition cursor-pointer">
-                    Sign In
-                </button>
+                <div id="loginError" class="err-box hidden"></div>
+                <button type="submit" id="loginBtn" class="btn-primary">Sign In</button>
             </form>
         </div>
     </div>
 
     <!-- MAIN PORTAL VIEW -->
-    <div id="portalView" class="hidden min-h-screen pb-16">
-        <!-- Top Header -->
-        <header class="sticky top-0 z-30 bg-[#07070a]/90 backdrop-blur-xl border-b border-white/[0.08]">
-            <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="font-display font-bold text-lg text-white">ELS<span class="text-zinc-500">.</span>SHOP</span>
-                    <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-zinc-300">Supplier Portal</span>
+    <div id="portalView" class="portal-wrap hidden">
+        <header class="top-header">
+            <div class="header-inner">
+                <div class="header-left">
+                    <span class="header-brand">ELS<span class="brand-dot">.</span>SHOP</span>
+                    <span class="pill-tag">Supplier Portal</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="loadSupplierOrders()" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-zinc-300 transition cursor-pointer" title="Refresh">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <div class="header-right">
+                    <button type="button" onclick="loadSupplierOrders()" class="btn-ghost" title="Refresh">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                        <span>Refresh</span>
                     </button>
-                    <button onclick="logoutSupplier()" class="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-rose-500/20 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-rose-300 transition cursor-pointer">
-                        Logout
-                    </button>
+                    <button type="button" onclick="logoutSupplier()" class="btn-ghost btn-logout">Logout</button>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
-            <!-- 3 Simple KPI Cards -->
-            <div class="grid grid-cols-3 gap-3">
-                <div class="p-4 rounded-2xl bg-[#101015] border border-white/[0.08]">
-                    <div class="text-[11px] font-medium text-zinc-400">To Ship</div>
-                    <div id="statToShip" class="font-display font-bold text-2xl sm:text-3xl text-amber-400 mt-1">0</div>
+        <main class="main-inner">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">To Ship</div>
+                    <div id="statToShip" class="kpi-val text-amber">0</div>
                 </div>
-                <div class="p-4 rounded-2xl bg-[#101015] border border-white/[0.08]">
-                    <div class="text-[11px] font-medium text-zinc-400">Unpaid Total</div>
-                    <div id="statUnpaid" class="font-display font-bold text-xl sm:text-3xl text-rose-400 mt-1">0.00 €</div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Unpaid Total</div>
+                    <div id="statUnpaid" class="kpi-val text-rose">0.00 €</div>
                 </div>
-                <div class="p-4 rounded-2xl bg-[#101015] border border-white/[0.08]">
-                    <div class="text-[11px] font-medium text-zinc-400">Paid Total</div>
-                    <div id="statPaid" class="font-display font-bold text-xl sm:text-3xl text-emerald-400 mt-1">0.00 €</div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Paid Total</div>
+                    <div id="statPaid" class="kpi-val text-emerald">0.00 €</div>
                 </div>
             </div>
 
-            <!-- Filter Pills -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1">
-                <button onclick="setFilter('all')" id="flt-all" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold cursor-pointer">All Orders</button>
-                <button onclick="setFilter('to_ship')" id="flt-to_ship" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">📦 To Ship</button>
-                <button onclick="setFilter('unpaid')" id="flt-unpaid" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">⏳ Unpaid</button>
-                <button onclick="setFilter('paid')" id="flt-paid" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">✅ Paid (WU)</button>
-                <button onclick="setFilter('shipped')" id="flt-shipped" class="flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer">🚚 Shipped</button>
+            <div class="filters">
+                <button type="button" onclick="setFilter('all')" id="flt-all" class="flt-btn active">All Orders</button>
+                <button type="button" onclick="setFilter('to_ship')" id="flt-to_ship" class="flt-btn">📦 To Ship</button>
+                <button type="button" onclick="setFilter('unpaid')" id="flt-unpaid" class="flt-btn">⏳ Unpaid</button>
+                <button type="button" onclick="setFilter('paid')" id="flt-paid" class="flt-btn">✅ Paid (WU)</button>
+                <button type="button" onclick="setFilter('shipped')" id="flt-shipped" class="flt-btn">🚚 Shipped</button>
             </div>
 
-            <!-- Orders List -->
-            <div id="ordersContainer" class="space-y-4"></div>
+            <div id="ordersContainer" class="orders-list"></div>
         </main>
     </div>
 
     <!-- PHOTO ZOOM LIGHTBOX -->
-    <div id="photoLightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 cursor-zoom-out">
-        <img id="lightboxImg" src="" alt="" class="max-w-full max-h-[90vh] object-contain rounded-2xl border border-white/15">
+    <div id="photoLightbox" onclick="closeLightbox()" class="lightbox hidden">
+        <img id="lightboxImg" src="" alt="">
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-zinc-900 border border-emerald-500/60 text-white px-4 py-3 rounded-xl text-xs font-semibold shadow-2xl translate-y-24 opacity-0 transition-all duration-300 pointer-events-none"></div>
+    <div id="toast" class="toast"></div>
 
     <script>
         let supplierOrders = [];
         let activeFilter = 'all';
 
-        function initIcons() { if (window.lucide) lucide.createIcons(); }
         function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
         function fmtEur(n) { return (Number(n) || 0).toFixed(2) + ' €'; }
 
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.innerText = msg;
-            t.classList.remove('translate-y-24', 'opacity-0');
-            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3200);
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3200);
         }
 
         function openLightbox(src) {
@@ -138,7 +486,21 @@
         }
 
         function copyText(text, label) {
-            navigator.clipboard.writeText(text).then(() => showToast(`📋 ${label} copied!`));
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast(`📋 ${label} copied!`)).catch(() => fallbackCopy(text, label));
+            } else {
+                fallbackCopy(text, label);
+            }
+        }
+        function fallbackCopy(text, label) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast(`📋 ${label} copied!`); } catch (e) {}
+            document.body.removeChild(ta);
         }
 
         async function handleSupplierLogin(e) {
@@ -156,7 +518,7 @@
                         password: document.getElementById('supPasswordInput').value
                     })
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (res.ok && data.success && data.token) {
                     localStorage.setItem('els_supplier_jwt', data.token);
                     document.getElementById('loginView').classList.add('hidden');
@@ -209,9 +571,7 @@
         function setFilter(f) {
             activeFilter = f;
             document.querySelectorAll('.flt-btn').forEach(b => {
-                b.className = b.id === `flt-${f}`
-                    ? 'flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold cursor-pointer'
-                    : 'flt-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-xs font-medium cursor-pointer';
+                b.classList.toggle('active', b.id === `flt-${f}`);
             });
             renderOrders();
         }
@@ -244,7 +604,7 @@
             else if (activeFilter === 'shipped') list = list.filter(o => Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre');
 
             if (list.length === 0) {
-                box.innerHTML = `<div class="p-10 rounded-2xl bg-[#101015] border border-white/[0.08] text-center text-sm text-zinc-400">No orders in this filter.</div>`;
+                box.innerHTML = `<div class="empty-box">No orders in this filter.</div>`;
                 return;
             }
 
@@ -255,85 +615,81 @@
                 const d = o.customerAddressDetails || {};
 
                 return `
-                <div class="rounded-2xl bg-[#101015] border ${isShipped ? 'border-emerald-500/25' : 'border-white/10'} overflow-hidden">
-                    <!-- Order Header -->
-                    <div class="p-4 sm:p-5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 bg-white/[0.02]">
-                        <div class="flex items-center gap-2.5 flex-wrap">
-                            <span class="font-mono font-bold text-sm text-white">${esc(o.id)}</span>
-                            <span class="text-xs text-zinc-500">${esc(dateStr)}</span>
+                <div class="order-card ${isShipped ? 'shipped' : ''}">
+                    <div class="order-head">
+                        <div class="order-meta">
+                            <span class="order-id mono">${esc(o.id)}</span>
+                            <span class="order-date">${esc(dateStr)}</span>
                             ${o.supplierPaid
-                                ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-[11px] font-bold">✅ PAID (WU)</span>`
-                                : `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-400 text-[11px] font-bold">⏳ UNPAID</span>`
+                                ? `<span class="badge badge-paid">✅ PAID (WU)</span>`
+                                : `<span class="badge badge-unpaid">⏳ UNPAID</span>`
                             }
                             ${isShipped
-                                ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-bold">🚚 SHIPPED</span>`
-                                : `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">📦 TO SHIP</span>`
+                                ? `<span class="badge badge-shipped">🚚 SHIPPED</span>`
+                                : `<span class="badge badge-toship">📦 TO SHIP</span>`
                             }
                         </div>
 
-                        <div class="flex items-center gap-3">
+                        <div class="order-price-wrap">
                             ${o.westernUnionMtcn ? `
-                                <button onclick="copyText('${esc(o.westernUnionMtcn)}', 'MTCN')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 hover:bg-emerald-500/20 cursor-pointer">
+                                <button type="button" onclick="copyText('${esc(o.westernUnionMtcn)}', 'MTCN')" class="btn-mtcn mono">
                                     MTCN: ${esc(o.westernUnionMtcn)} 📋
                                 </button>
                             ` : ''}
-                            <div class="text-right">
-                                <div class="text-[10px] text-zinc-500 uppercase font-semibold">Supplier Price</div>
-                                <div class="font-display font-bold text-lg text-white">${fmtEur(o.supplierCost)}</div>
+                            <div>
+                                <div class="price-label">Supplier Price</div>
+                                <div class="price-val">${fmtEur(o.supplierCost)}</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
-                        <!-- Items with Exact Color HD Photos -->
-                        <div class="md:col-span-7 space-y-3">
-                            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Items to Prepare (Click photo to zoom)</div>
+                    <div class="order-body">
+                        <div class="items-col">
+                            <div class="sec-title">Items to Prepare (Click photo to zoom)</div>
                             ${(o.items || []).map(it => `
-                                <div class="flex items-center gap-3.5 p-3 rounded-xl bg-black/60 border border-white/[0.07]">
-                                    <div onclick="openLightbox('${esc(it.image)}')" class="w-20 h-24 rounded-xl bg-[#050507] border border-white/10 overflow-hidden shrink-0 flex items-center justify-center cursor-zoom-in">
-                                        <img src="${esc(it.image)}" alt="${esc(it.name)}" class="w-full h-full object-contain">
+                                <div class="item-row">
+                                    <div onclick="openLightbox('${esc(it.image)}')" class="item-thumb">
+                                        <img src="${esc(it.image)}" alt="${esc(it.name)}">
                                     </div>
-                                    <div class="min-w-0 flex-1 space-y-1">
-                                        <div class="text-[11px] text-zinc-400 font-medium">${esc(it.brand)}</div>
-                                        <div class="font-display font-semibold text-sm text-white">${esc(it.name)}</div>
-                                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
-                                            <span class="px-2 py-0.5 rounded-full bg-white text-black font-bold">Color: ${esc(it.color)}</span>
-                                            <span class="px-2 py-0.5 rounded-full bg-white/10 text-white font-semibold">Size: ${esc(it.size || 'Std')}</span>
-                                            ${it.option ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-semibold">${esc(it.option)}</span>` : ''}
-                                            <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-bold">Qty: ×${it.quantity}</span>
+                                    <div class="item-info">
+                                        <div class="item-brand">${esc(it.brand)}</div>
+                                        <div class="item-name">${esc(it.name)}</div>
+                                        <div class="item-tags">
+                                            <span class="tag-color">Color: ${esc(it.color)}</span>
+                                            <span class="tag-size">Size: ${esc(it.size || 'Std')}</span>
+                                            ${it.option ? `<span class="tag-opt">${esc(it.option)}</span>` : ''}
+                                            <span class="tag-qty">Qty: ×${it.quantity}</span>
                                         </div>
-                                        ${it.unitCost > 0 ? `<div class="text-[11px] font-mono text-zinc-400 pt-0.5">Unit price: ${fmtEur(it.unitCost)}</div>` : ''}
+                                        ${it.unitCost > 0 ? `<div class="item-cost mono">Unit price: ${fmtEur(it.unitCost)}</div>` : ''}
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
 
-                        <!-- Shipping Address + Tracking Form -->
-                        <div class="md:col-span-5 flex flex-col justify-between gap-4">
-                            <div class="p-3.5 rounded-xl bg-black/60 border border-white/[0.07] space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Customer Info &amp; Address</span>
-                                    <button onclick="copyText(${JSON.stringify(fullAddrText).replace(/"/g, '&quot;')}, 'Customer Info')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white hover:text-black text-white text-[11px] font-semibold transition cursor-pointer">
+                        <div class="side-col">
+                            <div class="info-card">
+                                <div class="info-head">
+                                    <span class="sec-title" style="margin-bottom:0;">Customer Info &amp; Address</span>
+                                    <button type="button" onclick="copyText(${JSON.stringify(fullAddrText).replace(/"/g, '&quot;')}, 'Customer Info')" class="btn-copy">
                                         📋 Copy All
                                     </button>
                                 </div>
-                                <div class="text-xs text-zinc-200 space-y-1 leading-relaxed">
-                                    <div class="font-bold text-white">${esc(o.customerName)}</div>
-                                    ${o.customerPhone ? `<div class="font-mono text-sky-300">📞 ${esc(o.customerPhone)}</div>` : ''}
-                                    ${o.customerEmail ? `<div class="font-mono text-emerald-300 break-all">📧 ${esc(o.customerEmail)}</div>` : ''}
+                                <div class="addr-lines">
+                                    <div class="addr-name">${esc(o.customerName)}</div>
+                                    ${o.customerPhone ? `<div class="mono text-sky">📞 ${esc(o.customerPhone)}</div>` : ''}
+                                    ${o.customerEmail ? `<div class="mono text-emerald">📧 ${esc(o.customerEmail)}</div>` : ''}
                                     ${d.street ? `<div>${esc(d.street)}${d.complement ? ' — ' + esc(d.complement) : ''}</div>` : `<div>${esc(o.customerAddress)}</div>`}
                                     ${(d.postalCode || d.city) ? `<div>${esc(d.postalCode)} ${esc(d.city)}</div>` : ''}
-                                    ${d.department ? `<div class="text-zinc-300">${esc(d.department)}</div>` : ''}
-                                    ${d.country ? `<div class="font-semibold text-white">${esc(d.country)}</div>` : ''}
-                                    ${o.notes ? `<div class="mt-2 pt-2 border-t border-white/10 text-[11px] text-amber-300">📝 ${esc(o.notes)}</div>` : ''}
+                                    ${d.department ? `<div>${esc(d.department)}</div>` : ''}
+                                    ${d.country ? `<div style="font-weight:700;color:#fff;">${esc(d.country)}</div>` : ''}
+                                    ${o.notes ? `<div class="addr-notes">📝 ${esc(o.notes)}</div>` : ''}
                                 </div>
                             </div>
 
-                            <!-- Submit Tracking -->
-                            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                                <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Tracking Number</div>
-                                <div class="flex gap-2">
-                                    <select id="supCarrier-${esc(o.id)}" class="bg-black border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">
+                            <div class="trk-card">
+                                <div class="sec-title" style="margin-bottom:0;color:#d4d4d8;">Tracking Number</div>
+                                <div class="trk-row">
+                                    <select id="supCarrier-${esc(o.id)}" class="trk-select">
                                         <option value="Colissimo" ${o.carrier === 'Colissimo' ? 'selected' : ''}>Colissimo</option>
                                         <option value="La Poste" ${o.carrier === 'La Poste' ? 'selected' : ''}>La Poste</option>
                                         <option value="DHL" ${o.carrier === 'DHL' ? 'selected' : ''}>DHL</option>
@@ -342,9 +698,9 @@
                                         <option value="YunExpress" ${o.carrier === 'YunExpress' ? 'selected' : ''}>YunExpress</option>
                                         <option value="4PX" ${o.carrier === '4PX' ? 'selected' : ''}>4PX</option>
                                     </select>
-                                    <input type="text" id="supTrk-${esc(o.id)}" value="${esc(o.trackingNumber)}" placeholder="Paste tracking number..." class="flex-1 min-w-0 bg-black border border-white/15 focus:border-white rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none">
+                                    <input type="text" id="supTrk-${esc(o.id)}" value="${esc(o.trackingNumber)}" placeholder="Paste tracking number..." class="trk-input mono">
                                 </div>
-                                <button type="button" onclick="submitSupplierTracking('${esc(o.id)}', this)" class="w-full py-2.5 rounded-xl ${isShipped ? 'bg-sky-500 hover:bg-sky-400' : 'bg-emerald-500 hover:bg-emerald-400'} text-black text-xs font-bold transition cursor-pointer">
+                                <button type="button" onclick="submitSupplierTracking('${esc(o.id)}', this)" class="btn-trk ${isShipped ? 'btn-trk-sky' : 'btn-trk-green'}">
                                     ${isShipped ? 'Update Tracking Number' : 'Save Tracking & Mark Shipped'}
                                 </button>
                             </div>
@@ -352,7 +708,6 @@
                     </div>
                 </div>`;
             }).join('');
-            initIcons();
         }
 
         async function submitSupplierTracking(orderId, btn) {
@@ -385,7 +740,6 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            initIcons();
             if (localStorage.getItem('els_supplier_jwt')) {
                 document.getElementById('loginView').classList.add('hidden');
                 document.getElementById('portalView').classList.remove('hidden');
