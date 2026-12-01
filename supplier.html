@@ -2,19 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>ELS.SHOP — Supplier Fulfillment Portal</title>
+    <title>ELS.SHOP — Supplier Portal</title>
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body {
             min-height: 100vh;
             background: #07070a;
             color: #f4f4f5;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
-            line-height: 1.5;
+            line-height: 1.45;
+            overflow-x: hidden;
         }
+        body.modal-open { overflow: hidden; }
         button, input, select { font-family: inherit; }
         .hidden { display: none !important; }
         .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
@@ -25,42 +27,42 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 20px;
         }
         .login-card {
             width: 100%;
             max-width: 380px;
             background: #101015;
             border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 18px;
-            padding: 28px 24px;
+            border-radius: 20px;
+            padding: 28px 22px;
             box-shadow: 0 24px 60px rgba(0,0,0,0.65);
         }
-        .login-head { text-align: center; margin-bottom: 20px; }
+        .login-head { text-align: center; margin-bottom: 22px; }
         .badge-secure {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 12px;
+            padding: 5px 12px;
             border-radius: 999px;
             background: rgba(16,185,129,0.12);
             border: 1px solid rgba(16,185,129,0.28);
             color: #34d399;
             font-size: 11px;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
-        .brand-title { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+        .brand-title { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
         .brand-dot { color: #71717a; }
-        .login-sub { font-size: 12px; color: #a1a1aa; margin-top: 6px; }
-        .field-label { display: block; font-size: 11px; font-weight: 600; color: #a1a1aa; margin-bottom: 6px; }
+        .login-sub { font-size: 13px; color: #a1a1aa; margin-top: 6px; }
+        .field-label { display: block; font-size: 12px; font-weight: 600; color: #a1a1aa; margin-bottom: 6px; }
         .input {
             width: 100%;
             background: #000;
             border: 1px solid rgba(255,255,255,0.16);
-            border-radius: 12px;
-            padding: 11px 14px;
-            font-size: 14px;
+            border-radius: 14px;
+            padding: 13px 14px;
+            font-size: 16px;
             color: #fff;
             outline: none;
         }
@@ -71,54 +73,53 @@
             color: #fb7185;
             background: rgba(244,63,94,0.1);
             border: 1px solid rgba(244,63,94,0.3);
-            border-radius: 10px;
-            padding: 8px 12px;
+            border-radius: 12px;
+            padding: 10px 12px;
         }
         .btn-primary {
             width: 100%;
-            margin-top: 12px;
-            padding: 12px 16px;
+            margin-top: 14px;
+            min-height: 48px;
+            padding: 13px 16px;
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
             background: #fff;
             color: #000;
-            font-weight: 700;
-            font-size: 14px;
+            font-weight: 800;
+            font-size: 15px;
             cursor: pointer;
-            transition: opacity 0.15s;
         }
-        .btn-primary:hover { opacity: 0.9; }
         .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
         /* Portal Header */
-        .portal-wrap { min-height: 100vh; padding-bottom: 64px; }
+        .portal-wrap { min-height: 100vh; padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
         .top-header {
             position: sticky;
             top: 0;
             z-index: 30;
             background: rgba(7,7,10,0.92);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(14px);
             border-bottom: 1px solid rgba(255,255,255,0.08);
         }
         .header-inner {
-            max-width: 1024px;
+            max-width: 780px;
             margin: 0 auto;
-            padding: 0 16px;
+            padding: 0 14px;
             height: 56px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
-        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-left { display: flex; align-items: center; gap: 8px; }
         .header-brand { font-size: 18px; font-weight: 800; color: #fff; }
         .pill-tag {
-            padding: 2px 9px;
+            padding: 3px 9px;
             border-radius: 999px;
             background: rgba(255,255,255,0.06);
             border: 1px solid rgba(255,255,255,0.1);
             font-size: 10px;
-            font-weight: 600;
+            font-weight: 700;
             color: #d4d4d8;
         }
         .header-right { display: flex; align-items: center; gap: 8px; }
@@ -127,7 +128,8 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 7px 12px;
+            min-height: 36px;
+            padding: 6px 11px;
             border-radius: 10px;
             background: rgba(255,255,255,0.06);
             border: 1px solid rgba(255,255,255,0.1);
@@ -136,42 +138,57 @@
             font-weight: 600;
             cursor: pointer;
         }
-        .btn-ghost:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .btn-ghost:active { transform: scale(0.97); }
         .btn-logout:hover { background: rgba(244,63,94,0.18); color: #fda4af; }
 
         /* Main Container */
-        .main-inner { max-width: 1024px; margin: 0 auto; padding: 24px 16px; }
-        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .main-inner { max-width: 780px; margin: 0 auto; padding: 16px 14px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
         .kpi-card {
-            padding: 16px;
+            padding: 13px 12px;
             border-radius: 16px;
             background: #101015;
             border: 1px solid rgba(255,255,255,0.08);
         }
-        .kpi-label { font-size: 11px; font-weight: 500; color: #a1a1aa; }
-        .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+        .kpi-label { font-size: 11px; font-weight: 600; color: #a1a1aa; }
+        .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+        @media (min-width: 600px) {
+            .kpi-card { padding: 16px; }
+            .kpi-val { font-size: 26px; }
+        }
         .text-amber { color: #fbbf24; }
         .text-rose { color: #fb7185; }
         .text-emerald { color: #34d399; }
         .text-sky { color: #7dd3fc; }
 
         /* Filter Pills */
-        .filters { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+        .filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .filters::-webkit-scrollbar { display: none; }
         .flt-btn {
             flex-shrink: 0;
+            min-height: 36px;
             padding: 7px 14px;
             border-radius: 999px;
             background: rgba(255,255,255,0.05);
             border: 1px solid rgba(255,255,255,0.1);
             color: #d4d4d8;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
         }
-        .flt-btn.active { background: #fff; border-color: #fff; color: #000; }
+        .flt-btn.active { background: #fff; border-color: #fff; color: #000; font-weight: 700; }
 
-        /* Orders List */
-        .orders-list { display: flex; flex-direction: column; gap: 16px; }
+        /* Compact Order Summary Cards */
+        .orders-list { display: flex; flex-direction: column; gap: 10px; }
         .empty-box {
             padding: 40px 20px;
             border-radius: 16px;
@@ -181,78 +198,29 @@
             font-size: 14px;
             color: #a1a1aa;
         }
-        .order-card {
+        .order-summary-card {
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px;
             border-radius: 16px;
             background: #101015;
             border: 1px solid rgba(255,255,255,0.1);
-            overflow: hidden;
-        }
-        .order-card.shipped { border-color: rgba(16,185,129,0.3); }
-        .order-head {
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
-            background: rgba(255,255,255,0.02);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .order-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .order-id { font-weight: 800; font-size: 14px; color: #fff; }
-        .order-date { font-size: 12px; color: #71717a; }
-        .badge {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .badge-paid { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #34d399; }
-        .badge-unpaid { background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: #fb7185; }
-        .badge-shipped { background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.35); color: #7dd3fc; }
-        .badge-toship { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
-
-        .order-price-wrap { display: flex; align-items: center; gap: 12px; }
-        .btn-mtcn {
-            padding: 5px 10px;
-            border-radius: 8px;
-            background: rgba(16,185,129,0.1);
-            border: 1px solid rgba(16,185,129,0.3);
-            color: #6ee7b7;
-            font-size: 11px;
+            color: inherit;
             cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
         }
-        .price-label { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #71717a; text-align: right; }
-        .price-val { font-size: 18px; font-weight: 800; color: #fff; text-align: right; }
+        .order-summary-card:hover { background: #15151d; border-color: rgba(255,255,255,0.22); }
+        .order-summary-card:active { transform: scale(0.985); }
+        .order-summary-card.shipped { border-color: rgba(16,185,129,0.28); }
 
-        .order-body {
-            padding: 18px 20px;
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 20px;
-        }
-        @media (min-width: 768px) {
-            .order-body { grid-template-columns: 7fr 5fr; }
-            .kpi-val { font-size: 28px; }
-        }
-        .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; margin-bottom: 10px; }
-
-        /* Items */
-        .items-col { display: flex; flex-direction: column; gap: 10px; }
-        .item-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px;
+        .sum-thumb-wrap {
+            position: relative;
+            width: 58px;
+            height: 68px;
             border-radius: 12px;
-            background: rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.07);
-        }
-        .item-thumb {
-            width: 80px;
-            height: 96px;
-            border-radius: 10px;
             background: #050507;
             border: 1px solid rgba(255,255,255,0.1);
             overflow: hidden;
@@ -260,93 +228,261 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: zoom-in;
         }
-        .item-thumb img { width: 100%; height: 100%; object-fit: contain; }
-        .item-info { min-width: 0; flex: 1; }
-        .item-brand { font-size: 11px; color: #a1a1aa; font-weight: 600; }
-        .item-name { font-size: 14px; font-weight: 700; color: #fff; margin: 2px 0 6px; }
-        .item-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
-        .tag-color { padding: 2px 8px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; }
-        .tag-size { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
-        .tag-opt { padding: 2px 8px; border-radius: 999px; background: rgba(139,92,246,0.22); color: #c4b5fd; font-weight: 600; }
-        .tag-qty { padding: 2px 8px; border-radius: 999px; background: rgba(245,158,11,0.16); color: #fcd34d; font-weight: 700; }
-        .item-cost { font-size: 11px; color: #a1a1aa; margin-top: 6px; }
+        .sum-thumb-wrap img { width: 100%; height: 100%; object-fit: contain; }
+        .sum-qty-badge {
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(0,0,0,0.85);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+        }
 
-        /* Address & Tracking Column */
-        .side-col { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-        .info-card {
-            padding: 14px;
-            border-radius: 12px;
-            background: rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.07);
+        .sum-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .sum-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .sum-id { font-size: 13px; font-weight: 800; color: #fff; }
+        .sum-date { font-size: 11px; color: #71717a; }
+        .sum-customer { font-size: 13.5px; font-weight: 700; color: #f4f4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sum-item { font-size: 12px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sum-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
         }
-        .info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-        .btn-copy {
+        .badge-paid { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #34d399; }
+        .badge-unpaid { background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: #fb7185; }
+        .badge-shipped { background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.35); color: #7dd3fc; }
+        .badge-toship { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
+
+        .sum-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .sum-price { font-size: 15px; font-weight: 800; color: #fff; }
+        .sum-open-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #7dd3fc;
+        }
+
+        /* ORDER DETAIL MODAL / MOBILE SHEET */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0,0,0,0.82);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+        @media (min-width: 640px) {
+            .sheet-backdrop { align-items: center; padding: 20px; }
+        }
+        .sheet-panel {
+            width: 100%;
+            max-width: 640px;
+            max-height: 94vh;
+            background: #0d0d12;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 22px 22px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -10px 50px rgba(0,0,0,0.8);
+        }
+        @media (min-width: 640px) {
+            .sheet-panel { border-radius: 22px; max-height: 90vh; }
+        }
+        .sheet-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: #121218;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .sheet-title-wrap { min-width: 0; }
+        .sheet-title { font-size: 16px; font-weight: 800; color: #fff; }
+        .sheet-sub { font-size: 11.5px; color: #a1a1aa; margin-top: 2px; }
+        .btn-close {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .sheet-body {
+            padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Section Block inside Detail Modal */
+        .detail-block {
+            background: #13131a;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .detail-block-head {
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .detail-block-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #d4d4d8;
+        }
+        .btn-copy-all {
+            min-height: 32px;
+            padding: 5px 12px;
+            border-radius: 9px;
+            background: #fff;
+            border: none;
+            color: #000;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-copy-all:active { opacity: 0.8; }
+
+        /* Clean Line-by-Line Key/Value Rows */
+        .kv-list { display: flex; flex-direction: column; }
+        .kv-row {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .kv-row:last-child { border-bottom: none; }
+        .kv-left { min-width: 0; flex: 1; }
+        .kv-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #71717a; }
+        .kv-val { font-size: 14px; font-weight: 600; color: #fff; margin-top: 2px; word-break: break-word; }
+        .btn-mini-copy {
+            flex-shrink: 0;
+            min-height: 32px;
             padding: 5px 10px;
             border-radius: 8px;
-            background: rgba(255,255,255,0.12);
-            border: none;
-            color: #fff;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #e4e4e7;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
         }
-        .btn-copy:hover { background: #fff; color: #000; }
-        .addr-lines { font-size: 12.5px; color: #e4e4e7; display: flex; flex-direction: column; gap: 3px; word-break: break-word; }
-        .addr-name { font-weight: 700; color: #fff; font-size: 13px; }
-        .addr-notes { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11.5px; color: #fcd34d; }
+        .btn-mini-copy:active { background: #fff; color: #000; }
 
-        .trk-card {
-            padding: 14px;
+        /* Items inside Detail Modal */
+        .detail-items { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+        .detail-item-card {
+            background: #09090d;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .detail-item-img {
+            width: 84px;
+            height: 104px;
             border-radius: 12px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.1);
+            background: #040406;
+            border: 1px solid rgba(255,255,255,0.12);
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
         }
-        .trk-row { display: flex; gap: 8px; margin-top: 8px; }
-        .trk-select {
+        .detail-item-img img { width: 100%; height: 100%; object-fit: contain; }
+        .detail-item-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+        .detail-item-brand { font-size: 11px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; }
+        .detail-item-name { font-size: 14.5px; font-weight: 800; color: #fff; line-height: 1.3; }
+        .spec-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+        .tag-color { padding: 3px 9px; border-radius: 8px; background: #fff; color: #000; font-size: 12px; font-weight: 800; }
+        .tag-size { padding: 3px 9px; border-radius: 8px; background: rgba(14,165,233,0.18); border: 1px solid rgba(14,165,233,0.35); color: #7dd3fc; font-size: 12px; font-weight: 800; }
+        .tag-opt { padding: 3px 9px; border-radius: 8px; background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.35); color: #c4b5fd; font-size: 12px; font-weight: 700; }
+        .tag-qty { padding: 3px 9px; border-radius: 8px; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; font-size: 12px; font-weight: 800; }
+        .detail-item-cost { font-size: 12px; color: #a1a1aa; margin-top: 2px; }
+
+        /* Tracking Form inside Detail Modal */
+        .trk-form-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .trk-select, .trk-input {
+            width: 100%;
+            min-height: 46px;
             background: #000;
             border: 1px solid rgba(255,255,255,0.16);
-            border-radius: 10px;
-            padding: 8px 10px;
-            font-size: 12px;
-            color: #fff;
-        }
-        .trk-input {
-            flex: 1;
-            min-width: 0;
-            background: #000;
-            border: 1px solid rgba(255,255,255,0.16);
-            border-radius: 10px;
-            padding: 8px 10px;
-            font-size: 12px;
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 16px;
             color: #fff;
             outline: none;
         }
-        .trk-input:focus { border-color: #fff; }
+        .trk-input:focus, .trk-select:focus { border-color: #fff; }
         .btn-trk {
             width: 100%;
-            margin-top: 10px;
-            padding: 10px 14px;
+            min-height: 48px;
+            padding: 13px 16px;
             border: none;
-            border-radius: 10px;
-            font-size: 12px;
+            border-radius: 13px;
+            font-size: 14.5px;
             font-weight: 800;
             color: #000;
             cursor: pointer;
         }
         .btn-trk-green { background: #10b981; }
-        .btn-trk-green:hover { background: #34d399; }
         .btn-trk-sky { background: #0ea5e9; }
-        .btn-trk-sky:hover { background: #38bdf8; }
         .btn-trk:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Lightbox */
+        /* Photo Lightbox */
         .lightbox {
             position: fixed;
             inset: 0;
-            z-index: 50;
-            background: rgba(0,0,0,0.94);
+            z-index: 70;
+            background: rgba(0,0,0,0.96);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -364,23 +500,27 @@
         /* Toast */
         .toast {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 60;
+            bottom: calc(20px + env(safe-area-inset-bottom));
+            left: 50%;
+            z-index: 80;
             background: #18181b;
-            border: 1px solid rgba(16,185,129,0.6);
+            border: 1px solid rgba(16,185,129,0.65);
             color: #fff;
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 12px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 13px;
             font-weight: 700;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-            transform: translateY(100px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+            transform: translate(-50%, 100px);
             opacity: 0;
-            transition: all 0.25s ease;
+            transition: all 0.22s ease;
             pointer-events: none;
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.show { transform: translate(-50%, 0); opacity: 1; }
     </style>
 </head>
 <body>
@@ -394,7 +534,7 @@
                     <span>Secure Supplier Portal</span>
                 </div>
                 <h1 class="brand-title">ELS<span class="brand-dot">.</span>SHOP</h1>
-                <p class="login-sub">Enter your supplier access code to view orders &amp; submit tracking numbers.</p>
+                <p class="login-sub">Enter your supplier password to view orders &amp; submit tracking numbers.</p>
             </div>
 
             <form onsubmit="handleSupplierLogin(event)">
@@ -414,11 +554,11 @@
             <div class="header-inner">
                 <div class="header-left">
                     <span class="header-brand">ELS<span class="brand-dot">.</span>SHOP</span>
-                    <span class="pill-tag">Supplier Portal</span>
+                    <span class="pill-tag">Supplier</span>
                 </div>
                 <div class="header-right">
                     <button type="button" onclick="loadSupplierOrders()" class="btn-ghost" title="Refresh">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
                         <span>Refresh</span>
                     </button>
                     <button type="button" onclick="logoutSupplier()" class="btn-ghost btn-logout">Logout</button>
@@ -433,11 +573,11 @@
                     <div id="statToShip" class="kpi-val text-amber">0</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Unpaid Total</div>
+                    <div class="kpi-label">Unpaid</div>
                     <div id="statUnpaid" class="kpi-val text-rose">0.00 €</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Paid Total</div>
+                    <div class="kpi-label">Paid (WU)</div>
                     <div id="statPaid" class="kpi-val text-emerald">0.00 €</div>
                 </div>
             </div>
@@ -454,6 +594,20 @@
         </main>
     </div>
 
+    <!-- ORDER DETAIL MODAL / BOTTOM SHEET -->
+    <div id="orderDetailBackdrop" class="sheet-backdrop hidden" onclick="if(event.target===this) closeOrderDetail()">
+        <div class="sheet-panel" role="dialog" aria-modal="true">
+            <div class="sheet-header">
+                <div class="sheet-title-wrap">
+                    <div id="detailOrderId" class="sheet-title mono"></div>
+                    <div id="detailOrderSub" class="sheet-sub"></div>
+                </div>
+                <button type="button" onclick="closeOrderDetail()" class="btn-close" aria-label="Close">✕</button>
+            </div>
+            <div id="detailOrderBody" class="sheet-body"></div>
+        </div>
+    </div>
+
     <!-- PHOTO ZOOM LIGHTBOX -->
     <div id="photoLightbox" onclick="closeLightbox()" class="lightbox hidden">
         <img id="lightboxImg" src="" alt="">
@@ -465,15 +619,18 @@
     <script>
         let supplierOrders = [];
         let activeFilter = 'all';
+        let openOrderId = null;
 
         function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function escJs(s) { return JSON.stringify(String(s || '')).replace(/"/g, '&quot;'); }
         function fmtEur(n) { return (Number(n) || 0).toFixed(2) + ' €'; }
 
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.innerText = msg;
             t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 3200);
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
         }
 
         function openLightbox(src) {
@@ -486,6 +643,7 @@
         }
 
         function copyText(text, label) {
+            if (!text) return;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => showToast(`📋 ${label} copied!`)).catch(() => fallbackCopy(text, label));
             } else {
@@ -537,6 +695,7 @@
         }
 
         function logoutSupplier() {
+            closeOrderDetail();
             localStorage.removeItem('els_supplier_jwt');
             document.getElementById('portalView').classList.add('hidden');
             document.getElementById('loginView').classList.remove('hidden');
@@ -562,6 +721,10 @@
                     document.getElementById('statUnpaid').innerText = fmtEur(st.unpaidTotal);
                     document.getElementById('statPaid').innerText = fmtEur(st.paidTotal);
                     renderOrders();
+                    if (openOrderId) {
+                        const updated = supplierOrders.find(x => x.id === openOrderId);
+                        if (updated) openOrderDetail(openOrderId);
+                    }
                 }
             } catch (e) {
                 showToast('Error loading orders.');
@@ -584,8 +747,9 @@
             if (o.customerEmail) lines.push(`Email: ${o.customerEmail}`);
             if (d && (d.street || d.city)) {
                 if (d.street) lines.push(`Street: ${d.street}`);
-                if (d.complement) lines.push(`Info: ${d.complement}`);
-                lines.push(`Postal/City: ${[d.postalCode, d.city].filter(Boolean).join(' ')}`);
+                if (d.complement) lines.push(`Extra/Apt: ${d.complement}`);
+                if (d.postalCode) lines.push(`Postal Code: ${d.postalCode}`);
+                if (d.city) lines.push(`City: ${d.city}`);
                 if (d.department) lines.push(`State/Dept: ${d.department}`);
                 if (d.country) lines.push(`Country: ${d.country}`);
             } else if (o.customerAddress) {
@@ -610,17 +774,29 @@
             box.innerHTML = list.map(o => {
                 const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
                 const isShipped = Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre';
-                const fullAddrText = formatFullAddress(o);
-                const d = o.customerAddressDetails || {};
+                const items = Array.isArray(o.items) ? o.items : [];
+                const firstItem = items[0] || {};
+                const totalUnits = items.reduce((s, it) => s + (Number(it.quantity) || 1), 0);
+                const itemSummary = firstItem.name
+                    ? `${firstItem.quantity || 1}x ${firstItem.brand ? firstItem.brand + ' ' : ''}${firstItem.name} • ${firstItem.size || 'Std'}${items.length > 1 ? ` (+${items.length - 1})` : ''}`
+                    : `${totalUnits} item(s)`;
 
                 return `
-                <div class="order-card ${isShipped ? 'shipped' : ''}">
-                    <div class="order-head">
-                        <div class="order-meta">
-                            <span class="order-id mono">${esc(o.id)}</span>
-                            <span class="order-date">${esc(dateStr)}</span>
+                <button type="button" onclick="openOrderDetail('${esc(o.id)}')" class="order-summary-card ${isShipped ? 'shipped' : ''}">
+                    <div class="sum-thumb-wrap">
+                        ${firstItem.image ? `<img src="${esc(firstItem.image)}" alt="">` : '<span style="font-size:20px;">📦</span>'}
+                        <span class="sum-qty-badge">×${totalUnits}</span>
+                    </div>
+                    <div class="sum-main">
+                        <div class="sum-top">
+                            <span class="sum-id mono">${esc(o.id)}</span>
+                            <span class="sum-date">${esc(dateStr)}</span>
+                        </div>
+                        <div class="sum-customer">${esc(o.customerName || 'Customer')}</div>
+                        <div class="sum-item">${esc(itemSummary)}</div>
+                        <div class="sum-badges">
                             ${o.supplierPaid
-                                ? `<span class="badge badge-paid">✅ PAID (WU)</span>`
+                                ? `<span class="badge badge-paid">✅ PAID</span>`
                                 : `<span class="badge badge-unpaid">⏳ UNPAID</span>`
                             }
                             ${isShipped
@@ -628,89 +804,151 @@
                                 : `<span class="badge badge-toship">📦 TO SHIP</span>`
                             }
                         </div>
-
-                        <div class="order-price-wrap">
-                            ${o.westernUnionMtcn ? `
-                                <button type="button" onclick="copyText('${esc(o.westernUnionMtcn)}', 'MTCN')" class="btn-mtcn mono">
-                                    MTCN: ${esc(o.westernUnionMtcn)} 📋
-                                </button>
-                            ` : ''}
-                            <div>
-                                <div class="price-label">Supplier Price</div>
-                                <div class="price-val">${fmtEur(o.supplierCost)}</div>
-                            </div>
-                        </div>
                     </div>
-
-                    <div class="order-body">
-                        <div class="items-col">
-                            <div class="sec-title">Items to Prepare (Click photo to zoom)</div>
-                            ${(o.items || []).map(it => `
-                                <div class="item-row">
-                                    <div onclick="openLightbox('${esc(it.image)}')" class="item-thumb">
-                                        <img src="${esc(it.image)}" alt="${esc(it.name)}">
-                                    </div>
-                                    <div class="item-info">
-                                        <div class="item-brand">${esc(it.brand)}</div>
-                                        <div class="item-name">${esc(it.name)}</div>
-                                        <div class="item-tags">
-                                            <span class="tag-color">Color: ${esc(it.color)}</span>
-                                            <span class="tag-size">Size: ${esc(it.size || 'Std')}</span>
-                                            ${it.option ? `<span class="tag-opt">${esc(it.option)}</span>` : ''}
-                                            <span class="tag-qty">Qty: ×${it.quantity}</span>
-                                        </div>
-                                        ${it.unitCost > 0 ? `<div class="item-cost mono">Unit price: ${fmtEur(it.unitCost)}</div>` : ''}
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-
-                        <div class="side-col">
-                            <div class="info-card">
-                                <div class="info-head">
-                                    <span class="sec-title" style="margin-bottom:0;">Customer Info &amp; Address</span>
-                                    <button type="button" onclick="copyText(${JSON.stringify(fullAddrText).replace(/"/g, '&quot;')}, 'Customer Info')" class="btn-copy">
-                                        📋 Copy All
-                                    </button>
-                                </div>
-                                <div class="addr-lines">
-                                    <div class="addr-name">${esc(o.customerName)}</div>
-                                    ${o.customerPhone ? `<div class="mono text-sky">📞 ${esc(o.customerPhone)}</div>` : ''}
-                                    ${o.customerEmail ? `<div class="mono text-emerald">📧 ${esc(o.customerEmail)}</div>` : ''}
-                                    ${d.street ? `<div>${esc(d.street)}${d.complement ? ' — ' + esc(d.complement) : ''}</div>` : `<div>${esc(o.customerAddress)}</div>`}
-                                    ${(d.postalCode || d.city) ? `<div>${esc(d.postalCode)} ${esc(d.city)}</div>` : ''}
-                                    ${d.department ? `<div>${esc(d.department)}</div>` : ''}
-                                    ${d.country ? `<div style="font-weight:700;color:#fff;">${esc(d.country)}</div>` : ''}
-                                </div>
-                            </div>
-
-                            <div class="trk-card">
-                                <div class="sec-title" style="margin-bottom:0;color:#d4d4d8;">Tracking Number</div>
-                                <div class="trk-row">
-                                    <select id="supCarrier-${esc(o.id)}" class="trk-select">
-                                        <option value="Colissimo" ${o.carrier === 'Colissimo' ? 'selected' : ''}>Colissimo</option>
-                                        <option value="La Poste" ${o.carrier === 'La Poste' ? 'selected' : ''}>La Poste</option>
-                                        <option value="DHL" ${o.carrier === 'DHL' ? 'selected' : ''}>DHL</option>
-                                        <option value="UPS" ${o.carrier === 'UPS' ? 'selected' : ''}>UPS</option>
-                                        <option value="FedEx" ${o.carrier === 'FedEx' ? 'selected' : ''}>FedEx</option>
-                                        <option value="YunExpress" ${o.carrier === 'YunExpress' ? 'selected' : ''}>YunExpress</option>
-                                        <option value="4PX" ${o.carrier === '4PX' ? 'selected' : ''}>4PX</option>
-                                    </select>
-                                    <input type="text" id="supTrk-${esc(o.id)}" value="${esc(o.trackingNumber)}" placeholder="Paste tracking number..." class="trk-input mono">
-                                </div>
-                                <button type="button" onclick="submitSupplierTracking('${esc(o.id)}', this)" class="btn-trk ${isShipped ? 'btn-trk-sky' : 'btn-trk-green'}">
-                                    ${isShipped ? 'Update Tracking Number' : 'Save Tracking & Mark Shipped'}
-                                </button>
-                            </div>
-                        </div>
+                    <div class="sum-right">
+                        <div class="sum-price">${fmtEur(o.supplierCost)}</div>
+                        <div class="sum-open-hint">Open ›</div>
                     </div>
-                </div>`;
+                </button>`;
             }).join('');
         }
 
+        function kvRow(label, value, copyLabel = '', valueClass = '') {
+            if (!value) return '';
+            return `
+            <div class="kv-row">
+                <div class="kv-left">
+                    <div class="kv-label">${esc(label)}</div>
+                    <div class="kv-val ${valueClass}">${esc(value)}</div>
+                </div>
+                ${copyLabel ? `<button type="button" onclick="copyText(${escJs(value)}, '${esc(copyLabel)}')" class="btn-mini-copy">Copy</button>` : ''}
+            </div>`;
+        }
+
+        function openOrderDetail(orderId) {
+            const o = supplierOrders.find(x => x.id === orderId);
+            if (!o) return;
+            openOrderId = orderId;
+
+            const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            const isShipped = Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre';
+            const d = o.customerAddressDetails || {};
+            const fullAddrText = formatFullAddress(o);
+            const items = Array.isArray(o.items) ? o.items : [];
+
+            document.getElementById('detailOrderId').innerText = o.id;
+            document.getElementById('detailOrderSub').innerText = `${dateStr} • Supplier Price: ${fmtEur(o.supplierCost)}`;
+
+            document.getElementById('detailOrderBody').innerHTML = `
+                <!-- 1. STATUS & PAYMENT -->
+                <div class="detail-block">
+                    <div class="detail-block-head">
+                        <span class="detail-block-title">Order Summary</span>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            ${o.supplierPaid ? `<span class="badge badge-paid">✅ PAID (WU)</span>` : `<span class="badge badge-unpaid">⏳ UNPAID</span>`}
+                            ${isShipped ? `<span class="badge badge-shipped">🚚 SHIPPED</span>` : `<span class="badge badge-toship">📦 TO SHIP</span>`}
+                        </div>
+                    </div>
+                    <div class="kv-list">
+                        ${kvRow('Order ID', o.id, 'Order ID', 'mono')}
+                        ${kvRow('Supplier Price', fmtEur(o.supplierCost), '', 'text-emerald')}
+                        ${o.westernUnionMtcn ? kvRow('Western Union MTCN', o.westernUnionMtcn, 'MTCN', 'mono text-emerald') : ''}
+                        ${o.trackingNumber ? kvRow('Current Tracking', `${o.carrier ? o.carrier + ' — ' : ''}${o.trackingNumber}`, 'Tracking', 'mono text-sky') : ''}
+                    </div>
+                </div>
+
+                <!-- 2. ITEMS TO PREPARE -->
+                <div class="detail-block">
+                    <div class="detail-block-head">
+                        <span class="detail-block-title">Items to Prepare (${items.length})</span>
+                        <span style="font-size:11px;color:#71717a;">Tap photo to zoom</span>
+                    </div>
+                    <div class="detail-items">
+                        ${items.map(it => `
+                            <div class="detail-item-card">
+                                <div onclick="openLightbox('${esc(it.image)}')" class="detail-item-img">
+                                    <img src="${esc(it.image)}" alt="${esc(it.name)}">
+                                </div>
+                                <div class="detail-item-meta">
+                                    ${it.brand ? `<div class="detail-item-brand">${esc(it.brand)}</div>` : ''}
+                                    <div class="detail-item-name">${esc(it.name)}</div>
+                                    <div class="spec-grid">
+                                        <span class="tag-size">Size: ${esc(it.size || 'Std')}</span>
+                                        <span class="tag-color">Color: ${esc(it.color)}</span>
+                                        <span class="tag-qty">Qty: ×${it.quantity}</span>
+                                        ${it.option ? `<span class="tag-opt">${esc(it.option)}</span>` : ''}
+                                    </div>
+                                    ${it.unitCost > 0 ? `<div class="detail-item-cost mono">Unit cost: ${fmtEur(it.unitCost)}</div>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 3. CUSTOMER & SHIPPING INFO (LINE BY LINE) -->
+                <div class="detail-block">
+                    <div class="detail-block-head">
+                        <span class="detail-block-title">Customer &amp; Shipping Info</span>
+                        <button type="button" onclick="copyText(${escJs(fullAddrText)}, 'All Customer Info')" class="btn-copy-all">📋 Copy All</button>
+                    </div>
+                    <div class="kv-list">
+                        ${kvRow('Full Name', o.customerName, 'Name')}
+                        ${kvRow('Phone Number', o.customerPhone, 'Phone', 'mono text-sky')}
+                        ${kvRow('Email Address', o.customerEmail, 'Email', 'mono text-emerald')}
+                        ${d.street
+                            ? `${kvRow('Street Address', d.street, 'Street')}
+                               ${kvRow('Extra / Apt / Floor', d.complement, 'Extra Info')}
+                               ${kvRow('Postal Code', d.postalCode, 'Postal Code', 'mono')}
+                               ${kvRow('City', d.city, 'City')}
+                               ${kvRow('State / Department', d.department, 'State/Dept')}
+                               ${kvRow('Country', d.country, 'Country')}`
+                            : kvRow('Full Address', o.customerAddress, 'Address')
+                        }
+                    </div>
+                </div>
+
+                <!-- 4. SUBMIT TRACKING NUMBER -->
+                <div class="detail-block">
+                    <div class="detail-block-head">
+                        <span class="detail-block-title">Tracking Number</span>
+                    </div>
+                    <div class="trk-form-body">
+                        <div>
+                            <label class="field-label" for="detailCarrier">Carrier</label>
+                            <select id="detailCarrier" class="trk-select">
+                                <option value="Colissimo" ${o.carrier === 'Colissimo' ? 'selected' : ''}>Colissimo</option>
+                                <option value="La Poste" ${o.carrier === 'La Poste' ? 'selected' : ''}>La Poste</option>
+                                <option value="DHL" ${o.carrier === 'DHL' ? 'selected' : ''}>DHL</option>
+                                <option value="UPS" ${o.carrier === 'UPS' ? 'selected' : ''}>UPS</option>
+                                <option value="FedEx" ${o.carrier === 'FedEx' ? 'selected' : ''}>FedEx</option>
+                                <option value="YunExpress" ${o.carrier === 'YunExpress' ? 'selected' : ''}>YunExpress</option>
+                                <option value="4PX" ${o.carrier === '4PX' ? 'selected' : ''}>4PX</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="detailTrk">Tracking Number</label>
+                            <input type="text" id="detailTrk" value="${esc(o.trackingNumber)}" placeholder="Paste tracking number..." class="trk-input mono">
+                        </div>
+                        <button type="button" onclick="submitSupplierTracking('${esc(o.id)}', this)" class="btn-trk ${isShipped ? 'btn-trk-sky' : 'btn-trk-green'}">
+                            ${isShipped ? 'Update Tracking Number' : 'Save Tracking & Mark Shipped'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('orderDetailBackdrop').classList.remove('hidden');
+            document.body.classList.add('modal-open');
+        }
+
+        function closeOrderDetail() {
+            openOrderId = null;
+            document.getElementById('orderDetailBackdrop').classList.add('hidden');
+            document.body.classList.remove('modal-open');
+        }
+
         async function submitSupplierTracking(orderId, btn) {
-            const trk = (document.getElementById(`supTrk-${orderId}`)?.value || '').trim();
-            const carrier = document.getElementById(`supCarrier-${orderId}`)?.value || 'Colissimo';
+            const trk = (document.getElementById('detailTrk')?.value || '').trim();
+            const carrier = document.getElementById('detailCarrier')?.value || 'Colissimo';
             if (!trk) { showToast('Please enter a tracking number.'); return; }
             const token = localStorage.getItem('els_supplier_jwt');
             const origText = btn.innerText;
@@ -724,7 +962,7 @@
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && data.success) {
                     showToast(`✅ ${data.message}`);
-                    loadSupplierOrders();
+                    await loadSupplierOrders();
                 } else {
                     showToast(data.error || 'Error saving tracking.');
                     btn.innerText = origText;
@@ -736,6 +974,13 @@
                 btn.disabled = false;
             }
         }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!document.getElementById('photoLightbox').classList.contains('hidden')) closeLightbox();
+                else if (openOrderId) closeOrderDetail();
+            }
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('els_supplier_jwt')) {
