@@ -970,7 +970,29 @@ module.exports = async (req, res) => {
       if (body.customerName !== undefined) order.customerName = String(body.customerName).trim();
       if (body.customerEmail !== undefined) order.customerEmail = String(body.customerEmail).trim().toLowerCase();
       if (body.customerPhone !== undefined) order.customerPhone = String(body.customerPhone).trim();
-      if (body.customerAddress !== undefined) order.customerAddress = String(body.customerAddress).trim();
+      if (body.customerAddressDetails && typeof body.customerAddressDetails === 'object') {
+        const d = body.customerAddressDetails;
+        const prev = order.customerAddressDetails || {};
+        order.customerAddressDetails = {
+          street: d.street !== undefined ? String(d.street).trim() : (prev.street || ''),
+          complement: d.complement !== undefined ? String(d.complement).trim() : (prev.complement || ''),
+          postalCode: d.postalCode !== undefined ? String(d.postalCode).trim() : (prev.postalCode || ''),
+          city: d.city !== undefined ? String(d.city).trim() : (prev.city || ''),
+          department: d.department !== undefined ? String(d.department).trim() : (prev.department || ''),
+          country: d.country !== undefined ? String(d.country).trim() : (prev.country || 'France')
+        };
+        const rebuilt = [
+          order.customerAddressDetails.street,
+          order.customerAddressDetails.complement ? `(${order.customerAddressDetails.complement})` : '',
+          `${order.customerAddressDetails.postalCode} ${order.customerAddressDetails.city}`.trim(),
+          order.customerAddressDetails.department,
+          order.customerAddressDetails.country
+        ].filter(Boolean).join(', ');
+        if (rebuilt) order.customerAddress = rebuilt;
+      }
+      if (body.customerAddress !== undefined && !body.customerAddressDetails) {
+        order.customerAddress = String(body.customerAddress).trim();
+      }
       if (body.total !== undefined) order.total = parseFloat(body.total) || order.total;
       if (body.paymentMethod !== undefined) order.paymentMethod = String(body.paymentMethod).trim();
       if (body.carrier !== undefined) order.carrier = String(body.carrier).trim();
