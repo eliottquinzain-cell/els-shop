@@ -8,15 +8,13 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html, body {
-            min-height: 100vh;
+            min-height: 100%;
             background: #07070a;
             color: #f4f4f5;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
             line-height: 1.45;
-            overflow-x: hidden;
         }
-        body.modal-open { overflow: hidden; }
         button, input, select { font-family: inherit; }
         .hidden { display: none !important; }
         .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
@@ -97,12 +95,12 @@
             position: sticky;
             top: 0;
             z-index: 30;
-            background: rgba(7,7,10,0.92);
+            background: rgba(7,7,10,0.95);
             backdrop-filter: blur(14px);
             border-bottom: 1px solid rgba(255,255,255,0.08);
         }
         .header-inner {
-            max-width: 780px;
+            max-width: 680px;
             margin: 0 auto;
             padding: 0 14px;
             height: 56px;
@@ -138,11 +136,10 @@
             font-weight: 600;
             cursor: pointer;
         }
-        .btn-ghost:active { transform: scale(0.97); }
         .btn-logout:hover { background: rgba(244,63,94,0.18); color: #fda4af; }
 
         /* Main Container */
-        .main-inner { max-width: 780px; margin: 0 auto; padding: 16px 14px; }
+        .main-inner { max-width: 680px; margin: 0 auto; padding: 16px 14px; }
         .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
         .kpi-card {
             padding: 13px 12px;
@@ -154,7 +151,7 @@
         .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
         @media (min-width: 600px) {
             .kpi-card { padding: 16px; }
-            .kpi-val { font-size: 26px; }
+            .kpi-val { font-size: 24px; }
         }
         .text-amber { color: #fbbf24; }
         .text-rose { color: #fb7185; }
@@ -187,7 +184,7 @@
         }
         .flt-btn.active { background: #fff; border-color: #fff; color: #000; font-weight: 700; }
 
-        /* Compact Order Summary Cards */
+        /* Compact Order List */
         .orders-list { display: flex; flex-direction: column; gap: 10px; }
         .empty-box {
             padding: 40px 20px;
@@ -210,16 +207,14 @@
             border: 1px solid rgba(255,255,255,0.1);
             color: inherit;
             cursor: pointer;
-            transition: background 0.15s, border-color 0.15s, transform 0.1s;
         }
-        .order-summary-card:hover { background: #15151d; border-color: rgba(255,255,255,0.22); }
-        .order-summary-card:active { transform: scale(0.985); }
+        .order-summary-card:active { background: #181822; }
         .order-summary-card.shipped { border-color: rgba(16,185,129,0.28); }
 
         .sum-thumb-wrap {
             position: relative;
-            width: 58px;
-            height: 68px;
+            width: 60px;
+            height: 70px;
             border-radius: 12px;
             background: #050507;
             border: 1px solid rgba(255,255,255,0.1);
@@ -242,21 +237,20 @@
             font-size: 10px;
             font-weight: 800;
         }
-
         .sum-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
         .sum-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .sum-id { font-size: 13px; font-weight: 800; color: #fff; }
         .sum-date { font-size: 11px; color: #71717a; }
-        .sum-customer { font-size: 13.5px; font-weight: 700; color: #f4f4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sum-customer { font-size: 14px; font-weight: 700; color: #f4f4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .sum-item { font-size: 12px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .sum-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
 
         .badge {
             display: inline-flex;
             align-items: center;
-            padding: 2px 8px;
+            padding: 3px 9px;
             border-radius: 999px;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 700;
         }
         .badge-paid { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #34d399; }
@@ -264,131 +258,116 @@
         .badge-shipped { background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.35); color: #7dd3fc; }
         .badge-toship { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
 
-        .sum-right {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            justify-content: center;
-            gap: 4px;
-            flex-shrink: 0;
-        }
+        .sum-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
         .sum-price { font-size: 15px; font-weight: 800; color: #fff; }
-        .sum-open-hint {
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
-            font-size: 11px;
-            font-weight: 700;
-            color: #7dd3fc;
-        }
+        .sum-open-hint { font-size: 12px; font-weight: 700; color: #7dd3fc; }
 
-        /* ORDER DETAIL MODAL / MOBILE SHEET */
-        .sheet-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 50;
-            background: rgba(0,0,0,0.82);
-            backdrop-filter: blur(6px);
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            padding: 0;
-        }
-        @media (min-width: 640px) {
-            .sheet-backdrop { align-items: center; padding: 20px; }
-        }
-        .sheet-panel {
-            width: 100%;
-            max-width: 640px;
-            max-height: 94vh;
-            background: #0d0d12;
-            border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 22px 22px 0 0;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            box-shadow: 0 -10px 50px rgba(0,0,0,0.8);
-        }
-        @media (min-width: 640px) {
-            .sheet-panel { border-radius: 22px; max-height: 90vh; }
-        }
-        .sheet-header {
-            padding: 16px 18px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            background: #121218;
+        /* FULL-PAGE SIMPLE DETAIL VIEW (NATIVE SCROLL — ZERO SCROLL BUGS) */
+        .detail-view { display: flex; flex-direction: column; gap: 16px; }
+        .back-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            flex-shrink: 0;
+            gap: 10px;
+            padding: 4px 0 6px;
         }
-        .sheet-title-wrap { min-width: 0; }
-        .sheet-title { font-size: 16px; font-weight: 800; color: #fff; }
-        .sheet-sub { font-size: 11.5px; color: #a1a1aa; margin-top: 2px; }
-        .btn-close {
-            width: 38px;
-            height: 38px;
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 8px 14px;
             border-radius: 12px;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.16);
             color: #fff;
-            font-size: 18px;
+            font-size: 13.5px;
             font-weight: 700;
+            cursor: pointer;
+        }
+        .detail-order-head {
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .detail-id { font-size: 16px; font-weight: 800; color: #fff; }
+        .detail-date { font-size: 12px; color: #a1a1aa; margin-top: 2px; }
+
+        /* BIG ITEM PHOTO CARD */
+        .big-item-card {
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .big-photo-box {
+            width: 100%;
+            height: 300px;
+            background: #040406;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
+            padding: 12px;
+            cursor: zoom-in;
         }
-        .sheet-body {
-            padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+        .big-photo-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
         }
+        .big-item-info { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .big-item-brand { font-size: 12px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.05em; }
+        .big-item-name { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.3; }
+        .spec-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag-size { padding: 6px 12px; border-radius: 10px; background: rgba(14,165,233,0.2); border: 1px solid rgba(14,165,233,0.45); color: #7dd3fc; font-size: 14px; font-weight: 800; }
+        .tag-color { padding: 6px 12px; border-radius: 10px; background: #fff; color: #000; font-size: 14px; font-weight: 800; }
+        .tag-qty { padding: 6px 12px; border-radius: 10px; background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.4); color: #fcd34d; font-size: 14px; font-weight: 800; }
+        .tag-opt { padding: 6px 12px; border-radius: 10px; background: rgba(139,92,246,0.22); border: 1px solid rgba(139,92,246,0.4); color: #c4b5fd; font-size: 13px; font-weight: 700; }
 
-        /* Section Block inside Detail Modal */
-        .detail-block {
-            background: #13131a;
-            border: 1px solid rgba(255,255,255,0.09);
-            border-radius: 16px;
+        /* SIMPLE INFO BLOCK */
+        .info-block {
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
             overflow: hidden;
         }
-        .detail-block-head {
-            padding: 12px 14px;
+        .info-block-head {
+            padding: 13px 16px;
             background: rgba(255,255,255,0.03);
-            border-bottom: 1px solid rgba(255,255,255,0.07);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
         }
-        .detail-block-title {
-            font-size: 11.5px;
+        .info-block-title {
+            font-size: 12px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
             color: #d4d4d8;
         }
         .btn-copy-all {
-            min-height: 32px;
-            padding: 5px 12px;
-            border-radius: 9px;
+            min-height: 36px;
+            padding: 6px 14px;
+            border-radius: 10px;
             background: #fff;
             border: none;
             color: #000;
-            font-size: 11.5px;
+            font-size: 12.5px;
             font-weight: 800;
             cursor: pointer;
         }
-        .btn-copy-all:active { opacity: 0.8; }
-
-        /* Clean Line-by-Line Key/Value Rows */
-        .kv-list { display: flex; flex-direction: column; }
         .kv-row {
-            padding: 11px 14px;
+            padding: 12px 16px;
             border-bottom: 1px solid rgba(255,255,255,0.06);
             display: flex;
             align-items: center;
@@ -397,66 +376,30 @@
         }
         .kv-row:last-child { border-bottom: none; }
         .kv-left { min-width: 0; flex: 1; }
-        .kv-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #71717a; }
-        .kv-val { font-size: 14px; font-weight: 600; color: #fff; margin-top: 2px; word-break: break-word; }
+        .kv-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #71717a; }
+        .kv-val { font-size: 15px; font-weight: 600; color: #fff; margin-top: 2px; word-break: break-word; }
         .btn-mini-copy {
             flex-shrink: 0;
-            min-height: 32px;
-            padding: 5px 10px;
-            border-radius: 8px;
+            min-height: 34px;
+            padding: 6px 12px;
+            border-radius: 9px;
             background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.14);
             color: #e4e4e7;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
         }
-        .btn-mini-copy:active { background: #fff; color: #000; }
 
-        /* Items inside Detail Modal */
-        .detail-items { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-        .detail-item-card {
-            background: #09090d;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            padding: 12px;
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-        }
-        .detail-item-img {
-            width: 84px;
-            height: 104px;
-            border-radius: 12px;
-            background: #040406;
-            border: 1px solid rgba(255,255,255,0.12);
-            overflow: hidden;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: zoom-in;
-        }
-        .detail-item-img img { width: 100%; height: 100%; object-fit: contain; }
-        .detail-item-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; }
-        .detail-item-brand { font-size: 11px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; }
-        .detail-item-name { font-size: 14.5px; font-weight: 800; color: #fff; line-height: 1.3; }
-        .spec-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-        .tag-color { padding: 3px 9px; border-radius: 8px; background: #fff; color: #000; font-size: 12px; font-weight: 800; }
-        .tag-size { padding: 3px 9px; border-radius: 8px; background: rgba(14,165,233,0.18); border: 1px solid rgba(14,165,233,0.35); color: #7dd3fc; font-size: 12px; font-weight: 800; }
-        .tag-opt { padding: 3px 9px; border-radius: 8px; background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.35); color: #c4b5fd; font-size: 12px; font-weight: 700; }
-        .tag-qty { padding: 3px 9px; border-radius: 8px; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; font-size: 12px; font-weight: 800; }
-        .detail-item-cost { font-size: 12px; color: #a1a1aa; margin-top: 2px; }
-
-        /* Tracking Form inside Detail Modal */
-        .trk-form-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        /* TRACKING FORM */
+        .trk-form-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
         .trk-select, .trk-input {
             width: 100%;
-            min-height: 46px;
+            min-height: 48px;
             background: #000;
             border: 1px solid rgba(255,255,255,0.16);
             border-radius: 12px;
-            padding: 11px 13px;
+            padding: 12px 14px;
             font-size: 16px;
             color: #fff;
             outline: none;
@@ -464,11 +407,11 @@
         .trk-input:focus, .trk-select:focus { border-color: #fff; }
         .btn-trk {
             width: 100%;
-            min-height: 48px;
-            padding: 13px 16px;
+            min-height: 50px;
+            padding: 14px 16px;
             border: none;
-            border-radius: 13px;
-            font-size: 14.5px;
+            border-radius: 14px;
+            font-size: 15px;
             font-weight: 800;
             color: #000;
             cursor: pointer;
@@ -494,7 +437,6 @@
             max-height: 90vh;
             object-fit: contain;
             border-radius: 14px;
-            border: 1px solid rgba(255,255,255,0.15);
         }
 
         /* Toast */
@@ -567,45 +509,37 @@
         </header>
 
         <main class="main-inner">
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-label">To Ship</div>
-                    <div id="statToShip" class="kpi-val text-amber">0</div>
+            <!-- VIEW 1: COMPACT ORDERS LIST -->
+            <div id="ordersListView">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">To Ship</div>
+                        <div id="statToShip" class="kpi-val text-amber">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Unpaid</div>
+                        <div id="statUnpaid" class="kpi-val text-rose">0.00 €</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Paid (WU)</div>
+                        <div id="statPaid" class="kpi-val text-emerald">0.00 €</div>
+                    </div>
                 </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Unpaid</div>
-                    <div id="statUnpaid" class="kpi-val text-rose">0.00 €</div>
+
+                <div class="filters">
+                    <button type="button" onclick="setFilter('all')" id="flt-all" class="flt-btn active">All Orders</button>
+                    <button type="button" onclick="setFilter('to_ship')" id="flt-to_ship" class="flt-btn">📦 To Ship</button>
+                    <button type="button" onclick="setFilter('unpaid')" id="flt-unpaid" class="flt-btn">⏳ Unpaid</button>
+                    <button type="button" onclick="setFilter('paid')" id="flt-paid" class="flt-btn">✅ Paid (WU)</button>
+                    <button type="button" onclick="setFilter('shipped')" id="flt-shipped" class="flt-btn">🚚 Shipped</button>
                 </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Paid (WU)</div>
-                    <div id="statPaid" class="kpi-val text-emerald">0.00 €</div>
-                </div>
+
+                <div id="ordersContainer" class="orders-list"></div>
             </div>
 
-            <div class="filters">
-                <button type="button" onclick="setFilter('all')" id="flt-all" class="flt-btn active">All Orders</button>
-                <button type="button" onclick="setFilter('to_ship')" id="flt-to_ship" class="flt-btn">📦 To Ship</button>
-                <button type="button" onclick="setFilter('unpaid')" id="flt-unpaid" class="flt-btn">⏳ Unpaid</button>
-                <button type="button" onclick="setFilter('paid')" id="flt-paid" class="flt-btn">✅ Paid (WU)</button>
-                <button type="button" onclick="setFilter('shipped')" id="flt-shipped" class="flt-btn">🚚 Shipped</button>
-            </div>
-
-            <div id="ordersContainer" class="orders-list"></div>
+            <!-- VIEW 2: SIMPLE FULL-PAGE ORDER DETAIL (BIG PHOTO + ALL INFOS BELOW) -->
+            <div id="orderDetailView" class="detail-view hidden"></div>
         </main>
-    </div>
-
-    <!-- ORDER DETAIL MODAL / BOTTOM SHEET -->
-    <div id="orderDetailBackdrop" class="sheet-backdrop hidden" onclick="if(event.target===this) closeOrderDetail()">
-        <div class="sheet-panel" role="dialog" aria-modal="true">
-            <div class="sheet-header">
-                <div class="sheet-title-wrap">
-                    <div id="detailOrderId" class="sheet-title mono"></div>
-                    <div id="detailOrderSub" class="sheet-sub"></div>
-                </div>
-                <button type="button" onclick="closeOrderDetail()" class="btn-close" aria-label="Close">✕</button>
-            </div>
-            <div id="detailOrderBody" class="sheet-body"></div>
-        </div>
     </div>
 
     <!-- PHOTO ZOOM LIGHTBOX -->
@@ -723,7 +657,7 @@
                     renderOrders();
                     if (openOrderId) {
                         const updated = supplierOrders.find(x => x.id === openOrderId);
-                        if (updated) openOrderDetail(openOrderId);
+                        if (updated) openOrderDetail(openOrderId, false);
                     }
                 }
             } catch (e) {
@@ -795,14 +729,8 @@
                         <div class="sum-customer">${esc(o.customerName || 'Customer')}</div>
                         <div class="sum-item">${esc(itemSummary)}</div>
                         <div class="sum-badges">
-                            ${o.supplierPaid
-                                ? `<span class="badge badge-paid">✅ PAID</span>`
-                                : `<span class="badge badge-unpaid">⏳ UNPAID</span>`
-                            }
-                            ${isShipped
-                                ? `<span class="badge badge-shipped">🚚 SHIPPED</span>`
-                                : `<span class="badge badge-toship">📦 TO SHIP</span>`
-                            }
+                            ${o.supplierPaid ? `<span class="badge badge-paid">✅ PAID</span>` : `<span class="badge badge-unpaid">⏳ UNPAID</span>`}
+                            ${isShipped ? `<span class="badge badge-shipped">🚚 SHIPPED</span>` : `<span class="badge badge-toship">📦 TO SHIP</span>`}
                         </div>
                     </div>
                     <div class="sum-right">
@@ -825,7 +753,7 @@
             </div>`;
         }
 
-        function openOrderDetail(orderId) {
+        function openOrderDetail(orderId, shouldScrollTop = true) {
             const o = supplierOrders.find(x => x.id === orderId);
             if (!o) return;
             openOrderId = orderId;
@@ -836,81 +764,72 @@
             const fullAddrText = formatFullAddress(o);
             const items = Array.isArray(o.items) ? o.items : [];
 
-            document.getElementById('detailOrderId').innerText = o.id;
-            document.getElementById('detailOrderSub').innerText = `${dateStr} • Supplier Price: ${fmtEur(o.supplierCost)}`;
+            const detailEl = document.getElementById('orderDetailView');
+            detailEl.innerHTML = `
+                <div class="back-bar">
+                    <button type="button" onclick="closeOrderDetail()" class="btn-back">← Back to Orders</button>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        ${o.supplierPaid ? `<span class="badge badge-paid">✅ PAID</span>` : `<span class="badge badge-unpaid">⏳ UNPAID</span>`}
+                        ${isShipped ? `<span class="badge badge-shipped">🚚 SHIPPED</span>` : `<span class="badge badge-toship">📦 TO SHIP</span>`}
+                    </div>
+                </div>
 
-            document.getElementById('detailOrderBody').innerHTML = `
-                <!-- 1. STATUS & PAYMENT -->
-                <div class="detail-block">
-                    <div class="detail-block-head">
-                        <span class="detail-block-title">Order Summary</span>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            ${o.supplierPaid ? `<span class="badge badge-paid">✅ PAID (WU)</span>` : `<span class="badge badge-unpaid">⏳ UNPAID</span>`}
-                            ${isShipped ? `<span class="badge badge-shipped">🚚 SHIPPED</span>` : `<span class="badge badge-toship">📦 TO SHIP</span>`}
+                <div class="detail-order-head">
+                    <div>
+                        <div class="detail-id mono">${esc(o.id)}</div>
+                        <div class="detail-date">${esc(dateStr)}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:10px;text-transform:uppercase;color:#71717a;font-weight:700;">Supplier Price</div>
+                        <div style="font-size:20px;font-weight:800;color:#34d399;">${fmtEur(o.supplierCost)}</div>
+                    </div>
+                </div>
+
+                <!-- BIG PRODUCT PHOTOS -->
+                ${items.map(it => `
+                    <div class="big-item-card">
+                        <div onclick="openLightbox('${esc(it.image)}')" class="big-photo-box">
+                            <img src="${esc(it.image)}" alt="${esc(it.name)}">
+                        </div>
+                        <div class="big-item-info">
+                            ${it.brand ? `<div class="big-item-brand">${esc(it.brand)}</div>` : ''}
+                            <div class="big-item-name">${esc(it.name)}</div>
+                            <div class="spec-grid">
+                                <span class="tag-size">Size: ${esc(it.size || 'Std')}</span>
+                                <span class="tag-color">Color: ${esc(it.color)}</span>
+                                <span class="tag-qty">Qty: ×${it.quantity}</span>
+                                ${it.option ? `<span class="tag-opt">${esc(it.option)}</span>` : ''}
+                            </div>
                         </div>
                     </div>
-                    <div class="kv-list">
-                        ${kvRow('Order ID', o.id, 'Order ID', 'mono')}
-                        ${kvRow('Supplier Price', fmtEur(o.supplierCost), '', 'text-emerald')}
-                        ${o.westernUnionMtcn ? kvRow('Western Union MTCN', o.westernUnionMtcn, 'MTCN', 'mono text-emerald') : ''}
-                        ${o.trackingNumber ? kvRow('Current Tracking', `${o.carrier ? o.carrier + ' — ' : ''}${o.trackingNumber}`, 'Tracking', 'mono text-sky') : ''}
+                `).join('')}
+
+                <!-- ALL CUSTOMER & SHIPPING INFOS DIRECTLY BELOW -->
+                <div class="info-block">
+                    <div class="info-block-head">
+                        <span class="info-block-title">Customer &amp; Shipping Info</span>
+                        <button type="button" onclick="copyText(${escJs(fullAddrText)}, 'All Info')" class="btn-copy-all">📋 Copy All</button>
                     </div>
+                    ${kvRow('Full Name', o.customerName, 'Name')}
+                    ${kvRow('Phone Number', o.customerPhone, 'Phone', 'mono text-sky')}
+                    ${kvRow('Email Address', o.customerEmail, 'Email', 'mono text-emerald')}
+                    ${d.street
+                        ? `${kvRow('Street Address', d.street, 'Street')}
+                           ${kvRow('Extra / Apt / Floor', d.complement, 'Extra')}
+                           ${kvRow('Postal Code', d.postalCode, 'Postal Code', 'mono')}
+                           ${kvRow('City', d.city, 'City')}
+                           ${kvRow('State / Department', d.department, 'State/Dept')}
+                           ${kvRow('Country', d.country, 'Country')}`
+                        : kvRow('Full Address', o.customerAddress, 'Address')
+                    }
+                    ${o.westernUnionMtcn ? kvRow('Western Union MTCN', o.westernUnionMtcn, 'MTCN', 'mono text-emerald') : ''}
+                    ${o.trackingNumber ? kvRow('Tracking Number', `${o.carrier ? o.carrier + ' — ' : ''}${o.trackingNumber}`, 'Tracking', 'mono text-sky') : ''}
                 </div>
 
-                <!-- 2. ITEMS TO PREPARE -->
-                <div class="detail-block">
-                    <div class="detail-block-head">
-                        <span class="detail-block-title">Items to Prepare (${items.length})</span>
-                        <span style="font-size:11px;color:#71717a;">Tap photo to zoom</span>
-                    </div>
-                    <div class="detail-items">
-                        ${items.map(it => `
-                            <div class="detail-item-card">
-                                <div onclick="openLightbox('${esc(it.image)}')" class="detail-item-img">
-                                    <img src="${esc(it.image)}" alt="${esc(it.name)}">
-                                </div>
-                                <div class="detail-item-meta">
-                                    ${it.brand ? `<div class="detail-item-brand">${esc(it.brand)}</div>` : ''}
-                                    <div class="detail-item-name">${esc(it.name)}</div>
-                                    <div class="spec-grid">
-                                        <span class="tag-size">Size: ${esc(it.size || 'Std')}</span>
-                                        <span class="tag-color">Color: ${esc(it.color)}</span>
-                                        <span class="tag-qty">Qty: ×${it.quantity}</span>
-                                        ${it.option ? `<span class="tag-opt">${esc(it.option)}</span>` : ''}
-                                    </div>
-                                    ${it.unitCost > 0 ? `<div class="detail-item-cost mono">Unit cost: ${fmtEur(it.unitCost)}</div>` : ''}
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <!-- 3. CUSTOMER & SHIPPING INFO (LINE BY LINE) -->
-                <div class="detail-block">
-                    <div class="detail-block-head">
-                        <span class="detail-block-title">Customer &amp; Shipping Info</span>
-                        <button type="button" onclick="copyText(${escJs(fullAddrText)}, 'All Customer Info')" class="btn-copy-all">📋 Copy All</button>
-                    </div>
-                    <div class="kv-list">
-                        ${kvRow('Full Name', o.customerName, 'Name')}
-                        ${kvRow('Phone Number', o.customerPhone, 'Phone', 'mono text-sky')}
-                        ${kvRow('Email Address', o.customerEmail, 'Email', 'mono text-emerald')}
-                        ${d.street
-                            ? `${kvRow('Street Address', d.street, 'Street')}
-                               ${kvRow('Extra / Apt / Floor', d.complement, 'Extra Info')}
-                               ${kvRow('Postal Code', d.postalCode, 'Postal Code', 'mono')}
-                               ${kvRow('City', d.city, 'City')}
-                               ${kvRow('State / Department', d.department, 'State/Dept')}
-                               ${kvRow('Country', d.country, 'Country')}`
-                            : kvRow('Full Address', o.customerAddress, 'Address')
-                        }
-                    </div>
-                </div>
-
-                <!-- 4. SUBMIT TRACKING NUMBER -->
-                <div class="detail-block">
-                    <div class="detail-block-head">
-                        <span class="detail-block-title">Tracking Number</span>
+                <!-- SUBMIT TRACKING -->
+                <div class="info-block">
+                    <div class="info-block-head">
+                        <span class="info-block-title">Submit Tracking Number</span>
                     </div>
                     <div class="trk-form-body">
                         <div>
@@ -936,14 +855,16 @@
                 </div>
             `;
 
-            document.getElementById('orderDetailBackdrop').classList.remove('hidden');
-            document.body.classList.add('modal-open');
+            document.getElementById('ordersListView').classList.add('hidden');
+            detailEl.classList.remove('hidden');
+            if (shouldScrollTop) window.scrollTo({ top: 0, behavior: 'instant' });
         }
 
         function closeOrderDetail() {
             openOrderId = null;
-            document.getElementById('orderDetailBackdrop').classList.add('hidden');
-            document.body.classList.remove('modal-open');
+            document.getElementById('orderDetailView').classList.add('hidden');
+            document.getElementById('ordersListView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'instant' });
         }
 
         async function submitSupplierTracking(orderId, btn) {
@@ -974,13 +895,6 @@
                 btn.disabled = false;
             }
         }
-
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (!document.getElementById('photoLightbox').classList.contains('hidden')) closeLightbox();
-                else if (openOrderId) closeOrderDetail();
-            }
-        });
 
         window.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('els_supplier_jwt')) {
