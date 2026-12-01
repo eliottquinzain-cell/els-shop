@@ -211,11 +211,13 @@ const handler = async (req, res) => {
     const safeComplement = sanitizeString(customer?.complement || '', 120);
     const safePostalCode = sanitizeString(customer?.postalCode || '', 25);
     const safeCity = sanitizeString(customer?.city || '', 80);
+    const safeDepartment = sanitizeString(customer?.department || '', 80);
 
     const formattedParts = [];
     if (safeStreet) formattedParts.push(safeStreet);
     if (safeComplement) formattedParts.push(`(${safeComplement})`);
     if (safePostalCode || safeCity) formattedParts.push(`${safePostalCode} ${safeCity}`.trim());
+    if (safeDepartment) formattedParts.push(safeDepartment);
     if (safeCountry) formattedParts.push(safeCountry);
 
     const safeAddress = formattedParts.length >= 2
@@ -232,11 +234,23 @@ const handler = async (req, res) => {
     if (!safeCustPhone || safeCustPhone.replace(/\D/g, '').length < 8) {
       return res.status(400).json({ success: false, error: 'Veuillez renseigner un numéro de téléphone valide pour recevoir votre numéro de suivi.' });
     }
+    if (!safeCustEmail) {
+      return res.status(400).json({ success: false, error: 'Veuillez renseigner une adresse email valide (obligatoire pour la confirmation de commande).' });
+    }
     if (!safeStreet || !/\d/.test(safeStreet)) {
       return res.status(400).json({ success: false, error: 'Veuillez indiquer votre numéro de rue (ex: 12, 15 bis...) ainsi que le nom de votre voie.' });
     }
+    if (!safePostalCode || safePostalCode.length < 3 || (safeCountry === 'France' && !/^\d{5}$/.test(safePostalCode.replace(/\s+/g, '')))) {
+      return res.status(400).json({ success: false, error: 'Veuillez renseigner un code postal valide (5 chiffres pour la France).' });
+    }
+    if (!safeCity || safeCity.length < 2) {
+      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre ville.' });
+    }
+    if (!safeDepartment || safeDepartment.length < 2) {
+      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre département / région (ex: 75 - Paris).' });
+    }
     if (!safeAddress || safeAddress.length < 5) {
-      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre adresse complète de livraison (Rue, Code Postal, Ville, Pays).' });
+      return res.status(400).json({ success: false, error: 'Veuillez renseigner votre adresse complète de livraison (N° & Rue, Code Postal, Ville, Département, Pays).' });
     }
 
     // Vérification serveur des prix depuis le catalogue Google Sheets + Offres & Codes Promo
@@ -381,6 +395,7 @@ const handler = async (req, res) => {
         complement: safeComplement,
         postalCode: safePostalCode,
         city: safeCity,
+        department: safeDepartment,
         email: safeCustEmail
       },
       items: verifiedItems,
