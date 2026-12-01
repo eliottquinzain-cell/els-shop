@@ -1498,7 +1498,7 @@
                 ? `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}${o.customerEmail ? `\nEmail: ${o.customerEmail}` : ''}\nStreet: ${d.street}${d.complement ? `\nExtra: ${d.complement}` : ''}\nZIP / City: ${d.postalCode || ''} ${d.city || ''}${d.department ? `\nState/Dept: ${d.department}` : ''}\nCountry: ${d.country || 'France'}`
                 : `Name: ${o.customerName}\nPhone: ${o.customerPhone || ''}${o.customerEmail ? `\nEmail: ${o.customerEmail}` : ''}\nAddress: ${o.customerAddress || ''}`;
 
-            return `NEW ORDER — ${o.id}\n\n${itemsTxt}\n\nSHIPPING ADDRESS:\n${addrBlock}${o.notes ? `\n\nNOTES:\n${o.notes}` : ''}`;
+            return `NEW ORDER — ${o.id}\n\n${itemsTxt}\n\nSHIPPING ADDRESS:\n${addrBlock}`;
         }
 
         async function copySupplierOrderTicket(orderId) {
