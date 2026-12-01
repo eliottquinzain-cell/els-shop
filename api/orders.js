@@ -1053,15 +1053,27 @@ module.exports = async (req, res) => {
       }
 
       if (body.items && Array.isArray(body.items)) {
-        order.items = body.items.map(it => ({
-          id: it.id || '',
-          name: it.name || 'Article',
-          brand: it.brand || '',
-          color: it.color || 'Standard',
-          size: it.size || 'M',
-          price: parseFloat(it.price) || 0,
-          quantity: parseInt(it.quantity, 10) || 1
-        }));
+        order.items = body.items.map(it => {
+          const itemObj = {
+            id: it.id || '',
+            name: String(it.name || 'Article').trim(),
+            brand: String(it.brand || '').trim(),
+            color: String(it.color || 'Standard').trim(),
+            size: String(it.size || 'M').trim(),
+            price: parseFloat(it.price) || 0,
+            quantity: Math.max(1, parseInt(it.quantity, 10) || 1)
+          };
+          if (it.option !== undefined && String(it.option).trim()) {
+            itemObj.option = String(it.option).trim();
+          }
+          if (it.costPrice !== undefined && it.costPrice !== '' && it.costPrice !== null) {
+            itemObj.costPrice = Math.max(0, parseFloat(it.costPrice) || 0);
+          }
+          if (it.image) {
+            itemObj.image = String(it.image).trim();
+          }
+          return itemObj;
+        });
       }
 
       // ENVOI AUTOMATIQUE DU NUMÉRO DE SUIVI PAR MESSAGE AU NUMÉRO DE TÉLÉPHONE DE LA COMMANDE
