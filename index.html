@@ -280,6 +280,7 @@
             <div class="flex items-center justify-between gap-3 flex-wrap">
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full" id="mobileCategoryPills">
                     <button onclick="setCategory('all')" data-cat="all" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-black transition cursor-pointer">Tout</button>
+                    <button onclick="setCategory('doudounes')" data-cat="doudounes" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Doudounes</button>
                     <button onclick="setCategory('vestes')" data-cat="vestes" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Vestes</button>
                     <button onclick="setCategory('sweats')" data-cat="sweats" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Sweats</button>
                     <button onclick="setCategory('chaussures')" data-cat="chaussures" class="mobile-cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer">Sneakers</button>
@@ -368,6 +369,7 @@
                     <div class="text-xs font-semibold text-zinc-300">Catégories</div>
                     <div class="flex flex-wrap gap-1.5 text-xs" id="sidebarCategoryList">
                         <button onclick="setCategory('all')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white text-black font-semibold transition cursor-pointer" data-cat="all">Toutes</button>
+                        <button onclick="setCategory('doudounes')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="doudounes">Doudounes</button>
                         <button onclick="setCategory('vestes')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="vestes">Vestes</button>
                         <button onclick="setCategory('sweats')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="sweats">Sweats</button>
                         <button onclick="setCategory('chaussures')" class="sidebar-cat-btn px-3 py-1 rounded-full bg-white/[0.04] text-zinc-400 hover:text-white transition cursor-pointer" data-cat="chaussures">Chaussures</button>
@@ -1926,7 +1928,7 @@
             const cat = String(prod.category || item.category || '').toLowerCase();
             const sheetCat = String(prod.sheetCategory || '').toLowerCase();
             const name = String(item.name || prod.name || '').toLowerCase();
-            if (target === 'doudoune' || target === 'doudounes') return /doudoune|parka/.test(sheetCat) || /doudoune|parka/.test(name);
+            if (target === 'doudoune' || target === 'doudounes') return cat === 'doudounes' || /doudoune|puffer|parka/.test(sheetCat) || /doudoune|puffer|parka/.test(name);
             if (target === 'veste' || target === 'vestes') return cat === 'vestes' || /veste|blouson|manteau/.test(sheetCat) || /veste/.test(name);
             return cat === target || sheetCat.includes(target) || name.includes(target);
         }
