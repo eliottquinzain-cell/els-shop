@@ -137,6 +137,30 @@ module.exports = async (req, res) => {
         let unpaidTotal = 0;
         let paidTotal = 0;
 
+        const isDoudouneItem = (it) => {
+          const prod = catalogProducts.find((p) => p.id === it.id);
+          const cat = String(prod?.category || '').toLowerCase();
+          const sheetCat = String(prod?.sheetCategory || '').toLowerCase();
+          const name = String(it?.name || prod?.name || '').toLowerCase();
+          return cat === 'doudounes' || /doudoune|puffer/.test(sheetCat) || /doudoune|puffer/.test(name);
+        };
+
+        const sizeUpOne = (rawSize = '') => {
+          const s = String(rawSize || '').trim().toUpperCase();
+          const map = {
+            'XXS': 'XS',
+            'XS': 'S',
+            'S': 'M',
+            'M': 'L',
+            'L': 'XL',
+            'XL': 'XXL',
+            'XXL': 'XXXL',
+            '2XL': '3XL',
+            '3XL': '4XL'
+          };
+          return map[s] || String(rawSize || '').trim();
+        };
+
         // Whitelist fournisseur : toutes les infos client & livraison (y compris email), sans prix de vente ni marge
         const supplierOrders = sorted.map((o) => {
           const items = (o.items || []).map((it) => {
@@ -145,12 +169,18 @@ module.exports = async (req, res) => {
               : (Number(o.supplierCost) > 0 && (o.items || []).length === 1
                 ? Math.round((Number(o.supplierCost) / Math.max(1, Number(it.quantity) || 1)) * 100) / 100
                 : 0);
+            const rawSize = String(it.size || '').trim();
+            const isPuffer = isDoudouneItem(it);
+            const supplierSize = isPuffer && rawSize ? sizeUpOne(rawSize) : rawSize;
+            const sizeAdjustedUp = Boolean(isPuffer && supplierSize && supplierSize !== rawSize);
             return {
               id: it.id || '',
               brand: it.brand || '',
               name: it.name || 'Item',
               color: it.color || 'Standard',
-              size: it.size || '',
+              size: supplierSize,
+              originalSize: rawSize,
+              sizeAdjustedUp,
               option: it.option || '',
               quantity: Number(it.quantity) || 1,
               unitCost,
