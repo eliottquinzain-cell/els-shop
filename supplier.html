@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ELS Supplier">
+    <link rel="manifest" href="/manifest-supplier.json">
+    <link rel="apple-touch-icon" href="/icon-192.png">
     <title>ELS.SHOP — Supplier Portal</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -102,17 +107,17 @@
         .header-inner {
             max-width: 680px;
             margin: 0 auto;
-            padding: 0 14px;
+            padding: 0 12px;
             height: 56px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
         }
-        .header-left { display: flex; align-items: center; gap: 8px; }
-        .header-brand { font-size: 18px; font-weight: 800; color: #fff; }
+        .header-left { display: flex; align-items: center; gap: 7px; }
+        .header-brand { font-size: 17px; font-weight: 800; color: #fff; }
         .pill-tag {
-            padding: 3px 9px;
+            padding: 2px 8px;
             border-radius: 999px;
             background: rgba(255,255,255,0.06);
             border: 1px solid rgba(255,255,255,0.1);
@@ -120,37 +125,47 @@
             font-weight: 700;
             color: #d4d4d8;
         }
-        .header-right { display: flex; align-items: center; gap: 8px; }
+        .header-right { display: flex; align-items: center; gap: 6px; }
         .btn-ghost {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
             min-height: 36px;
-            padding: 6px 11px;
+            padding: 6px 10px;
             border-radius: 10px;
             background: rgba(255,255,255,0.06);
             border: 1px solid rgba(255,255,255,0.1);
             color: #d4d4d8;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11.5px;
+            font-weight: 700;
             cursor: pointer;
+        }
+        .btn-notify {
+            background: rgba(245,158,11,0.14);
+            border-color: rgba(245,158,11,0.38);
+            color: #fcd34d;
+        }
+        .btn-notify.active {
+            background: rgba(16,185,129,0.16);
+            border-color: rgba(16,185,129,0.4);
+            color: #34d399;
         }
         .btn-logout:hover { background: rgba(244,63,94,0.18); color: #fda4af; }
 
         /* Main Container */
-        .main-inner { max-width: 680px; margin: 0 auto; padding: 16px 14px; }
-        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+        .main-inner { max-width: 680px; margin: 0 auto; padding: 14px 12px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
         .kpi-card {
-            padding: 13px 12px;
-            border-radius: 16px;
+            padding: 12px 10px;
+            border-radius: 14px;
             background: #101015;
             border: 1px solid rgba(255,255,255,0.08);
         }
-        .kpi-label { font-size: 11px; font-weight: 600; color: #a1a1aa; }
-        .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+        .kpi-label { font-size: 10.5px; font-weight: 600; color: #a1a1aa; }
+        .kpi-val { font-size: 18px; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
         @media (min-width: 600px) {
-            .kpi-card { padding: 16px; }
+            .kpi-card { padding: 15px; }
             .kpi-val { font-size: 24px; }
         }
         .text-amber { color: #fbbf24; }
@@ -158,31 +173,74 @@
         .text-emerald { color: #34d399; }
         .text-sky { color: #7dd3fc; }
 
-        /* Filter Pills */
-        .filters {
+        /* 2 MAIN TABS: TO SHIP vs SHIPPED */
+        .main-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #101015;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 5px;
+            margin-bottom: 12px;
+        }
+        .main-tab-btn {
+            min-height: 44px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: #a1a1aa;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 14px;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
+            justify-content: center;
+            gap: 6px;
         }
-        .filters::-webkit-scrollbar { display: none; }
-        .flt-btn {
-            flex-shrink: 0;
-            min-height: 36px;
-            padding: 7px 14px;
+        .main-tab-btn.active {
+            background: #fff;
+            color: #000;
+        }
+        .tab-count {
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(255,255,255,0.12);
+        }
+        .main-tab-btn.active .tab-count {
+            background: rgba(0,0,0,0.14);
+            color: #000;
+        }
+
+        /* Sub-filter (Payment status) */
+        .sub-filters {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .sub-pills { display: flex; gap: 6px; }
+        .sub-pill {
+            min-height: 32px;
+            padding: 5px 11px;
             border-radius: 999px;
             background: rgba(255,255,255,0.05);
             border: 1px solid rgba(255,255,255,0.1);
-            color: #d4d4d8;
-            font-size: 12.5px;
-            font-weight: 600;
+            color: #a1a1aa;
+            font-size: 11.5px;
+            font-weight: 700;
             cursor: pointer;
         }
-        .flt-btn.active { background: #fff; border-color: #fff; color: #000; font-weight: 700; }
+        .sub-pill.active {
+            background: rgba(255,255,255,0.16);
+            border-color: rgba(255,255,255,0.35);
+            color: #fff;
+        }
+        .sort-hint { font-size: 11px; color: #71717a; font-weight: 600; }
 
         /* Compact Order List */
         .orders-list { display: flex; flex-direction: column; gap: 10px; }
@@ -262,7 +320,7 @@
         .sum-price { font-size: 15px; font-weight: 800; color: #fff; }
         .sum-open-hint { font-size: 12px; font-weight: 700; color: #7dd3fc; }
 
-        /* FULL-PAGE SIMPLE DETAIL VIEW (NATIVE SCROLL — ZERO SCROLL BUGS) */
+        /* FULL-PAGE SIMPLE DETAIL VIEW (NATIVE SCROLL) */
         .detail-view { display: flex; flex-direction: column; gap: 16px; }
         .back-bar {
             display: flex;
@@ -499,10 +557,10 @@
                     <span class="pill-tag">Supplier</span>
                 </div>
                 <div class="header-right">
-                    <button type="button" onclick="loadSupplierOrders()" class="btn-ghost" title="Refresh">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-                        <span>Refresh</span>
+                    <button type="button" id="btnSupNotify" onclick="enableSupplierPush()" class="btn-ghost btn-notify" title="Enable New Order Notifications">
+                        <span id="supNotifyLabel">🔔 Alerts</span>
                     </button>
+                    <button type="button" onclick="loadSupplierOrders()" class="btn-ghost" title="Refresh">↻</button>
                     <button type="button" onclick="logoutSupplier()" class="btn-ghost btn-logout">Logout</button>
                 </div>
             </div>
@@ -526,18 +584,32 @@
                     </div>
                 </div>
 
-                <div class="filters">
-                    <button type="button" onclick="setFilter('all')" id="flt-all" class="flt-btn active">All Orders</button>
-                    <button type="button" onclick="setFilter('to_ship')" id="flt-to_ship" class="flt-btn">📦 To Ship</button>
-                    <button type="button" onclick="setFilter('unpaid')" id="flt-unpaid" class="flt-btn">⏳ Unpaid</button>
-                    <button type="button" onclick="setFilter('paid')" id="flt-paid" class="flt-btn">✅ Paid (WU)</button>
-                    <button type="button" onclick="setFilter('shipped')" id="flt-shipped" class="flt-btn">🚚 Shipped</button>
+                <!-- 2 MAIN SEPARATE TABS: TO SHIP vs SHIPPED -->
+                <div class="main-tabs">
+                    <button type="button" id="tab-to_ship" onclick="setMainTab('to_ship')" class="main-tab-btn active">
+                        <span>📦 To Ship</span>
+                        <span id="tabCountToShip" class="tab-count">0</span>
+                    </button>
+                    <button type="button" id="tab-shipped" onclick="setMainTab('shipped')" class="main-tab-btn">
+                        <span>🚚 Shipped</span>
+                        <span id="tabCountShipped" class="tab-count">0</span>
+                    </button>
+                </div>
+
+                <!-- PAYMENT SUB-FILTER + ORDERING HINT -->
+                <div class="sub-filters">
+                    <div class="sub-pills">
+                        <button type="button" id="pay-all" onclick="setPayFilter('all')" class="sub-pill active">All</button>
+                        <button type="button" id="pay-unpaid" onclick="setPayFilter('unpaid')" class="sub-pill">⏳ Unpaid</button>
+                        <button type="button" id="pay-paid" onclick="setPayFilter('paid')" class="sub-pill">✅ Paid</button>
+                    </div>
+                    <span id="sortHint" class="sort-hint">Oldest orders first ↑</span>
                 </div>
 
                 <div id="ordersContainer" class="orders-list"></div>
             </div>
 
-            <!-- VIEW 2: SIMPLE FULL-PAGE ORDER DETAIL (BIG PHOTO + ALL INFOS BELOW) -->
+            <!-- VIEW 2: SIMPLE FULL-PAGE ORDER DETAIL -->
             <div id="orderDetailView" class="detail-view hidden"></div>
         </main>
     </div>
@@ -552,8 +624,10 @@
 
     <script>
         let supplierOrders = [];
-        let activeFilter = 'all';
+        let activeTab = 'to_ship'; // 'to_ship' | 'shipped'
+        let payFilter = 'all';     // 'all' | 'unpaid' | 'paid'
         let openOrderId = null;
+        let vapidPublicKey = '';
 
         function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
         function escJs(s) { return JSON.stringify(String(s || '')).replace(/"/g, '&quot;'); }
@@ -564,7 +638,7 @@
             t.innerText = msg;
             t.classList.add('show');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+            window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
         }
 
         function openLightbox(src) {
@@ -595,6 +669,89 @@
             document.body.removeChild(ta);
         }
 
+        // ==========================================
+        // SUPPLIER WEB PUSH NOTIFICATIONS
+        // ==========================================
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+            return outputArray;
+        }
+
+        function setSupplierPushUi(isActive) {
+            const btn = document.getElementById('btnSupNotify');
+            const lbl = document.getElementById('supNotifyLabel');
+            if (!btn || !lbl) return;
+            if (isActive) {
+                btn.classList.add('active');
+                lbl.innerText = '🔔 Active';
+            } else {
+                btn.classList.remove('active');
+                lbl.innerText = '🔔 Alerts';
+            }
+        }
+
+        async function checkSupplierPushStatus() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+            try {
+                const reg = await navigator.serviceWorker.register('/sw.js');
+                const sub = await reg.pushManager.getSubscription();
+                setSupplierPushUi(Boolean(sub && Notification.permission === 'granted'));
+            } catch (e) {}
+        }
+
+        async function enableSupplierPush() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                showToast('Add this page to Home Screen first (iOS) or use Chrome/Safari.');
+                return;
+            }
+            const token = localStorage.getItem('els_supplier_jwt');
+            if (!token || !vapidPublicKey) {
+                showToast('Please refresh and try again.');
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') {
+                    showToast('Notifications blocked. Please allow them in browser settings.');
+                    return;
+                }
+                const reg = await navigator.serviceWorker.register('/sw.js');
+                await navigator.serviceWorker.ready;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+                    });
+                }
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        action: 'supplier_save_push_subscription',
+                        subscription: sub.toJSON(),
+                        device: navigator.userAgent.slice(0, 60)
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    setSupplierPushUi(true);
+                    showToast(data.message || '🔔 Notifications enabled!');
+                } else {
+                    showToast(data.error || 'Could not enable notifications.');
+                }
+            } catch (err) {
+                showToast('Error enabling notifications.');
+            }
+        }
+
+        // ==========================================
+        // AUTH & LOADING
+        // ==========================================
         async function handleSupplierLogin(e) {
             e.preventDefault();
             const btn = document.getElementById('loginBtn');
@@ -616,6 +773,7 @@
                     document.getElementById('loginView').classList.add('hidden');
                     document.getElementById('portalView').classList.remove('hidden');
                     loadSupplierOrders();
+                    checkSupplierPushStatus();
                 } else {
                     errEl.innerText = data.error || 'Wrong password.';
                     errEl.classList.remove('hidden');
@@ -640,7 +798,7 @@
             const token = localStorage.getItem('els_supplier_jwt');
             if (!token) return;
             try {
-                const res = await fetch('/api/orders?portal=supplier', {
+                const res = await fetch('/api/orders?portal=supplier&t=' + Date.now(), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.status === 401) {
@@ -650,10 +808,13 @@
                 const data = await res.json();
                 if (data.success) {
                     supplierOrders = Array.isArray(data.orders) ? data.orders : [];
+                    if (data.vapidPublicKey) vapidPublicKey = data.vapidPublicKey;
                     const st = data.stats || {};
                     document.getElementById('statToShip').innerText = st.toShipCount ?? 0;
                     document.getElementById('statUnpaid').innerText = fmtEur(st.unpaidTotal);
                     document.getElementById('statPaid').innerText = fmtEur(st.paidTotal);
+                    document.getElementById('tabCountToShip').innerText = st.toShipCount ?? 0;
+                    document.getElementById('tabCountShipped').innerText = st.shippedCount ?? (supplierOrders.length - (st.toShipCount ?? 0));
                     renderOrders();
                     if (openOrderId) {
                         const updated = supplierOrders.find(x => x.id === openOrderId);
@@ -665,11 +826,19 @@
             }
         }
 
-        function setFilter(f) {
-            activeFilter = f;
-            document.querySelectorAll('.flt-btn').forEach(b => {
-                b.classList.toggle('active', b.id === `flt-${f}`);
-            });
+        function setMainTab(tab) {
+            activeTab = tab;
+            document.getElementById('tab-to_ship').classList.toggle('active', tab === 'to_ship');
+            document.getElementById('tab-shipped').classList.toggle('active', tab === 'shipped');
+            document.getElementById('sortHint').innerText = tab === 'to_ship'
+                ? 'Oldest orders first ↑'
+                : 'Most recently shipped first ↓';
+            renderOrders();
+        }
+
+        function setPayFilter(f) {
+            payFilter = f;
+            document.querySelectorAll('.sub-pill').forEach(b => b.classList.toggle('active', b.id === `pay-${f}`));
             renderOrders();
         }
 
@@ -694,20 +863,27 @@
 
         function renderOrders() {
             const box = document.getElementById('ordersContainer');
-            let list = [...supplierOrders];
-            if (activeFilter === 'to_ship') list = list.filter(o => !o.trackingNumber && o.status !== 'expedie' && o.status !== 'livre');
-            else if (activeFilter === 'unpaid') list = list.filter(o => !o.supplierPaid);
-            else if (activeFilter === 'paid') list = list.filter(o => o.supplierPaid);
-            else if (activeFilter === 'shipped') list = list.filter(o => Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre');
+            const isOrderShipped = (o) => Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre';
+
+            let list = supplierOrders.filter((o) => activeTab === 'shipped' ? isOrderShipped(o) : !isOrderShipped(o));
+            if (payFilter === 'unpaid') list = list.filter(o => !o.supplierPaid);
+            else if (payFilter === 'paid') list = list.filter(o => o.supplierPaid);
+
+            // To Ship = plus anciennes en haut (FIFO) ; Shipped = plus récentes en haut (pratique pour corriger un suivi)
+            if (activeTab === 'to_ship') {
+                list.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+            } else {
+                list.sort((a, b) => new Date(b.shippedAt || b.updatedAt || b.createdAt || 0) - new Date(a.shippedAt || a.updatedAt || a.createdAt || 0));
+            }
 
             if (list.length === 0) {
-                box.innerHTML = `<div class="empty-box">No orders in this filter.</div>`;
+                box.innerHTML = `<div class="empty-box">${activeTab === 'to_ship' ? '🎉 All orders have been shipped!' : 'No shipped orders yet.'}</div>`;
                 return;
             }
 
             box.innerHTML = list.map(o => {
                 const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-                const isShipped = Boolean(o.trackingNumber) || o.status === 'expedie' || o.status === 'livre';
+                const isShipped = isOrderShipped(o);
                 const items = Array.isArray(o.items) ? o.items : [];
                 const firstItem = items[0] || {};
                 const totalUnits = items.reduce((s, it) => s + (Number(it.quantity) || 1), 0);
@@ -730,12 +906,15 @@
                         <div class="sum-item">${esc(itemSummary)}</div>
                         <div class="sum-badges">
                             ${o.supplierPaid ? `<span class="badge badge-paid">✅ PAID</span>` : `<span class="badge badge-unpaid">⏳ UNPAID</span>`}
-                            ${isShipped ? `<span class="badge badge-shipped">🚚 SHIPPED</span>` : `<span class="badge badge-toship">📦 TO SHIP</span>`}
+                            ${isShipped
+                                ? `<span class="badge badge-shipped">🚚 ${esc(o.trackingNumber || 'SHIPPED')}</span>`
+                                : `<span class="badge badge-toship">📦 TO SHIP</span>`
+                            }
                         </div>
                     </div>
                     <div class="sum-right">
                         <div class="sum-price">${fmtEur(o.supplierCost)}</div>
-                        <div class="sum-open-hint">Open ›</div>
+                        <div class="sum-open-hint">${isShipped ? 'Edit ›' : 'Open ›'}</div>
                     </div>
                 </button>`;
             }).join('');
@@ -824,13 +1003,13 @@
                         : kvRow('Full Address', o.customerAddress, 'Address')
                     }
                     ${o.westernUnionMtcn ? kvRow('Western Union MTCN', o.westernUnionMtcn, 'MTCN', 'mono text-emerald') : ''}
-                    ${o.trackingNumber ? kvRow('Tracking Number', `${o.carrier ? o.carrier + ' — ' : ''}${o.trackingNumber}`, 'Tracking', 'mono text-sky') : ''}
+                    ${o.trackingNumber ? kvRow('Current Tracking', `${o.carrier ? o.carrier + ' — ' : ''}${o.trackingNumber}`, 'Tracking', 'mono text-sky') : ''}
                 </div>
 
-                <!-- SUBMIT TRACKING -->
+                <!-- SUBMIT / EDIT TRACKING NUMBER -->
                 <div class="info-block">
                     <div class="info-block-head">
-                        <span class="info-block-title">Submit Tracking Number</span>
+                        <span class="info-block-title">${isShipped ? '✏️ Edit / Correct Tracking Number' : 'Submit Tracking Number'}</span>
                     </div>
                     <div class="trk-form-body">
                         <div>
@@ -850,7 +1029,7 @@
                             <input type="text" id="detailTrk" value="${esc(o.trackingNumber)}" placeholder="Paste tracking number..." class="trk-input mono">
                         </div>
                         <button type="button" onclick="submitSupplierTracking('${esc(o.id)}', this)" class="btn-trk ${isShipped ? 'btn-trk-sky' : 'btn-trk-green'}">
-                            ${isShipped ? 'Update Tracking Number' : 'Save Tracking & Mark Shipped'}
+                            ${isShipped ? '✏️ Update Tracking Number' : '✅ Save Tracking & Move to Shipped'}
                         </button>
                     </div>
                 </div>
@@ -884,6 +1063,9 @@
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && data.success) {
                     showToast(`✅ ${data.message}`);
+                    if (data.movedToShipped) {
+                        closeOrderDetail();
+                    }
                     await loadSupplierOrders();
                 } else {
                     showToast(data.error || 'Error saving tracking.');
@@ -902,6 +1084,7 @@
                 document.getElementById('loginView').classList.add('hidden');
                 document.getElementById('portalView').classList.remove('hidden');
                 loadSupplierOrders();
+                checkSupplierPushStatus();
             }
         });
     </script>
