@@ -1546,11 +1546,30 @@
             }
         }
 
+        function getSupplierSizeForItem(it) {
+            const rawSize = String(it.size || '').trim();
+            const prod = (typeof allProducts !== 'undefined' && Array.isArray(allProducts))
+                ? allProducts.find((p) => p.id === it.id)
+                : null;
+            const cat = String(prod?.category || '').toLowerCase();
+            const sheetCat = String(prod?.sheetCategory || '').toLowerCase();
+            const name = String(it?.name || prod?.name || '').toLowerCase();
+            const isPuffer = cat === 'doudounes' || /doudoune|puffer/.test(sheetCat) || /doudoune|puffer/.test(name);
+            if (!isPuffer || !rawSize) return { size: rawSize, adjusted: false };
+            const map = { XXS: 'XS', XS: 'S', S: 'M', M: 'L', L: 'XL', XL: 'XXL', XXL: 'XXXL', '2XL': '3XL', '3XL': '4XL' };
+            const up = map[rawSize.toUpperCase()] || rawSize;
+            return { size: up, adjusted: up !== rawSize };
+        }
+
         function buildSupplierOrderMessage(o) {
             const origin = window.location.origin;
             const itemsTxt = (o.items || []).map((it, i) => {
                 const imgLink = it.id ? `${origin}/api/products?productImg=${encodeURIComponent(it.id)}` : '';
-                return `Item ${i + 1}: ${it.quantity || 1}x ${it.brand} ${it.name}\n- Size: ${it.size}\n- Color: ${it.color || 'Standard'}${it.option ? `\n- Option: ${it.option}` : ''}${imgLink ? `\n- Photo: ${imgLink}` : ''}`;
+                const szInfo = getSupplierSizeForItem(it);
+                const sizeLine = szInfo.adjusted
+                    ? `${szInfo.size} (already +1 size up for puffer fit)`
+                    : (szInfo.size || 'Std');
+                return `Item ${i + 1}: ${it.quantity || 1}x ${it.brand} ${it.name}\n- Size: ${sizeLine}\n- Color: ${it.color || 'Standard'}${it.option ? `\n- Option: ${it.option}` : ''}${imgLink ? `\n- Photo: ${imgLink}` : ''}`;
             }).join('\n\n');
 
             const d = o.customerAddressDetails || {};
