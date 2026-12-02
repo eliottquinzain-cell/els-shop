@@ -20,7 +20,196 @@ const {
   sendTrackingMessageToCustomer,
   formatWhatsAppGroupTicket
 } = require('./lib/notifications');
-const { VAPID_PUBLIC_KEY, sendPushToSubscriptions } = require('../lib/push');
+const {
+  VAPID_PUBLIC_KEY,
+  sendPushToSubscriptions,
+  sendNewOrderSupplierPush,
+  sendUrgentUnpaidPush,
+  sendMonthlyRecapPush
+} = require('../lib/push');
+
+const MONTH_NAMES_FR = [
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+];
+
+function buildMonthlyRecap(allOrders = [], targetYear, targetMonthIndex) {
+  const now = new Date();
+  let y = Number(targetYear);
+  let m = Number(targetMonthIndex);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || m < 0 || m > 11) {
+    // Par défaut : mois précédent (ex: le 1er avril -> bilan de mars)
+    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    y = prev.getFullYear();
+    m = prev.getMonth();
+  }
+  const monthKey = `${y}-${String(m + 1).padStart(2, '0')}`;
+  const monthLabel = `${MONTH_NAMES_FR[m]} ${y}`;
+
+  const monthOrders = (Array.isArray(allOrders) ? allOrders : []).filter((o) => {
+    if (!o || !o.createdAt) return false;
+    const d = new Date(o.createdAt);
+    return d.getFullYear() === y && d.getMonth() === m;
+  }).sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+
+  const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  let validOrdersCount = 0;
+  let canceledCount = 0;
+  let shippedCount = 0;
+  let deliveredCount = 0;
+  let totalSoldUnits = 0;
+  let totalSalesRevenue = 0;
+  let totalSupplierCost = 0;
+  let totalWesternUnionFees = 0;
+  let totalStripeFees = 0;
+  let eliottAdvancedWU = 0;
+  let iliesAdvancedWU = 0;
+  const prodMap = {};
+
+  const rows = [];
+  monthOrders.forEach((o) => {
+    if (o.status === 'annule') {
+      canceledCount++;
+      return;
+    }
+    validOrdersCount++;
+    if (o.status === 'expedie' || o.trackingNumber) shippedCount++;
+    if (o.status === 'livre') deliveredCount++;
+
+    const rev = parseFloat(o.total || 0) || 0;
+    const itemsCost = (o.items || []).reduce((acc, it) => acc + ((parseFloat(it.costPrice) || 0) * (parseInt(it.quantity, 10) || 1)), 0);
+    const suppCost = o.supplierCost !== undefined && o.supplierCost !== null ? (parseFloat(o.supplierCost) || 0) : itemsCost;
+    const wuFee = parseFloat(o.westernUnionFee || 0) || 0;
+    const isStripe = (o.paymentMethod || '').toLowerCase().includes('stripe') || (o.createdBy || '').toLowerCase().includes('web');
+    const stFee = o.stripeFee !== undefined && o.stripeFee !== null
+      ? (parseFloat(o.stripeFee) || 0)
+      : (isStripe && rev > 0 ? round2((rev * 0.015) + 0.25) : 0);
+
+    totalSalesRevenue += rev;
+    totalSupplierCost += suppCost;
+    totalWesternUnionFees += wuFee;
+    totalStripeFees += stFee;
+
+    if (o.supplierPaid) {
+      const payer = String(o.supplierPaidBy || '').toLowerCase();
+      if (payer.includes('eliott')) eliottAdvancedWU += (suppCost + wuFee);
+      else if (payer.includes('ilies')) iliesAdvancedWU += (suppCost + wuFee);
+    }
+
+    (o.items || []).forEach((it) => {
+      const qty = parseInt(it.quantity, 10) || 1;
+      totalSoldUnits += qty;
+      const key = `${it.brand ? it.brand + ' ' : ''}${it.name || 'Article'}`.trim();
+      prodMap[key] = (prodMap[key] || 0) + qty;
+    });
+
+    rows.push({
+      id: o.id,
+      date: o.createdAt ? new Date(o.createdAt).toLocaleDateString('fr-FR') : '',
+      customerName: o.customerName || 'Client',
+      itemsText: (o.items || []).map((it) => `${it.quantity || 1}x ${it.name || 'Article'} (${it.size || ''})`).join(', '),
+      rev: round2(rev),
+      suppCost: round2(suppCost),
+      profit: round2(rev - suppCost - wuFee - stFee),
+      status: o.statusLabel || o.status || ''
+    });
+  });
+
+  const netProfit = round2(totalSalesRevenue - totalSupplierCost - totalWesternUnionFees - totalStripeFees);
+  const netMarginPercent = totalSalesRevenue > 0 ? Math.round((netProfit / totalSalesRevenue) * 1000) / 10 : 0;
+  const topProducts = Object.entries(prodMap)
+    .map(([name, units]) => ({ name, units }))
+    .sort((a, b) => b.units - a.units)
+    .slice(0, 5);
+
+  return {
+    monthKey,
+    monthLabel,
+    totalOrders: monthOrders.length,
+    validOrdersCount,
+    canceledCount,
+    shippedCount,
+    deliveredCount,
+    totalSoldUnits,
+    totalSalesRevenue: round2(totalSalesRevenue),
+    totalSupplierCost: round2(totalSupplierCost),
+    totalWesternUnionFees: round2(totalWesternUnionFees),
+    totalStripeFees: round2(totalStripeFees),
+    netProfit,
+    netMarginPercent,
+    perPartnerProfit: round2(netProfit / 2),
+    eliottAdvancedWU: round2(eliottAdvancedWU),
+    iliesAdvancedWU: round2(iliesAdvancedWU),
+    averageOrderValue: validOrdersCount > 0 ? round2(totalSalesRevenue / validOrdersCount) : 0,
+    topProducts,
+    rows
+  };
+}
+
+function generateMonthlyRecapEmailHtml(recap) {
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const rowsHtml = recap.rows.length > 0
+    ? recap.rows.map((r) => `
+      <tr>
+        <td style="padding:8px 10px;border-bottom:1px solid #27272a;font-family:monospace;font-size:12px;color:#fff;">${esc(r.id)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #27272a;font-size:12px;color:#a1a1aa;">${esc(r.date)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #27272a;font-size:12px;color:#fff;">${esc(r.customerName)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #27272a;font-size:12px;color:#d4d4d8;">${esc(r.itemsText)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #27272a;font-size:12px;text-align:right;color:#fff;font-weight:700;">${r.rev.toFixed(2)} €</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #27272a;font-size:12px;text-align:right;color:#34d399;font-weight:700;">+${r.profit.toFixed(2)} €</td>
+      </tr>`).join('')
+    : `<tr><td colspan="6" style="padding:16px;text-align:center;color:#71717a;font-size:13px;">Aucune commande ce mois-ci.</td></tr>`;
+
+  return `
+  <div style="background:#07070a;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:24px;">
+    <div style="max-width:720px;margin:0 auto;background:#101015;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
+      <div style="padding:22px 24px;border-bottom:1px solid #27272a;background:#14141b;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#34d399;letter-spacing:1px;">ELS.SHOP • BILAN MENSUEL</div>
+        <h1 style="margin:6px 0 0;font-size:22px;color:#fff;">📊 Récapitulatif — ${esc(recap.monthLabel)}</h1>
+      </div>
+      <div style="padding:22px 24px;">
+        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+          <tr>
+            <td style="padding:12px;background:#09090d;border:1px solid #27272a;border-radius:10px;width:33%;">
+              <div style="font-size:11px;color:#a1a1aa;">Chiffre d'affaires</div>
+              <div style="font-size:22px;font-weight:800;color:#fff;margin-top:4px;">${recap.totalSalesRevenue.toFixed(2)} €</div>
+              <div style="font-size:11px;color:#71717a;margin-top:2px;">${recap.validOrdersCount} cmd • ${recap.totalSoldUnits} articles</div>
+            </td>
+            <td style="width:2%;"></td>
+            <td style="padding:12px;background:#09090d;border:1px solid #27272a;border-radius:10px;width:33%;">
+              <div style="font-size:11px;color:#a1a1aa;">Bénéfice Net (${recap.netMarginPercent}%)</div>
+              <div style="font-size:22px;font-weight:800;color:#34d399;margin-top:4px;">${recap.netProfit.toFixed(2)} €</div>
+              <div style="font-size:11px;color:#34d399;margin-top:2px;">${recap.perPartnerProfit.toFixed(2)} € / associé</div>
+            </td>
+            <td style="width:2%;"></td>
+            <td style="padding:12px;background:#09090d;border:1px solid #27272a;border-radius:10px;width:30%;">
+              <div style="font-size:11px;color:#a1a1aa;">Coûts &amp; Frais</div>
+              <div style="font-size:13px;color:#fbbf24;margin-top:4px;">Fourn. : ${recap.totalSupplierCost.toFixed(2)} €</div>
+              <div style="font-size:12px;color:#a1a1aa;">WU : ${recap.totalWesternUnionFees.toFixed(2)} € • Stripe : ${recap.totalStripeFees.toFixed(2)} €</div>
+            </td>
+          </tr>
+        </table>
+        <div style="margin-bottom:18px;padding:12px 14px;background:#09090d;border:1px solid #27272a;border-radius:10px;font-size:12.5px;color:#d4d4d8;">
+          <strong>Avances Western Union :</strong> Eliott : <strong>${recap.eliottAdvancedWU.toFixed(2)} €</strong> • Ilies : <strong>${recap.iliesAdvancedWU.toFixed(2)} €</strong> • Panier moyen : <strong>${recap.averageOrderValue.toFixed(2)} €</strong>
+        </div>
+        <h3 style="font-size:13px;text-transform:uppercase;color:#a1a1aa;margin:0 0 10px;">Toutes les commandes du mois (${recap.rows.length})</h3>
+        <table style="width:100%;border-collapse:collapse;background:#09090d;border:1px solid #27272a;">
+          <thead>
+            <tr style="background:#18181b;color:#a1a1aa;font-size:11px;text-transform:uppercase;">
+              <th style="padding:8px 10px;text-align:left;">ID</th>
+              <th style="padding:8px 10px;text-align:left;">Date</th>
+              <th style="padding:8px 10px;text-align:left;">Client</th>
+              <th style="padding:8px 10px;text-align:left;">Articles</th>
+              <th style="padding:8px 10px;text-align:right;">CA</th>
+              <th style="padding:8px 10px;text-align:right;">Net</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
 
 // Rate-limiting anti-bruteforce sur le login fournisseur (max 8 essais / 15 min par IP)
 const supplierLoginAttempts = new Map();
@@ -84,10 +273,100 @@ module.exports = async (req, res) => {
   parsedBody = parsedBody || {};
 
   let portalParam = '';
+  let cronParam = '';
+  let monthParam = '';
   try {
     const u = new URL(req.url || '', 'http://localhost');
     portalParam = u.searchParams.get('portal') || '';
+    cronParam = u.searchParams.get('cron') || '';
+    monthParam = u.searchParams.get('month') || '';
   } catch (e) {}
+
+  // =========================================================================
+  // TÂCHES AUTOMATIQUES VERCEL CRON (ALERTE PAIEMENT URGENT & RÉCAP MENSUEL)
+  // =========================================================================
+  if (req.method === 'GET' && cronParam) {
+    const isVercelCron = Boolean(req.headers['x-vercel-cron']);
+    const cronSecret = (process.env.CRON_SECRET || '').trim();
+    const authHdr = String(req.headers.authorization || '').trim();
+    const isSecretOk = Boolean(cronSecret && authHdr === `Bearer ${cronSecret}`);
+    const isAdminOk = Boolean(requireAdmin(req));
+    if (!isVercelCron && !isSecretOk && !isAdminOk) {
+      return res.status(401).json({ success: false, error: 'Unauthorized cron call.' });
+    }
+
+    try {
+      const [ordersList, settings] = await Promise.all([
+        getOrders({ bypassCache: true }),
+        getSettings().catch(() => ({}))
+      ]);
+      const safeOrders = Array.isArray(ordersList) ? ordersList : [];
+
+      if (cronParam === 'unpaid_alert') {
+        const thresholdHours = Math.max(1, Number(settings.unpaidAlertHours) || 24);
+        const nowMs = Date.now();
+        const urgentUnpaid = safeOrders.filter((o) => {
+          if (!o || o.status === 'annule' || o.status === 'livre' || o.supplierPaid) return false;
+          const ageMs = nowMs - new Date(o.createdAt || 0).getTime();
+          return Number.isFinite(ageMs) && ageMs >= thresholdHours * 3600 * 1000;
+        });
+
+        if (urgentUnpaid.length === 0) {
+          return res.status(200).json({ success: true, urgentCount: 0, message: 'Aucune commande fournisseur en retard de paiement.' });
+        }
+
+        const pushRes = await sendUrgentUnpaidPush(urgentUnpaid, settings).catch(() => ({ sent: 0 }));
+        const recapEmail = String(settings.adminRecapEmail || 'els.shopoff@gmail.com').trim();
+        if (recapEmail) {
+          const totalCost = urgentUnpaid.reduce((s, o) => s + (Number(o.supplierCost) || 0), 0);
+          const listHtml = urgentUnpaid.map((o) => `<li><strong>${o.id}</strong> — ${o.customerName || 'Client'} (${(Number(o.supplierCost) || 0).toFixed(2)} €)</li>`).join('');
+          await sendEmailNotification({
+            to: recapEmail,
+            subject: `🚨 URGENT — ${urgentUnpaid.length} commande(s) à payer au fournisseur (ELS.SHOP)`,
+            html: `<div style="font-family:sans-serif;padding:20px;background:#09090b;color:#fff;"><h2>🚨 Paiement fournisseur urgent</h2><p>${urgentUnpaid.length} commande(s) attendent un paiement Western Union depuis plus de ${thresholdHours}h (Total : <strong>${totalCost.toFixed(2)} €</strong>) :</p><ul>${listHtml}</ul><p><a href="https://els-shop.shop/els-hq-vault" style="color:#34d399;">Ouvrir ELS HQ →</a></p></div>`
+          }).catch(() => {});
+        }
+
+        return res.status(200).json({
+          success: true,
+          urgentCount: urgentUnpaid.length,
+          pushSent: pushRes.sent || 0
+        });
+      }
+
+      if (cronParam === 'monthly_recap') {
+        let targetY, targetM;
+        if (/^\d{4}-\d{2}$/.test(monthParam)) {
+          const [yStr, mStr] = monthParam.split('-');
+          targetY = parseInt(yStr, 10);
+          targetM = parseInt(mStr, 10) - 1;
+        }
+        const recap = buildMonthlyRecap(safeOrders, targetY, targetM);
+        const recapEmail = String(settings.adminRecapEmail || 'els.shopoff@gmail.com').trim();
+        let emailRes = { success: false };
+        if (recapEmail) {
+          emailRes = await sendEmailNotification({
+            to: recapEmail,
+            subject: `📊 Récapitulatif ${recap.monthLabel} — ${recap.validOrdersCount} cmd • CA ${recap.totalSalesRevenue.toFixed(2)} € • Net ${recap.netProfit.toFixed(2)} €`,
+            html: generateMonthlyRecapEmailHtml(recap)
+          }).catch(() => ({ success: false }));
+        }
+        const pushRes = await sendMonthlyRecapPush(recap, settings).catch(() => ({ sent: 0 }));
+
+        return res.status(200).json({
+          success: true,
+          recap,
+          emailSent: Boolean(emailRes && emailRes.success),
+          pushSent: pushRes.sent || 0
+        });
+      }
+
+      return res.status(400).json({ success: false, error: 'Unknown cron task.' });
+    } catch (cronErr) {
+      console.error('Cron error:', cronErr);
+      return res.status(500).json({ success: false, error: cronErr.message || 'Cron error' });
+    }
+  }
 
   // =========================================================================
   // PORTAIL FOURNISSEUR ISOLÉ & SÉCURISÉ (ZÉRO DONNÉE DE VENTE OU MARGE)
@@ -106,7 +385,7 @@ module.exports = async (req, res) => {
       return res.status(401).json({ success: false, error: 'Invalid supplier password.' });
     }
     supplierLoginAttempts.delete(ip);
-    const token = generateToken({ username: 'supplier', displayName: settings.supplierName || 'Supplier', role: 'Supplier' }, 7);
+    const token = generateToken({ username: 'supplier', displayName: settings.supplierName || 'Supplier', role: 'Supplier' }, 30);
     return res.status(200).json({
       success: true,
       token,
@@ -114,7 +393,13 @@ module.exports = async (req, res) => {
     });
   }
 
-  if (portalParam === 'supplier' || (req.method === 'POST' && parsedBody.action === 'supplier_set_tracking')) {
+  if (
+    portalParam === 'supplier' ||
+    (req.method === 'POST' && (
+      parsedBody.action === 'supplier_set_tracking' ||
+      parsedBody.action === 'supplier_save_push_subscription'
+    ))
+  ) {
     const supplier = requireSupplier(req);
     if (!supplier) {
       return res.status(401).json({ success: false, error: 'Unauthorized. Please log in to Supplier Portal.' });
@@ -129,9 +414,10 @@ module.exports = async (req, res) => {
       const safeOrders = Array.isArray(ordersList) ? ordersList : [];
 
       if (req.method === 'GET') {
+        // ZÉRO limite de commandes + tri chronologique (plus anciennes en premier pour traiter dans l'ordre)
         const sorted = [...safeOrders]
           .filter((o) => o && o.status !== 'annule')
-          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
 
         let toShipCount = 0;
         let unpaidTotal = 0;
@@ -220,13 +506,36 @@ module.exports = async (req, res) => {
         return res.status(200).json({
           success: true,
           supplierName: settings.supplierName || 'Supplier',
+          vapidPublicKey: VAPID_PUBLIC_KEY,
           stats: {
             totalOrders: supplierOrders.length,
             toShipCount,
+            shippedCount: supplierOrders.length - toShipCount,
             unpaidTotal: Math.round(unpaidTotal * 100) / 100,
             paidTotal: Math.round(paidTotal * 100) / 100
           },
           orders: supplierOrders
+        });
+      }
+
+      if (req.method === 'POST' && parsedBody.action === 'supplier_save_push_subscription') {
+        const sub = parsedBody.subscription;
+        if (!sub || !sub.endpoint) {
+          return res.status(400).json({ success: false, error: 'Invalid push subscription.' });
+        }
+        const existing = Array.isArray(settings.supplierPushSubscriptions) ? [...settings.supplierPushSubscriptions] : [];
+        const filtered = existing.filter((s) => (s.subscription ? s.subscription.endpoint : s.endpoint) !== sub.endpoint);
+        filtered.push({
+          user: 'Supplier',
+          device: String(parsedBody.device || 'Mobile').slice(0, 80),
+          createdAt: new Date().toISOString(),
+          subscription: sub
+        });
+        await saveSettings({ supplierPushSubscriptions: filtered }, 'Supplier Portal');
+        return res.status(200).json({
+          success: true,
+          message: '🔔 Push notifications enabled! You will be alerted on every new order.',
+          count: filtered.length
         });
       }
 
@@ -245,6 +554,9 @@ module.exports = async (req, res) => {
         }
 
         const target = safeOrders[idx];
+        const wasAlreadyShipped = Boolean(target.trackingNumber);
+        const trackingChanged = target.trackingNumber !== trackingNumber || target.carrier !== carrier;
+
         target.trackingNumber = trackingNumber;
         target.carrier = carrier;
         target.supplierOrdered = true;
@@ -253,30 +565,37 @@ module.exports = async (req, res) => {
           target.status = 'expedie';
           target.statusLabel = 'Expédiée';
         }
-        target.shippedAt = new Date().toISOString();
+        if (!target.shippedAt) target.shippedAt = new Date().toISOString();
         target.updatedAt = new Date().toISOString();
         target.updatedBy = 'Supplier Portal';
 
         await saveOrders(safeOrders, 'Supplier Portal');
 
-        // Notifier automatiquement le client (Email + WhatsApp si configuré)
-        try {
-          if (target.customerEmail) {
-            const html = generateShippingEmailHtml(target);
-            await sendEmailNotification({
-              to: target.customerEmail,
-              subject: `Votre commande ${target.id} a été expédiée — ELS.SHOP`,
-              html
-            });
+        // Notifier automatiquement le client (Email + WhatsApp si nouveau ou corrigé)
+        if (trackingChanged) {
+          try {
+            if (target.customerEmail) {
+              const html = generateShippingEmailHtml(target);
+              await sendEmailNotification({
+                to: target.customerEmail,
+                subject: wasAlreadyShipped
+                  ? `Mise à jour du suivi de votre commande ${target.id} — ELS.SHOP`
+                  : `Votre commande ${target.id} a été expédiée — ELS.SHOP`,
+                html
+              });
+            }
+            await sendTrackingMessageToCustomer(target, settings);
+          } catch (notifyErr) {
+            console.error('Supplier tracking notify error:', notifyErr);
           }
-          await sendTrackingMessageToCustomer(target, settings);
-        } catch (notifyErr) {
-          console.error('Supplier tracking notify error:', notifyErr);
         }
 
         return res.status(200).json({
           success: true,
-          message: `Tracking saved for ${orderId} & customer notified.`
+          movedToShipped: !wasAlreadyShipped,
+          message: wasAlreadyShipped
+            ? `Tracking updated for ${orderId}.`
+            : `Tracking saved for ${orderId} — moved to Shipped!`
         });
       }
 
@@ -784,10 +1103,11 @@ module.exports = async (req, res) => {
           return res.status(400).json({ success: false, error: 'Activez d\'abord les notifications sur cet appareil.' });
         }
         const result = await sendPushToSubscriptions(targetSubs, {
-          title: '🛍️ Test ELS HQ — Notifications actives !',
-          body: `Bonjour ${admin.displayName || admin.username}, vous recevrez 1 alerte ici à chaque nouvelle commande.`,
-          url: '/els-hq-vault',
-          tag: 'els-test-' + Date.now()
+          title: '💰 Test ELS HQ — Nouvelle vente !',
+          body: `Bonjour ${admin.displayName || admin.username}, vous recevrez 1 alerte + son Ka-Ching ici à chaque nouvelle commande.`,
+          url: '/els-hq-vault?chime=1',
+          tag: 'els-test-' + Date.now(),
+          type: 'new_order'
         });
         if (result.expiredEndpoints.length > 0) {
           const alive = subs.filter((s) => !result.expiredEndpoints.includes(s.subscription ? s.subscription.endpoint : s.endpoint));
