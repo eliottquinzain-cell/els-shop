@@ -193,12 +193,28 @@
                         <h2 class="font-display font-bold text-lg sm:text-xl text-white">Tableau de bord Bénéfices</h2>
                         <p class="text-xs text-zinc-400">Calcul réel : CA Stripe − Coûts fournisseurs − Frais Western Union − Frais Stripe</p>
                     </div>
-                    <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 p-1 rounded-xl text-[11px] font-bold">
-                        <button onclick="setDashPeriod('all')" id="period-all" class="period-btn px-3 py-1.5 rounded-lg bg-white text-black cursor-pointer">Tout</button>
-                        <button onclick="setDashPeriod('today')" id="period-today" class="period-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white cursor-pointer">Aujourd'hui</button>
-                        <button onclick="setDashPeriod('7d')" id="period-7d" class="period-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white cursor-pointer">7 jours</button>
-                        <button onclick="setDashPeriod('30d')" id="period-30d" class="period-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white cursor-pointer">30 jours</button>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="sendMonthlyRecapNow(this)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold transition cursor-pointer" title="Envoyer le récapitulatif complet du mois par email + notif push">
+                            📊 Récap du mois
+                        </button>
+                        <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 p-1 rounded-xl text-[11px] font-bold">
+                            <button onclick="setDashPeriod('all')" id="period-all" class="period-btn px-3 py-1.5 rounded-lg bg-white text-black cursor-pointer">Tout</button>
+                            <button onclick="setDashPeriod('today')" id="period-today" class="period-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white cursor-pointer">Aujourd'hui</button>
+                            <button onclick="setDashPeriod('7d')" id="period-7d" class="period-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white cursor-pointer">7 jours</button>
+                            <button onclick="setDashPeriod('30d')" id="period-30d" class="period-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white cursor-pointer">30 jours</button>
+                        </div>
                     </div>
+                </div>
+
+                <!-- ALERTE URGENTE PAIEMENT FOURNISSEUR (+24H) -->
+                <div id="urgentUnpaidBanner" class="hidden p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/50 flex flex-wrap items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <div class="text-xs font-black uppercase tracking-wider text-rose-300">🚨 Paiement fournisseur urgent !</div>
+                        <div id="urgentUnpaidText" class="text-xs text-rose-100"></div>
+                    </div>
+                    <button type="button" onclick="jumpToOrdersFilter('to_pay_wu')" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-black font-black text-xs cursor-pointer">
+                        Payer maintenant →
+                    </button>
                 </div>
 
                 <!-- Financial KPIs -->
@@ -1035,6 +1051,27 @@
             await Promise.all([loadOrders(), loadCatalog(false)]);
         }
 
+        let knownOrderIds = null;
+
+        function updateUrgentUnpaidBanner() {
+            const banner = document.getElementById('urgentUnpaidBanner');
+            const txt = document.getElementById('urgentUnpaidText');
+            if (!banner || !txt) return;
+            const nowMs = Date.now();
+            const urgent = allOrders.filter((o) => {
+                if (!o || o.status === 'annule' || o.status === 'livre' || o.supplierPaid) return false;
+                const ageMs = nowMs - new Date(o.createdAt || 0).getTime();
+                return Number.isFinite(ageMs) && ageMs >= 24 * 3600 * 1000;
+            });
+            if (urgent.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+            const totalCost = urgent.reduce((s, o) => s + getOrderFinancials(o).suppCost, 0);
+            txt.innerText = `${urgent.length} commande${urgent.length > 1 ? 's' : ''} (${urgent.map((o) => o.id).slice(0, 3).join(', ')}${urgent.length > 3 ? '...' : ''}) attend${urgent.length > 1 ? 'ent' : ''} un paiement fournisseur depuis +24h — Total : ${fmtEur(totalCost)}`;
+            banner.classList.remove('hidden');
+        }
+
         async function loadOrders() {
             const token = localStorage.getItem('els_admin_jwt');
             if (!token) return;
@@ -1044,12 +1081,22 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    allOrders = Array.isArray(data.orders) ? data.orders : [];
+                    const nextOrders = Array.isArray(data.orders) ? data.orders : [];
+                    if (knownOrderIds !== null) {
+                        const hasBrandNew = nextOrders.some((o) => o && o.id && !knownOrderIds.has(o.id));
+                        if (hasBrandNew) {
+                            playShopifyKaChing();
+                            showToast('💰 Nouvelle vente encaissée !');
+                        }
+                    }
+                    knownOrderIds = new Set(nextOrders.map((o) => o && o.id).filter(Boolean));
+                    allOrders = nextOrders;
                     sysSettings = data.settings || {};
                     populateSettingsInputs();
                     renderPromosAndOffers();
                     renderDashboard();
                     renderOrders();
+                    updateUrgentUnpaidBanner();
                 }
             } catch (e) {
                 console.error(e);
@@ -2464,7 +2511,77 @@
             }
         }
 
+        // ==========================================
+        // SON D'ENCAISSEMENT SHOPIFY ("KA-CHING !")
+        // ==========================================
+        function playShopifyKaChing() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                // 1. Petit "clic" tiroir-caisse métallique (bruit filtré court)
+                const clickOsc = ctx.createOscillator();
+                const clickGain = ctx.createGain();
+                clickOsc.type = 'triangle';
+                clickOsc.frequency.setValueAtTime(920, now);
+                clickOsc.frequency.exponentialRampToValueAtTime(280, now + 0.055);
+                clickGain.gain.setValueAtTime(0.18, now);
+                clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                clickOsc.connect(clickGain).connect(ctx.destination);
+                clickOsc.start(now);
+                clickOsc.stop(now + 0.065);
+
+                // 2. Cloche "Ching!" double harmonique cristalline
+                const notes = [
+                    { freq: 1567.98, start: 0.05, dur: 0.55, vol: 0.22 }, // G6
+                    { freq: 2093.00, start: 0.11, dur: 0.75, vol: 0.28 }, // C7
+                    { freq: 3135.96, start: 0.11, dur: 0.60, vol: 0.14 }  // G7 shimmer
+                ];
+                notes.forEach((n) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(n.freq, now + n.start);
+                    gain.gain.setValueAtTime(0.0001, now + n.start);
+                    gain.gain.linearRampToValueAtTime(n.vol, now + n.start + 0.012);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now + n.start);
+                    osc.stop(now + n.start + n.dur + 0.02);
+                });
+                setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
+            } catch (e) {}
+        }
+
+        async function sendMonthlyRecapNow(btn) {
+            const token = localStorage.getItem('els_admin_jwt');
+            if (!token) return;
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const origText = btn ? btn.innerText : '📊 Récap du mois';
+            if (btn) { btn.disabled = true; btn.innerText = 'Envoi en cours...'; }
+            try {
+                const res = await fetch(`/api/orders?cron=monthly_recap&month=${encodeURIComponent(currentMonth)}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success && data.recap) {
+                    const r = data.recap;
+                    showToast(`📊 Récap ${r.monthLabel} envoyé ! (${r.validOrdersCount} cmd • CA ${fmtEur(r.totalSalesRevenue)} • Net ${fmtEur(r.netProfit)})`);
+                } else {
+                    showToast('❌ ' + (data.error || 'Erreur envoi récap mensuel.'));
+                }
+            } catch (e) {
+                showToast('❌ Erreur réseau.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = origText; }
+            }
+        }
+
         async function sendTestPush() {
+            playShopifyKaChing();
             const token = localStorage.getItem('els_admin_jwt');
             try {
                 let endpoint = '';
@@ -2491,6 +2608,26 @@
             toggleOfferConditionFields();
             initPushNotifications();
             checkAuth();
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.addEventListener('message', (event) => {
+                    if (event.data && event.data.type === 'PLAY_KACHING') {
+                        playShopifyKaChing();
+                        loadOrders();
+                    }
+                });
+            }
+
+            if (window.location.search.includes('chime=1')) {
+                setTimeout(() => playShopifyKaChing(), 400);
+            }
+
+            // Vérification douce toutes les 35s quand le dashboard est ouvert pour déclencher le Ka-Ching en direct
+            setInterval(() => {
+                if (!document.hidden && localStorage.getItem('els_admin_jwt')) {
+                    loadOrders();
+                }
+            }, 35000);
         });
     </script>
 </body>
