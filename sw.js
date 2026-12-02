@@ -1,5 +1,5 @@
 /**
- * ELS.SHOP — Service Worker PWA pour Notifications Push Natives (iOS 16.4+ & Android)
+ * ELS.SHOP — Service Worker PWA pour Notifications Push Natives (Admin & Fournisseur)
  */
 
 self.addEventListener('install', (event) => {
@@ -15,7 +15,8 @@ self.addEventListener('push', (event) => {
     title: '🛍️ Nouvelle commande ELS.SHOP !',
     body: 'Une nouvelle commande vient d\'être payée.',
     url: '/els-hq-vault',
-    tag: 'els-order'
+    tag: 'els-order',
+    type: 'info'
   };
 
   if (event.data) {
@@ -27,27 +28,49 @@ self.addEventListener('push', (event) => {
     }
   }
 
+  const isNewOrder = payload.type === 'new_order';
+  const isUrgent = payload.type === 'urgent_unpaid';
+
   const options = {
     body: payload.body,
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     tag: payload.tag || 'els-order',
     renotify: true,
-    vibrate: [200, 100, 200],
-    data: { url: payload.url || '/els-hq-vault' }
+    requireInteraction: isUrgent,
+    vibrate: isNewOrder ? [120, 60, 120, 60, 260] : (isUrgent ? [300, 100, 300, 100, 300] : [200, 100, 200]),
+    data: { url: payload.url || '/els-hq-vault', type: payload.type || 'info', orderId: payload.orderId || '' }
   };
 
-  event.waitUntil(self.registration.showNotification(payload.title, options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(payload.title, options),
+      // Si l'app Admin est déjà ouverte, jouer immédiatement le bruit d'encaissement Shopify (Ka-Ching!)
+      isNewOrder
+        ? self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+            clients.forEach((c) => {
+              if (c.url && c.url.includes('/els-hq-vault')) {
+                c.postMessage({ type: 'PLAY_KACHING', orderId: payload.orderId || '' });
+              }
+            });
+          })
+        : Promise.resolve()
+    ])
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || '/els-hq-vault';
+  const targetPath = targetUrl.split('?')[0];
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes('/els-hq-vault') && 'focus' in client) {
+        if (client.url && client.url.includes(targetPath) && 'focus' in client) {
+          if (event.notification.data && event.notification.data.type === 'new_order') {
+            client.postMessage({ type: 'PLAY_KACHING', orderId: event.notification.data.orderId || '' });
+          }
           return client.focus();
         }
       }
