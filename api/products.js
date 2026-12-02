@@ -308,6 +308,9 @@ module.exports = async (req, res) => {
         if (catLower === 'chaussures' || catLower === 'sneakers') {
           return pCat === 'chaussures' || pCat === 'sneakers';
         }
+        if (catLower === 'doudoune' || catLower === 'doudounes') {
+          return pCat === 'doudounes' || pCat === 'doudoune';
+        }
         return pCat === catLower;
       });
     }
