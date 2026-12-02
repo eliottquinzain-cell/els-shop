@@ -14,7 +14,7 @@
   "customWebhookUrl": "",
   "autoSendTrackingWhatsApp": true,
   "autoSendTrackingSms": true,
-  "updatedAt": "2026-11-30T23:24:07.312Z",
+  "updatedAt": "2026-12-02T19:26:35.752Z",
   "updatedBy": "Eliott",
   "offers": [],
   "pushSubscriptions": [
@@ -87,5 +87,22 @@
       "y": 0,
       "fit": "contain"
     }
-  }
+  },
+  "promoCodes": [
+    {
+      "id": "promo-1796239595624",
+      "code": "NOEL10",
+      "description": "🎄 Offre spéciale Noël ELS.SHOP 🎄 Profitez de -10 € dès 100 € d'achat avec le code NOEL10 ⚡",
+      "discountType": "fixed",
+      "discountValue": 10,
+      "minAmount": 100,
+      "minItems": 0,
+      "maxUses": 10,
+      "usedCount": 0,
+      "expiresAt": "2026-12-20",
+      "combinable": false,
+      "active": true,
+      "createdAt": "2026-12-02T19:26:35.624Z"
+    }
+  ]
 }
