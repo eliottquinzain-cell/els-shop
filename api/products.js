@@ -321,6 +321,16 @@ module.exports = async (req, res) => {
 
     const uniqueBrands = [...new Set(allProducts.map(p => p.brand).filter(Boolean))].sort();
 
+    const { RAFFLE_CONFIG } = require('../lib/stripe');
+    const raffleEntries = Array.isArray(settings && settings.raffleEntries) ? settings.raffleEntries : [];
+    const nowMs = Date.now();
+    const startMs = Date.parse(RAFFLE_CONFIG.startsAt);
+    const drawMs = Date.parse(RAFFLE_CONFIG.drawAt);
+    const uniqueParticipants = new Set(
+      raffleEntries.map((e) => String((e && (e.email || e.phone || e.id)) || '').toLowerCase()).filter(Boolean)
+    ).size;
+    const totalTickets = raffleEntries.reduce((s, e) => s + (Number(e && e.ticketsCount) || 1), 0);
+
     return res.status(200).json({
       success: true,
       source: 'google_sheets',
@@ -328,6 +338,13 @@ module.exports = async (req, res) => {
       count: filtered.length,
       brands: uniqueBrands,
       offers: getActiveOffers(settings),
+      raffle: {
+        ...RAFFLE_CONFIG,
+        started: nowMs >= startMs,
+        ended: nowMs >= drawMs,
+        participantsCount: uniqueParticipants,
+        totalTickets
+      },
       products: filtered.map(sanitizeForPublic)
     });
   }
