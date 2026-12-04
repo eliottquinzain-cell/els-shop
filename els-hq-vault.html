@@ -247,6 +247,36 @@
                     </div>
                 </div>
 
+                <!-- 🎟️ TIRAGE AU SORT DOUDOUNE BURBERRY (ADMIN) -->
+                <div class="bg-els-card border border-amber-500/30 rounded-2xl p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wider text-amber-300">🎟️ Tirage au Sort — Doudoune Burberry (3 € / ticket)</div>
+                            <div id="adminRaffleMeta" class="text-[11px] text-zinc-400 mt-0.5">Lancement auto le 05/12/2026 à 11h00 • Tirage le 10/01/2027</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="/?previewRaffle=1" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 text-[11px] font-bold">👁️ Aperçu</a>
+                            <button type="button" onclick="drawRaffleWinner()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-[11px] cursor-pointer">🎲 Tirer un gagnant</button>
+                        </div>
+                    </div>
+                    <div id="adminRaffleStats" class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2.5 rounded-xl bg-black/50 border border-zinc-800">
+                            <div class="text-[10px] text-zinc-400 uppercase font-bold">Participants</div>
+                            <div id="adminRaffleParticipants" class="font-mono font-black text-lg text-white">0</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/50 border border-zinc-800">
+                            <div class="text-[10px] text-zinc-400 uppercase font-bold">Tickets vendus</div>
+                            <div id="adminRaffleTickets" class="font-mono font-black text-lg text-amber-300">0</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/50 border border-zinc-800">
+                            <div class="text-[10px] text-zinc-400 uppercase font-bold">Encaissé</div>
+                            <div id="adminRaffleRevenue" class="font-mono font-black text-lg text-emerald-400">0,00 €</div>
+                        </div>
+                    </div>
+                    <div id="adminRaffleWinnerBox" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-200"></div>
+                    <div id="adminRaffleList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+                </div>
+
                 <!-- 50/50 Eliott & Ilies Partner Balance Card -->
                 <div class="bg-els-card border border-els-border rounded-2xl p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1072,6 +1102,60 @@
             banner.classList.remove('hidden');
         }
 
+        function renderAdminRaffle() {
+            const entries = Array.isArray(sysSettings && sysSettings.raffleEntries) ? sysSettings.raffleEntries : [];
+            const uniqueP = new Set(entries.map((e) => String(e.email || e.phone || e.id || '').toLowerCase()).filter(Boolean)).size;
+            const totalTickets = entries.reduce((s, e) => s + (Number(e.ticketsCount) || 1), 0);
+            const totalRev = entries.reduce((s, e) => s + (Number(e.amountPaid) || ((Number(e.ticketsCount) || 1) * 3)), 0);
+            const pEl = document.getElementById('adminRaffleParticipants');
+            const tEl = document.getElementById('adminRaffleTickets');
+            const rEl = document.getElementById('adminRaffleRevenue');
+            const listEl = document.getElementById('adminRaffleList');
+            if (pEl) pEl.innerText = uniqueP;
+            if (tEl) tEl.innerText = totalTickets;
+            if (rEl) rEl.innerText = fmtEur(totalRev);
+            if (!listEl) return;
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div class="text-[11px] text-zinc-500 text-center py-2">Aucun participant pour l'instant (ouverture demain 05/12 à 11h00).</div>`;
+                return;
+            }
+            listEl.innerHTML = [...entries].reverse().map((e) => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-black/40 border border-zinc-800/80">
+                    <div class="min-w-0">
+                        <span class="font-mono font-bold text-amber-300">${escHtml(e.id)}</span>
+                        <span class="font-bold text-white ml-1.5">${escHtml(e.name)}</span>
+                        <span class="text-zinc-400 ml-1">(${escHtml(e.email || '')} • ${escHtml(e.phone || '')})</span>
+                    </div>
+                    <div class="shrink-0 font-mono text-[11px] text-emerald-400 font-bold">
+                        ${e.ticketsCount || 1}🎟️ • Taille ${escHtml(e.size || 'M')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function drawRaffleWinner() {
+            const entries = Array.isArray(sysSettings && sysSettings.raffleEntries) ? sysSettings.raffleEntries : [];
+            if (entries.length === 0) {
+                showToast('Aucun participant enregistré pour le tirage.');
+                return;
+            }
+            // Tirage équitable pondéré par le nombre de tickets achetés
+            const pool = [];
+            entries.forEach((e) => {
+                const count = Math.max(1, parseInt(e.ticketsCount, 10) || 1);
+                for (let i = 0; i < count; i++) pool.push(e);
+            });
+            const randArr = new Uint32Array(1);
+            window.crypto.getRandomValues(randArr);
+            const winner = pool[randArr[0] % pool.length];
+            const box = document.getElementById('adminRaffleWinnerBox');
+            if (box) {
+                box.innerHTML = `🏆 <strong>GAGNANT TIRÉ AU SORT :</strong> ${escHtml(winner.name)} (${escHtml(winner.id)}) • Taille <strong>${escHtml(winner.size || 'M')}</strong> • 📞 ${escHtml(winner.phone || '')} • 📧 ${escHtml(winner.email || '')}`;
+                box.classList.remove('hidden');
+            }
+            playShopifyKaChing();
+        }
+
         async function loadOrders() {
             const token = localStorage.getItem('els_admin_jwt');
             if (!token) return;
@@ -1097,6 +1181,7 @@
                     renderDashboard();
                     renderOrders();
                     updateUrgentUnpaidBanner();
+                    renderAdminRaffle();
                 }
             } catch (e) {
                 console.error(e);
