@@ -209,6 +209,36 @@
             </div>
         </section>
 
+        <!-- 🎁 TIRAGE AU SORT DOUDOUNE BURBERRY (Lancement auto le 05/12/2026 à 11h00 — Tirage le 10/01/2027) -->
+        <div id="burberryRaffleBanner" class="hidden max-w-[1380px] mx-auto px-4 sm:px-6 pt-8">
+            <section class="rounded-2xl bg-gradient-to-br from-amber-500/[0.12] via-[#111117] to-emerald-500/[0.08] border border-amber-400/35 p-4 sm:p-6 shadow-2xl overflow-hidden">
+                <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                    <div class="w-32 h-36 sm:w-36 sm:h-44 rounded-2xl bg-[#050507] border border-white/15 overflow-hidden shrink-0 flex items-center justify-center p-2">
+                        <img id="rafflePrizeImg" src="/api/products?productImg=gs-burberry-doudoune-burberry-pu" alt="Doudoune Burberry Puffer Jacket" class="w-full h-full object-contain">
+                    </div>
+                    <div class="flex-1 min-w-0 text-center sm:text-left space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider">🎁 Tirage au sort</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white text-[11px] font-bold">🎟️ 3,00 € la participation</span>
+                            <span id="raffleParticipantsBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold">👥 0 participant</span>
+                        </div>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-tight">
+                            Gagne la Doudoune Burberry Puffer Jacket <span class="text-amber-300">(110 €)</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                            Tente ta chance pour seulement <strong class="text-white">3 €</strong> ! Plus tu prends de tickets, plus tu multiplies tes chances. Tirage au sort officiel le <strong class="text-white">10 janvier 2027</strong>.
+                        </p>
+                        <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                            <button type="button" onclick="openRaffleModal()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-sm uppercase tracking-wide transition shadow-lg shadow-amber-500/20 cursor-pointer">
+                                🎟️ Participer maintenant — 3 €
+                            </button>
+                            <span class="text-[11px] text-zinc-400 font-medium">📅 Tirage le 10/01/2027 • Livraison offerte au gagnant</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
         <!-- Section Offres & Lots du moment (pilotée par l'Admin HQ) -->
         <section id="homeOffersSection" class="max-w-[1380px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
             <div class="flex items-end justify-between gap-4">
@@ -245,6 +275,61 @@
 
     </div>
 
+    <!-- MODAL PARTICIPATION TIRAGE AU SORT BURBERRY -->
+    <div id="raffleModalBackdrop" onclick="if(event.target===this) closeRaffleModal()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#0e0e13] border border-amber-400/35 rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black uppercase">🎟️ Tirage 10/01/2027</span>
+                    <h3 class="font-display font-bold text-lg text-white mt-1">Doudoune Burberry Puffer</h3>
+                    <p id="raffleModalParticipants" class="text-xs text-emerald-400 font-semibold mt-0.5">👥 0 participant actuellement</p>
+                </div>
+                <button type="button" onclick="closeRaffleModal()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+
+            <form onsubmit="submitRaffleParticipation(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Nom &amp; Prénom *</label>
+                    <input type="text" id="raffleName" required placeholder="Ex: Lucas Martin" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Adresse Email *</label>
+                    <input type="email" id="raffleEmail" required placeholder="lucas@email.com" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Téléphone *</label>
+                        <input type="tel" id="rafflePhone" required placeholder="06 12 34 56 78" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Taille souhaitée *</label>
+                        <select id="raffleSize" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
+                            <option value="XS">XS</option>
+                            <option value="S">S</option>
+                            <option value="M" selected>M</option>
+                            <option value="L">L</option>
+                            <option value="XL">XL</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1.5">Nombre de tickets (3 € / ticket)</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="selectRaffleTickets(1)" id="rtk-1" class="rtk-btn py-2 rounded-xl bg-amber-400 text-black font-black text-xs cursor-pointer">1 (3 €)</button>
+                        <button type="button" onclick="selectRaffleTickets(2)" id="rtk-2" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">2 (6 €)</button>
+                        <button type="button" onclick="selectRaffleTickets(3)" id="rtk-3" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">3 (9 €)</button>
+                        <button type="button" onclick="selectRaffleTickets(5)" id="rtk-5" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">5 (15 €)</button>
+                    </div>
+                </div>
+                <div id="raffleError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+                <button type="submit" id="raffleSubmitBtn" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-sm transition cursor-pointer">
+                    Payer 3,00 € &amp; Valider ma participation
+                </button>
+                <p class="text-[10px] text-center text-zinc-500">Paiement 100 % sécurisé via Stripe (CB / Apple Pay). Confirmation par email immédiate.</p>
+            </form>
+        </div>
+    </div>
+
     <!-- ============================================================== -->
     <!-- 4. PAGE BOUTIQUE / PRODUITS (SEPARÉE DE L'ACCUEIL)             -->
     <!-- ============================================================== -->
@@ -260,89 +345,6 @@
                 <button onclick="setCategory('all'); setBrand('all');" class="shrink-0 px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition cursor-pointer">
                     Tout voir
                 </button>
-            </div>
-        </div>
-
-        <!-- 🎁 TIRAGE AU SORT DOUDOUNE BURBERRY (Lancement auto le 05/12/2026 à 11h00 — Tirage le 10/01/2027) -->
-        <section id="burberryRaffleBanner" class="hidden rounded-2xl bg-gradient-to-br from-amber-500/[0.12] via-[#111117] to-emerald-500/[0.08] border border-amber-400/35 p-4 sm:p-6 shadow-2xl overflow-hidden">
-            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-                <div class="w-32 h-36 sm:w-36 sm:h-44 rounded-2xl bg-[#050507] border border-white/15 overflow-hidden shrink-0 flex items-center justify-center p-2">
-                    <img id="rafflePrizeImg" src="/api/products?productImg=gs-burberry-doudoune-burberry-pu" alt="Doudoune Burberry Puffer Jacket" class="w-full h-full object-contain">
-                </div>
-                <div class="flex-1 min-w-0 text-center sm:text-left space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                        <span class="px-2.5 py-1 rounded-full bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider">🎁 Tirage au sort</span>
-                        <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white text-[11px] font-bold">🎟️ 3,00 € la participation</span>
-                        <span id="raffleParticipantsBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold">👥 0 participant</span>
-                    </div>
-                    <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-tight">
-                        Gagne la Doudoune Burberry Puffer Jacket <span class="text-amber-300">(110 €)</span>
-                    </h2>
-                    <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                        Tente ta chance pour seulement <strong class="text-white">3 €</strong> ! Plus tu prends de tickets, plus tu multiplies tes chances. Tirage au sort officiel le <strong class="text-white">10 janvier 2027</strong>.
-                    </p>
-                    <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                        <button type="button" onclick="openRaffleModal()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-sm uppercase tracking-wide transition shadow-lg shadow-amber-500/20 cursor-pointer">
-                            🎟️ Participer maintenant — 3 €
-                        </button>
-                        <span class="text-[11px] text-zinc-400 font-medium">📅 Tirage le 10/01/2027 • Livraison offerte au gagnant</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- MODAL PARTICIPATION TIRAGE AU SORT BURBERRY -->
-        <div id="raffleModalBackdrop" onclick="if(event.target===this) closeRaffleModal()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-md bg-[#0e0e13] border border-amber-400/35 rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black uppercase">🎟️ Tirage 10/01/2027</span>
-                        <h3 class="font-display font-bold text-lg text-white mt-1">Doudoune Burberry Puffer</h3>
-                        <p id="raffleModalParticipants" class="text-xs text-emerald-400 font-semibold mt-0.5">👥 0 participant actuellement</p>
-                    </div>
-                    <button type="button" onclick="closeRaffleModal()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white cursor-pointer">✕</button>
-                </div>
-
-                <form onsubmit="submitRaffleParticipation(event)" class="space-y-3 text-xs">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Nom &amp; Prénom *</label>
-                        <input type="text" id="raffleName" required placeholder="Ex: Lucas Martin" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Adresse Email *</label>
-                        <input type="email" id="raffleEmail" required placeholder="lucas@email.com" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Téléphone *</label>
-                            <input type="tel" id="rafflePhone" required placeholder="06 12 34 56 78" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Taille souhaitée *</label>
-                            <select id="raffleSize" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
-                                <option value="XS">XS</option>
-                                <option value="S">S</option>
-                                <option value="M" selected>M</option>
-                                <option value="L">L</option>
-                                <option value="XL">XL</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1.5">Nombre de tickets (3 € / ticket)</label>
-                        <div class="grid grid-cols-4 gap-2">
-                            <button type="button" onclick="selectRaffleTickets(1)" id="rtk-1" class="rtk-btn py-2 rounded-xl bg-amber-400 text-black font-black text-xs cursor-pointer">1 (3 €)</button>
-                            <button type="button" onclick="selectRaffleTickets(2)" id="rtk-2" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">2 (6 €)</button>
-                            <button type="button" onclick="selectRaffleTickets(3)" id="rtk-3" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">3 (9 €)</button>
-                            <button type="button" onclick="selectRaffleTickets(5)" id="rtk-5" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">5 (15 €)</button>
-                        </div>
-                    </div>
-                    <div id="raffleError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
-                    <button type="submit" id="raffleSubmitBtn" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-sm transition cursor-pointer">
-                        Payer 3,00 € &amp; Valider ma participation
-                    </button>
-                    <p class="text-[10px] text-center text-zinc-500">Paiement 100 % sécurisé via Stripe (CB / Apple Pay). Confirmation par email immédiate.</p>
-                </form>
             </div>
         </div>
 
