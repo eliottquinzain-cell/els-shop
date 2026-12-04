@@ -193,6 +193,87 @@ const handler = async (req, res) => {
     }
 
     // =========================================================================
+    // ACTION 1c : TIRAGE AU SORT DOUDOUNE BURBERRY (3 € / TICKET — 05/12 11H -> 10/01/2027)
+    // =========================================================================
+    if (action === 'raffle_checkout') {
+      const { RAFFLE_CONFIG } = require('../lib/stripe');
+      const nowMs = Date.now();
+      const startMs = Date.parse(RAFFLE_CONFIG.startsAt);
+      const drawMs = Date.parse(RAFFLE_CONFIG.drawAt);
+      if (nowMs < startMs) {
+        return res.status(400).json({
+          success: false,
+          error: 'Le tirage au sort ouvre demain à 11h00 (05/12/2026) !'
+        });
+      }
+      if (nowMs >= drawMs) {
+        return res.status(400).json({
+          success: false,
+          error: 'Les participations pour ce tirage au sort sont terminées.'
+        });
+      }
+
+      const name = sanitizeString(body.name || '', 80);
+      const email = String(body.email || '').trim().toLowerCase();
+      const phone = sanitizeString(body.phone || '', 35);
+      const size = sanitizeString(body.size || 'M', 15);
+      const ticketsCount = Math.min(20, Math.max(1, parseInt(body.ticketsCount, 10) || 1));
+
+      if (!name || name.length < 2) {
+        return res.status(400).json({ success: false, error: 'Veuillez indiquer votre nom et prénom.' });
+      }
+      if (!email || !validateEmail(email)) {
+        return res.status(400).json({ success: false, error: 'Veuillez indiquer une adresse email valide.' });
+      }
+      if (!phone || phone.replace(/\D/g, '').length < 8) {
+        return res.status(400).json({ success: false, error: 'Veuillez indiquer un numéro de téléphone valide.' });
+      }
+
+      const ticketId = 'ELS-TICKET-' + Math.floor(1000 + Math.random() * 9000);
+      const totalAmount = Math.round(ticketsCount * RAFFLE_CONFIG.ticketPrice * 100) / 100;
+
+      const sessionPayload = {
+        mode: 'payment',
+        locale: 'fr',
+        client_reference_id: ticketId,
+        customer_email: email,
+        success_url: `${origin}/confirmation.html?session_id={CHECKOUT_SESSION_ID}&order=${encodeURIComponent(ticketId)}&raffle=1`,
+        cancel_url: `${origin}/?raffle=cancelled`,
+        line_items: [{
+          quantity: ticketsCount,
+          price_data: {
+            currency: 'eur',
+            unit_amount: Math.round(RAFFLE_CONFIG.ticketPrice * 100),
+            product_data: {
+              name: `🎟️ Ticket Tirage au Sort — ${RAFFLE_CONFIG.prizeName}`,
+              description: `Tirage le 10/01/2027 • Taille souhaitée : ${size} • 1 ticket = 1 chance`,
+              images: [`${origin}${RAFFLE_CONFIG.prizeImage}`]
+            }
+          }
+        }],
+        metadata: {
+          order_type: 'raffle',
+          raffle_id: RAFFLE_CONFIG.id,
+          ticket_id: ticketId,
+          cust_name: name,
+          cust_email: email,
+          cust_phone: phone,
+          size,
+          tickets_count: String(ticketsCount)
+        }
+      };
+
+      const session = await stripeRequest('POST', '/checkout/sessions', sessionPayload);
+      return res.status(200).json({
+        success: true,
+        ticketId,
+        total: totalAmount,
+        sessionId: session.id,
+        checkoutUrl: session.url
+      });
+    }
+
+    // =========================================================================
     // ACTION 2 : CRÉATION DE LA SESSION STRIPE CHECKOUT
     // =========================================================================
     if (!items || !Array.isArray(items) || items.length === 0) {
