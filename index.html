@@ -120,7 +120,7 @@
     <!-- 1. TOP ANNOUNCEMENT BAR (LIGHT & MOBILE-FRIENDLY)              -->
     <!-- ============================================================== -->
     <div class="bg-[#050507] border-b border-white/[0.06] py-2 px-3 text-center text-[11px] font-medium text-zinc-400">
-        <span class="text-emerald-400 font-semibold">Livraison offerte dès 100 €</span>
+        <span class="text-emerald-400 font-semibold">Livraison offerte dès 170 €</span>
         <span class="mx-1.5 text-zinc-600">•</span>
         <span>Sinon 5 €</span>
         <span class="hidden sm:inline"><span class="mx-1.5 text-zinc-600">•</span>Période sans taxes ni douanes<span class="mx-1.5 text-zinc-600">•</span>Paiement Stripe</span>
@@ -260,6 +260,89 @@
                 <button onclick="setCategory('all'); setBrand('all');" class="shrink-0 px-3.5 py-1.5 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition cursor-pointer">
                     Tout voir
                 </button>
+            </div>
+        </div>
+
+        <!-- 🎁 TIRAGE AU SORT DOUDOUNE BURBERRY (Lancement auto le 05/12/2026 à 11h00 — Tirage le 10/01/2027) -->
+        <section id="burberryRaffleBanner" class="hidden rounded-2xl bg-gradient-to-br from-amber-500/[0.12] via-[#111117] to-emerald-500/[0.08] border border-amber-400/35 p-4 sm:p-6 shadow-2xl overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div class="w-32 h-36 sm:w-36 sm:h-44 rounded-2xl bg-[#050507] border border-white/15 overflow-hidden shrink-0 flex items-center justify-center p-2">
+                    <img id="rafflePrizeImg" src="/api/products?productImg=gs-burberry-doudoune-burberry-pu" alt="Doudoune Burberry Puffer Jacket" class="w-full h-full object-contain">
+                </div>
+                <div class="flex-1 min-w-0 text-center sm:text-left space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider">🎁 Tirage au sort</span>
+                        <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-white text-[11px] font-bold">🎟️ 3,00 € la participation</span>
+                        <span id="raffleParticipantsBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold">👥 0 participant</span>
+                    </div>
+                    <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-tight">
+                        Gagne la Doudoune Burberry Puffer Jacket <span class="text-amber-300">(110 €)</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                        Tente ta chance pour seulement <strong class="text-white">3 €</strong> ! Plus tu prends de tickets, plus tu multiplies tes chances. Tirage au sort officiel le <strong class="text-white">10 janvier 2027</strong>.
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                        <button type="button" onclick="openRaffleModal()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs sm:text-sm uppercase tracking-wide transition shadow-lg shadow-amber-500/20 cursor-pointer">
+                            🎟️ Participer maintenant — 3 €
+                        </button>
+                        <span class="text-[11px] text-zinc-400 font-medium">📅 Tirage le 10/01/2027 • Livraison offerte au gagnant</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL PARTICIPATION TIRAGE AU SORT BURBERRY -->
+        <div id="raffleModalBackdrop" onclick="if(event.target===this) closeRaffleModal()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-[#0e0e13] border border-amber-400/35 rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black uppercase">🎟️ Tirage 10/01/2027</span>
+                        <h3 class="font-display font-bold text-lg text-white mt-1">Doudoune Burberry Puffer</h3>
+                        <p id="raffleModalParticipants" class="text-xs text-emerald-400 font-semibold mt-0.5">👥 0 participant actuellement</p>
+                    </div>
+                    <button type="button" onclick="closeRaffleModal()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white cursor-pointer">✕</button>
+                </div>
+
+                <form onsubmit="submitRaffleParticipation(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Nom &amp; Prénom *</label>
+                        <input type="text" id="raffleName" required placeholder="Ex: Lucas Martin" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Adresse Email *</label>
+                        <input type="email" id="raffleEmail" required placeholder="lucas@email.com" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Téléphone *</label>
+                            <input type="tel" id="rafflePhone" required placeholder="06 12 34 56 78" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Taille souhaitée *</label>
+                            <select id="raffleSize" class="w-full bg-black border border-white/15 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
+                                <option value="XS">XS</option>
+                                <option value="S">S</option>
+                                <option value="M" selected>M</option>
+                                <option value="L">L</option>
+                                <option value="XL">XL</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1.5">Nombre de tickets (3 € / ticket)</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" onclick="selectRaffleTickets(1)" id="rtk-1" class="rtk-btn py-2 rounded-xl bg-amber-400 text-black font-black text-xs cursor-pointer">1 (3 €)</button>
+                            <button type="button" onclick="selectRaffleTickets(2)" id="rtk-2" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">2 (6 €)</button>
+                            <button type="button" onclick="selectRaffleTickets(3)" id="rtk-3" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">3 (9 €)</button>
+                            <button type="button" onclick="selectRaffleTickets(5)" id="rtk-5" class="rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer">5 (15 €)</button>
+                        </div>
+                    </div>
+                    <div id="raffleError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+                    <button type="submit" id="raffleSubmitBtn" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-sm transition cursor-pointer">
+                        Payer 3,00 € &amp; Valider ma participation
+                    </button>
+                    <p class="text-[10px] text-center text-zinc-500">Paiement 100 % sécurisé via Stripe (CB / Apple Pay). Confirmation par email immédiate.</p>
+                </form>
             </div>
         </div>
 
@@ -435,7 +518,7 @@
                 <div class="space-y-2">
                     <div class="font-semibold text-white text-xs">Livraison &amp; Taxes</div>
                     <ul class="space-y-1.5 text-zinc-400 text-xs">
-                        <li><span class="text-emerald-400 font-medium">Livraison offerte dès 100 €</span> (ou 10 articles) — sinon 5,00 €</li>
+                        <li><span class="text-emerald-400 font-medium">Livraison offerte dès 170 €</span> (ou 10 articles) — sinon 5,00 €</li>
                         <li>Période actuelle sans frais de douane ni taxes</li>
                         <li>Zones éloignées / inaccessibles : nous vous prévenons à l'avance</li>
                     </ul>
@@ -480,7 +563,7 @@
 
         <!-- Shipping rate indicator -->
         <div class="px-6 py-2.5 bg-zinc-950 border-b border-ssense-border text-[11px] text-zinc-400 flex items-center justify-between gap-2">
-            <span id="shippingNoticeText">📦 Livraison offerte dès 100 € (sinon 5,00 €)</span>
+            <span id="shippingNoticeText">📦 Livraison offerte dès 170 € (sinon 5,00 €)</span>
             <span id="shippingBadge" class="font-mono font-bold text-white shrink-0">5,00 €</span>
         </div>
 
@@ -595,7 +678,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <div id="checkoutModalItemsCount" class="font-bold text-white">0 article</div>
-                        <div id="checkoutModalShippingLine" class="text-[10px] text-zinc-400">Livraison : 5,00 € (offerte dès 100 € ou 10 articles)</div>
+                        <div id="checkoutModalShippingLine" class="text-[10px] text-zinc-400">Livraison : 5,00 € (offerte dès 170 € ou 10 articles)</div>
                     </div>
                     <div class="text-right">
                         <div class="text-[10px] uppercase font-bold text-zinc-500">Total</div>
@@ -991,6 +1074,95 @@
             return 'bg-white';
         }
 
+        let RAFFLE_DATA = null;
+        let selectedRaffleTickets = 1;
+
+        function renderRaffleBanner() {
+            const banner = document.getElementById('burberryRaffleBanner');
+            if (!banner || !RAFFLE_DATA) return;
+            const nowMs = Date.now();
+            const startMs = Date.parse(RAFFLE_DATA.startsAt || '2026-12-05T11:00:00+01:00');
+            const drawMs = Date.parse(RAFFLE_DATA.drawAt || '2027-01-10T20:00:00+01:00');
+            const isPreview = window.location.search.includes('previewRaffle=1');
+            const isLive = (nowMs >= startMs && nowMs < drawMs) || isPreview;
+            if (!isLive) {
+                banner.classList.add('hidden');
+                // Si on est avant le lancement (demain 11h), programmer l'affichage auto à 11h pile !
+                if (nowMs < startMs && (startMs - nowMs) < 48 * 3600 * 1000) {
+                    setTimeout(() => renderRaffleBanner(), Math.min(60000, startMs - nowMs + 500));
+                }
+                return;
+            }
+            const pCount = Number(RAFFLE_DATA.participantsCount) || 0;
+            const tCount = Number(RAFFLE_DATA.totalTickets) || 0;
+            const label = `👥 ${pCount} participant${pCount > 1 ? 's' : ''}${tCount > pCount ? ` (${tCount} tickets)` : ''}`;
+            const badge = document.getElementById('raffleParticipantsBadge');
+            const modalTxt = document.getElementById('raffleModalParticipants');
+            if (badge) badge.innerText = label;
+            if (modalTxt) modalTxt.innerText = `${label} actuellement`;
+            banner.classList.remove('hidden');
+        }
+
+        function openRaffleModal() {
+            document.getElementById('raffleError')?.classList.add('hidden');
+            selectRaffleTickets(1);
+            document.getElementById('raffleModalBackdrop')?.classList.remove('hidden');
+        }
+
+        function closeRaffleModal() {
+            document.getElementById('raffleModalBackdrop')?.classList.add('hidden');
+        }
+
+        function selectRaffleTickets(n) {
+            selectedRaffleTickets = n;
+            document.querySelectorAll('.rtk-btn').forEach((b) => {
+                const isSel = b.id === `rtk-${n}`;
+                b.className = isSel
+                    ? 'rtk-btn py-2 rounded-xl bg-amber-400 text-black font-black text-xs cursor-pointer'
+                    : 'rtk-btn py-2 rounded-xl bg-white/5 border border-white/10 text-zinc-300 font-bold text-xs cursor-pointer';
+            });
+            const btn = document.getElementById('raffleSubmitBtn');
+            if (btn) btn.innerText = `Payer ${(n * 3).toFixed(2).replace('.', ',')} € & Valider ma participation`;
+        }
+
+        async function submitRaffleParticipation(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('raffleError');
+            const btn = document.getElementById('raffleSubmitBtn');
+            errEl.classList.add('hidden');
+            const origText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Redirection vers Stripe...';
+            try {
+                const res = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'raffle_checkout',
+                        name: document.getElementById('raffleName').value.trim(),
+                        email: document.getElementById('raffleEmail').value.trim(),
+                        phone: document.getElementById('rafflePhone').value.trim(),
+                        size: document.getElementById('raffleSize').value,
+                        ticketsCount: selectedRaffleTickets
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success && data.checkoutUrl) {
+                    window.location.href = data.checkoutUrl;
+                } else {
+                    errEl.innerText = data.error || 'Impossible de lancer le paiement.';
+                    errEl.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.innerText = origText;
+                }
+            } catch (err) {
+                errEl.innerText = 'Erreur réseau. Veuillez réessayer.';
+                errEl.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerText = origText;
+            }
+        }
+
         async function fetchProducts() {
             try {
                 const res = await fetch('/api/products?t=' + Date.now());
@@ -998,6 +1170,7 @@
                 if (data.success && Array.isArray(data.products)) {
                     PRODUCTS = data.products.filter(p => Number(p.price) > 0);
                     ACTIVE_OFFERS = Array.isArray(data.offers) ? data.offers : [];
+                    RAFFLE_DATA = data.raffle || null;
                 } else {
                     PRODUCTS = [];
                     ACTIVE_OFFERS = [];
@@ -1007,6 +1180,7 @@
                 PRODUCTS = [];
                 ACTIVE_OFFERS = [];
             }
+            renderRaffleBanner();
             updateBrandSidebar();
             renderHomeOffers();
             renderHomeFeatured();
@@ -1873,10 +2047,10 @@
             }
 
             const discountedSubtotal = subtotal - discount;
-            const isFreeShipping = discountedSubtotal >= 100 || totalQty >= 10;
+            const isFreeShipping = discountedSubtotal >= 170 || totalQty >= 10;
             const shipping = isFreeShipping ? 0 : 5.00;
             const totalWithShipping = discountedSubtotal + shipping;
-            const remainingForFree = Math.max(0, 100 - discountedSubtotal);
+            const remainingForFree = Math.max(0, 170 - discountedSubtotal);
 
             document.getElementById('cartSubtotal').innerText = `${subtotal.toFixed(2)} €`;
             const shipEl = document.getElementById('cartShippingCost');
@@ -1909,8 +2083,8 @@
             const chkShipLine = document.getElementById('checkoutModalShippingLine');
             if (chkShipLine) {
                 chkShipLine.innerText = isFreeShipping
-                    ? '🎉 Livraison sécurisée OFFERTE (dès 100 € ou 10 articles)'
-                    : 'Livraison : 5,00 € (offerte dès 100 € ou 10 articles)';
+                    ? '🎉 Livraison sécurisée OFFERTE (dès 170 € ou 10 articles)'
+                    : 'Livraison : 5,00 € (offerte dès 170 € ou 10 articles)';
                 chkShipLine.className = isFreeShipping ? 'text-[10px] text-emerald-400 font-semibold' : 'text-[10px] text-zinc-400';
             }
             const chkCount = document.getElementById('checkoutModalItemsCount');
