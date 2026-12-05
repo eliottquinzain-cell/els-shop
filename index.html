@@ -541,13 +541,125 @@
 
             </div>
 
-            <div class="border-t border-white/[0.06] pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-600">
+            <div class="border-t border-white/[0.06] pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-zinc-500">
                 <div>© 2026 ELS.SHOP — Tous droits réservés.</div>
-                <div>Qualité 1:1 Miroir • Stripe Checkout</div>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="openFullPrivacyModal()" class="text-zinc-300 hover:text-white underline underline-offset-4 transition cursor-pointer">
+                        Charte de confidentialité &amp; Conditions
+                    </button>
+                    <span class="text-zinc-700">•</span>
+                    <span class="text-zinc-600">Qualité 1:1 Miroir • Stripe Checkout</span>
+                </div>
             </div>
 
         </div>
     </footer>
+
+    <!-- ============================================================== -->
+    <!-- CHARTE DE CONFIDENTIALITÉ : POPUP BLOQUANT AU CENTRE + FLOU    -->
+    <!-- ============================================================== -->
+    <div id="privacyGateBackdrop" class="hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#0b0b0f] border border-white/[0.12] rounded-2xl p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between gap-3">
+                <div class="font-display font-bold text-base text-white tracking-tight">ELS<span class="text-zinc-500">.</span>SHOP</div>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-[10px] font-semibold uppercase tracking-wider text-zinc-300">Confidentialité &amp; RGPD</span>
+            </div>
+
+            <div class="space-y-2">
+                <h2 class="font-display font-bold text-lg text-white leading-snug">Avant d'accéder à la boutique</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    En accédant à <strong class="text-zinc-200">ELS.SHOP</strong>, tu acceptes notre charte de confidentialité et nos conditions d'utilisation :
+                </p>
+            </div>
+
+            <ul class="space-y-2 text-[11.5px] text-zinc-300 bg-white/[0.03] border border-white/[0.07] rounded-xl p-3.5">
+                <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">•</span><span>Tes informations (nom, adresse, email, téléphone) servent uniquement au traitement, au suivi et à la livraison de tes commandes.</span></li>
+                <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">•</span><span>Tes paiements sont traités à 100 % par <strong class="text-white">Stripe</strong> : aucune donnée bancaire n'est stockée sur notre site.</span></li>
+                <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">•</span><span>Aucune donnée n'est revendue à des tiers. Tu peux demander la suppression de tes données à tout moment.</span></li>
+            </ul>
+
+            <div class="text-center">
+                <button type="button" onclick="openFullPrivacyModal()" class="text-[11.5px] text-zinc-300 hover:text-white underline underline-offset-4 cursor-pointer">
+                    Lire la charte complète (toutes les lignes)
+                </button>
+            </div>
+
+            <button type="button" onclick="acceptPrivacyCharter()" class="w-full py-3.5 rounded-full bg-white hover:bg-zinc-200 text-black font-bold text-xs sm:text-sm transition cursor-pointer">
+                J'ai lu et j'accepte — Accéder au site
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL CHARTE DE CONFIDENTIALITÉ COMPLÈTE (ACCESSIBLE EN BAS DE PAGE) -->
+    <div id="privacyFullModal" onclick="if(event.target===this) closeFullPrivacyModal()" class="hidden fixed inset-0 z-[110] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl bg-[#0b0b0f] border border-white/[0.12] rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3 bg-[#0f0f15] shrink-0">
+                <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">ELS.SHOP • Document officiel</div>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Charte de Confidentialité &amp; Conditions</h3>
+                </div>
+                <button type="button" onclick="closeFullPrivacyModal()" class="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] text-zinc-300 hover:text-white cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs text-zinc-300 leading-relaxed">
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">1. Éditeur et champ d'application</h4>
+                    <p>La présente charte de confidentialité régit la collecte, l'utilisation et la protection des données personnelles sur le site <strong class="text-white">ELS.SHOP</strong> (<code>https://els-shop.shop</code>). En naviguant sur le site ou en passant commande, l'utilisateur accepte pleinement et sans réserve les dispositions ci-dessous.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">2. Données personnelles collectées</h4>
+                    <p>Nous collectons uniquement les données strictement nécessaires à la gestion de vos commandes, livraisons et participations aux tirages au sort : nom et prénom, adresse postale complète, adresse email, numéro de téléphone, taille/coloris choisis et historique de commande.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">3. Finalité de l'utilisation des données</h4>
+                    <p>Vos données sont utilisées exclusivement pour : (a) préparer et expédier vos commandes, (b) vous envoyer votre confirmation de commande et votre numéro de suivi par email, SMS ou WhatsApp, (c) assurer le service client après-vente, et (d) gérer les tirages au sort et contacter les gagnants.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">4. Paiements 100 % sécurisés via Stripe</h4>
+                    <p>L'ensemble des transactions bancaires (Carte Bancaire, Apple Pay, Google Pay) est traité directement sur les serveurs sécurisés certifiés PCI-DSS de <strong class="text-white">Stripe</strong>. ELS.SHOP n'a jamais accès à vos numéros de carte bancaire et ne les stocke en aucun cas.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">5. Partage des données &amp; zéro revente</h4>
+                    <p>Vos données personnelles ne sont <strong class="text-white">jamais vendues, louées ou cédées à des fins publicitaires</strong>. Elles sont transmises uniquement à nos partenaires indispensables à l'exécution de votre commande : notre partenaire logistique/fournisseur et les transporteurs (Colissimo, La Poste, DHL, etc.) afin d'acheminer votre colis à la bonne adresse.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">6. Cookies et stockage local du navigateur</h4>
+                    <p>ELS.SHOP utilise le stockage local de votre navigateur (<code>localStorage</code>) uniquement pour des besoins techniques essentiels : conserver les articles de votre panier, mémoriser votre acceptation de la présente charte et faciliter le pré-remplissage de vos coordonnées. Aucun cookie publicitaire tiers intrusif n'est déposé.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">7. Sécurité et durée de conservation</h4>
+                    <p>Toutes les communications avec le site sont chiffrées en HTTPS/TLS (via Cloudflare). Vos données de commande sont conservées pendant la durée strictement nécessaire au suivi de livraison, au service après-vente et au respect des obligations légales (maximum 3 ans après le dernier contact actif).</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">8. Tirages au sort et offres promotionnelles</h4>
+                    <p>Les participations aux tirages au sort organisés sur ELS.SHOP sont enregistrées après validation du paiement Stripe. Le tirage au sort est effectué de manière aléatoire et équitable à la date annoncée ; le gagnant est contacté directement par email et téléphone.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <h4 class="text-white font-bold text-sm">9. Vos droits (RGPD) et contact</h4>
+                    <p>Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification, de portabilité et de suppression de vos données personnelles. Pour exercer vos droits ou poser toute question, écrivez-nous à : <strong class="text-white">els.shopoff@gmail.com</strong>.</p>
+                </div>
+
+                <div id="privacyAcceptedStatus" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold"></div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-white/[0.08] bg-[#0f0f15] flex items-center justify-end gap-2 shrink-0">
+                <button type="button" id="privacyFullAcceptBtn" onclick="acceptPrivacyCharter(); closeFullPrivacyModal();" class="hidden px-5 py-2.5 rounded-full bg-white hover:bg-zinc-200 text-black font-bold text-xs cursor-pointer">
+                    J'accepte et j'accède au site
+                </button>
+                <button type="button" onclick="closeFullPrivacyModal()" class="px-5 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white font-semibold text-xs cursor-pointer">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ============================================================== -->
     <!-- 6. SSENSE SLIDE-OVER CART DRAWER                               -->
@@ -2567,7 +2679,52 @@
             }, 3500);
         }
 
+        // ==========================================
+        // CHARTE DE CONFIDENTIALITÉ (POPUP BLOQUANT + MODAL COMPLET)
+        // ==========================================
+        const PRIVACY_KEY = 'els_privacy_accepted_v1';
+
+        function initPrivacyGate() {
+            const acceptedAt = localStorage.getItem(PRIVACY_KEY);
+            const gate = document.getElementById('privacyGateBackdrop');
+            if (!acceptedAt && gate) {
+                gate.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+        }
+
+        function acceptPrivacyCharter() {
+            const nowIso = new Date().toISOString();
+            try { localStorage.setItem(PRIVACY_KEY, nowIso); } catch (e) {}
+            const gate = document.getElementById('privacyGateBackdrop');
+            if (gate) gate.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function openFullPrivacyModal() {
+            const modal = document.getElementById('privacyFullModal');
+            const statusEl = document.getElementById('privacyAcceptedStatus');
+            const acceptBtn = document.getElementById('privacyFullAcceptBtn');
+            const acceptedAt = localStorage.getItem(PRIVACY_KEY);
+            if (acceptedAt && statusEl) {
+                const dStr = new Date(acceptedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                statusEl.innerText = `✅ Charte de confidentialité acceptée le ${dStr}.`;
+                statusEl.classList.remove('hidden');
+                if (acceptBtn) acceptBtn.classList.add('hidden');
+            } else {
+                if (statusEl) statusEl.classList.add('hidden');
+                if (acceptBtn) acceptBtn.classList.remove('hidden');
+            }
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeFullPrivacyModal() {
+            const modal = document.getElementById('privacyFullModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
+            initPrivacyGate();
             initIcons();
             fetchProducts();
             updateCartUI();
