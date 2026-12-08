@@ -44,14 +44,16 @@
     "paymentVerifiedAt": "2026-11-30T22:10:32.132Z",
     "stripeSessionId": "cs_live_agX8A4LM8lzjKcFmR2VwEO64ybdLxOhhnCSRKxccrKqVOfq6nnM6GYDhd3",
     "stripePaymentIntentId": "pi_3UhchZB4NwIob22w1HIzQ2QJ",
-    "status": "livre",
-    "statusLabel": "Livrée",
-    "trackingNumber": "",
+    "status": "expedie",
+    "statusLabel": "Expédiée",
+    "trackingNumber": "6A08428814032",
     "carrier": "Colissimo",
     "notes": "Size L",
     "createdAt": "2026-11-30T22:10:32.132Z",
     "createdBy": "Boutique Web (Stripe)",
-    "updatedAt": "2026-12-02T22:28:27.297Z",
-    "updatedBy": "Eliott"
+    "updatedAt": "2026-12-08T11:47:29.844Z",
+    "updatedBy": "Eliott",
+    "trackingSentAt": "2026-12-08T11:47:29.844Z",
+    "trackingSentTo": "0786575431"
   }
 ]
